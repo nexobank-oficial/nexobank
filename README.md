@@ -83,3 +83,25 @@ Veja `.env.example` para o formato das variáveis.
 - Não colete CPF, documentos ou senhas reais de clientes nesta demonstração.
 - Senhas no localStorage são apenas para teste local; produção exige
   autenticação no servidor (Supabase Auth) e RLS revisado.
+
+## Identidade visual padrão
+
+- Azul principal: `#0757d8`
+- Azul de apoio: `#0a84ff`
+- Verde: `#12b76a`
+- Fundo: branco (`#ffffff`)
+- Texto: `#10233f`
+
+## Tabela de valores padrão
+
+- Juros remuneratórios do empréstimo: **3,99% ao mês**
+- IOF pessoa física conforme a lei: **0,38% fixo + 0,0082% ao dia** sobre o
+  principal de cada parcela, até 365 dias; calculado, incluído no total e
+  exibido no demonstrativo (estimativa com parcelas mensais de 30 dias)
+- Tarifas de conta, Pix, cadastro/análise e emissão do contrato: **R$ 0,00**
+- Atraso: **multa de 2%** sobre a parcela + **juros de mora de 1% ao mês,
+  pro rata**
+- Sem outros encargos escondidos
+- Toda simulação (landing, empréstimo, proposta e painel da central) usa o
+  mesmo cálculo e exibe: valor solicitado, valor liberado líquido, IOF,
+  juros, tarifas, parcela, total a pagar e CET mensal/anual
