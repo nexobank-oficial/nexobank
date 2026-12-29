@@ -777,6 +777,26 @@ function regPassword(e){e.preventDefault();const inputs=[...e.target.querySelect
 function regIdentity(){const m=getFileMeta('regDoc');if(!m)return toast('Envie o documento oficial para continuar.');if(!reg.files.regSelfie)return toast('Capture a selfie ao vivo para continuar.');reg.files.regDoc=m;reg.step=5;localStorage.setItem('nexo_onboarding_draft',JSON.stringify({step:5,data:reg.data}));renderReg()}
 async function startFace(){try{const stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user'}});window._faceStream=stream;document.getElementById('faceVideo').srcObject=stream;document.getElementById('faceStatus').textContent='Câmera aberta. Centralize o rosto e capture.'}catch(e){toast('Não foi possível abrir a câmera. Verifique a permissão do navegador.')}}
 function captureFace(){const v=document.getElementById('faceVideo');if(!v||!v.videoWidth)return toast('Abra a câmera primeiro.');const c=document.createElement('canvas');c.width=v.videoWidth;c.height=v.videoHeight;c.getContext('2d').drawImage(v,0,0);reg.files.regSelfie={name:'selfie-ao-vivo.jpg',type:'image/jpeg',size:Math.round(c.toDataURL('image/jpeg',0.85).length*0.75),dataUrl:c.toDataURL('image/jpeg',0.85)};if(window._faceStream)window._faceStream.getTracks().forEach(t=>t.stop());document.getElementById('faceStatus').textContent='Selfie capturada ✓';toast('Selfie capturada.')}
+function setHint(inp,ok,msg){const f=inp.closest('.field');if(!f)return;f.classList.toggle('ok',ok===true);f.classList.toggle('bad',ok===false);let h=f.querySelector('.hint');if(!h){h=document.createElement('span');h.className='hint';f.appendChild(h)}let ic=f.querySelector('.vicon');if(!ic){ic=document.createElement('span');ic.className='vicon';f.appendChild(ic)}h.textContent=msg||'';ic.textContent=ok===true?'✓':ok===false?'!':'';if(typeof regGate==='function')regGate()}
+function maskCPF(i){let v=onlyDigits(i.value).slice(0,11);i.value=v.replace(/(\d{3})(\d)/,'$1.$2').replace(/(\d{3})(\d)/,'$1.$2').replace(/(\d{3})(\d{1,2})$/,'$1-$2')}
+function maskCEP(i){let v=onlyDigits(i.value).slice(0,8);i.value=v.length>5?v.slice(0,5)+'-'+v.slice(5):v}
+function maskPhone(i){let v=onlyDigits(i.value);if(v.startsWith('55')&&v.length>11)v=v.slice(2);v=v.slice(0,11);i.value=v?'+55 '+v.slice(0,2)+(v.length>2?' '+v.slice(2,7):'')+(v.length>7?'-'+v.slice(7):''):''}
+let cepTimer=null;
+function autoCep(i){clearTimeout(cepTimer);if(onlyDigits(i.value).length===8){setHint(i,null,'Buscando seu endereço...');cepTimer=setTimeout(fillCep,350)}}
+function vField(inp){const t=inp.dataset.v,v=inp.value.trim();if(!v)return setHint(inp,null,''),false;
+ if(t==='name'){const ok=/^[A-Za-zÀ-ÿ']+( [A-Za-zÀ-ÿ']+)+$/.test(v);setHint(inp,ok,ok?'Nome conferido ✓':'Digite nome e sobrenome, só letras');return ok}
+ if(t==='text'){const ok=v.length>=3;setHint(inp,ok,ok?'Conferido ✓':'Complete este campo');return ok}
+ if(t==='email'){const ok=/^[^\s@]+@[^\s@]+\.[A-Za-z]{2,}$/.test(v);setHint(inp,ok,ok?'Email válido ✓':'Email inválido, confira o @ e o domínio');return ok}
+ if(t==='phone'){let d=onlyDigits(v);if(d.startsWith('55')&&d.length===13)d=d.slice(2);const ok=d.length===11&&d[2]==='9';setHint(inp,ok,ok?'WhatsApp conferido ✓':'Digite +55, DDD e o número com 9');return ok}
+ if(t==='birth'){const a=age(v),ok=a>=18&&a<120;setHint(inp,ok,ok?'Você tem '+a+' anos ✓':'É preciso ter 18 anos ou mais');return ok}
+ if(t==='cpf'){const ok=validCPF(v);setHint(inp,ok,onlyDigits(v).length<11?'Digite os 11 números do CPF':ok?'CPF válido ✓':'CPF inválido, confira os números');return ok}
+ if(t==='number'){const ok=/^\d+[A-Za-z]?$/.test(v);setHint(inp,ok,ok?'Número conferido ✓':'Digite o número da casa');return ok}
+ if(t==='income'){const ok=Number(v)>0;setHint(inp,ok,ok?'Renda registrada ✓':'Informe sua renda mensal');return ok}
+ if(t==='cep'){const ok=onlyDigits(v).length===8;if(!ok)setHint(inp,false,'Digite os 8 números do CEP');return ok}
+ if(t==='uf'){const ok=/^[A-Z]{2}$/.test(v);setHint(inp,ok,ok?'UF conferida ✓':'Digite a sigla do estado, ex.: SP');return ok}
+ if(t==='password'){let score=0;if(v.length>=8)score++;if(/[A-Za-z]/.test(v)&&/\d/.test(v))score++;if(/[^A-Za-z0-9]/.test(v))score++;const bars=inp.closest('.field').querySelectorAll('.pwBars i');bars.forEach((b,i)=>b.className=i<score?'on'+score:'');const ok=score===3;setHint(inp,ok,ok?'Senha forte ✓':'Use 8+ caracteres, letra, número e símbolo (!@#...)');return ok}
+ if(t==='password2'){const p=document.querySelector('input[name=password]');const ok=p&&v===p.value&&v.length>=8;setHint(inp,ok,ok?'Senhas conferem ✓':'As senhas não conferem');return ok}
+ return true}
 setInterval(()=>{document.querySelectorAll('.modal [data-v]').forEach(i=>{try{if(i.value&&i.closest('.field')&&!i.closest('.field').classList.contains('ok')){if(i.dataset.v==='phone')maskPhone(i);if(i.dataset.v==='cpf')maskCPF(i);if(i.dataset.v==='cep')maskCEP(i);vField(i)}}catch(e){}})},600);
 function regGate(){const b=document.getElementById('regContinue');if(!b)return;const inputs=[...document.querySelectorAll('.regAnim [data-v]')];b.disabled=false;b.style.opacity=inputs.length&&inputs.every(i=>i.closest('.field')&&i.closest('.field').classList.contains('ok'))?'1':'.75'}
 function regNav(){return `<div class="row between" style="margin-top:16px">
