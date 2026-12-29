@@ -723,6 +723,14 @@ function renderReg(){const d=reg.data;setTimeout(()=>{document.querySelectorAll(
   </div></div>
   <button class="btn" style="width:100%;padding:16px;font-size:1.05rem;margin-top:18px" onclick="reg.step=1;renderReg()">Vamos lá 🚀</button>
   <button class="btn ghost" style="width:100%;margin-top:10px" onclick="closeModal()">Agora não</button>`);
+ if(reg.step===1.5){if(!reg.code)reg.code=String(Math.floor(100000+Math.random()*900000));return regShell(`<div class="analyzeBox" style="padding:30px 10px">${gugaSvg()}<h2>Código de confirmação</h2>
+  <p class="muted">Enviamos um código de 6 números para seu WhatsApp e e-mail. Digite abaixo para confirmar que é você.</p>
+  <p class="muted" style="background:#eef7f1;border-radius:12px;padding:10px">Demonstração: seu código é <strong>${reg.code}</strong></p>
+  <div class="field"><label>Código de 6 números</label><input id="regCode" inputmode="numeric" maxlength="6" placeholder="000000" style="text-align:center;font-size:26px;letter-spacing:8px"></div>
+  <p class="muted" id="codeStatus"></p>
+  <div class="row between"><button class="btn ghost" onclick="reg.step=1;renderReg()">Voltar</button>
+  <button class="btn secondary" onclick="resendCode()">Reenviar código</button>
+  <button class="btn" onclick="checkCode()">Confirmar</button></div></div>`)}
  if(reg.step===1)return regShell(`<form onsubmit="regNext(event,['name','cpf','birth','email','phone','mother'])">
   <div class="field"><label>Nome completo</label><input name="name" required data-v="name" autocomplete="name" placeholder="Ex.: Maria Silva Souza" oninput="vField(this)" value="${esc(d.name||"")}"></div>
   <div class="field"><label>CPF</label><input name="cpf" required inputmode="numeric" data-v="cpf" placeholder="000.000.000-00" oninput="maskCPF(this);vField(this)" value="${esc(d.cpf||"")}"></div>
@@ -808,6 +816,8 @@ function motherNone(b){const i=b.closest('.field').querySelector('input');i.valu
 function maskMoney(i){let v=onlyDigits(i.value).slice(0,12);if(!v){i.value='';return}let n=(parseInt(v,10)/100);i.value='R$ '+n.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2})}
 function maskCNPJ(i){let v=onlyDigits(i.value).slice(0,14);i.value=v.replace(/(\d{2})(\d)/,'$1.$2').replace(/(\d{3})(\d)/,'$1.$2').replace(/(\d{3})(\d)/,'$1/$2').replace(/(\d{4})(\d{1,2})$/,'$1-$2')}
 function analyzing(next){const m=document.querySelector('.modal');if(m)m.innerHTML='<div class="analyzeBox">'+gugaSvg()+'<h2>Estamos analisando suas informações</h2><p class="muted">Conferindo seus dados e documentos para a central...</p><div class="loadBar"><i></i></div></div>';setTimeout(next,1600)}
+function resendCode(){reg.code=String(Math.floor(100000+Math.random()*900000));renderReg();toast('Novo código enviado.')}
+function checkCode(){const v=document.getElementById('regCode').value.trim();if(v===reg.code){analyzing(()=>{reg.step=2;saveDraft();renderReg()})}else{const st=document.getElementById('codeStatus');st.textContent='⚠️ Código incorreto, confira e tente de novo.';st.style.color='#c81e1e'}}
 function regGate(){const b=document.getElementById('regContinue');if(!b)return;const inputs=[...document.querySelectorAll('.regAnim [data-v]')];b.disabled=false;b.style.opacity=inputs.length&&inputs.every(i=>i.closest('.field')&&i.closest('.field').classList.contains('ok'))?'1':'.75'}
 function regNav(){return `<div class="row between" style="margin-top:16px">
  <button type="button" class="btn ghost" onclick="reg.step--;renderReg()">Voltar</button><button class="btn" id="regContinue">Continuar</button></div>`}
@@ -815,7 +825,7 @@ function regNext(e,fields){e.preventDefault();const inputs=[...e.target.querySel
  fields.forEach(k=>reg.data[k]=String(f.get(k)||"").trim());localStorage.setItem('nexo_onboarding_draft',JSON.stringify({step:reg.step+1,data:reg.data}));
  if(reg.step===1&&age(reg.data.birth)<18)return toast("É preciso ter 18 anos ou mais.");
  if(reg.step===1&&!validCPF(reg.data.cpf))return toast("CPF inválido. Confira os números.");
- reg.step++;renderReg()}
+ if(reg.step===1){reg.step=1.5;renderReg()}else analyzing(()=>{reg.step++;saveDraft();renderReg()})}
 async function fillCep(){const cep=onlyDigits(document.getElementById("regCep").value);if(cep.length!==8)return;
  try{const r=await fetch("https://viacep.com.br/ws/"+cep+"/json/");const j=await r.json();const ci=document.getElementById("regCep");if(j.erro){setHint(ci,false,"CEP não encontrado, confira");return}setHint(ci,true,"Endereço encontrado ✓");
   document.getElementById("regAddress").value=j.logradouro||"";const bd=document.getElementById("regDistrict");if(bd)bd.value=j.bairro||"";
