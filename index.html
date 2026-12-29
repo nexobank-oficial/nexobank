@@ -1495,5 +1495,5 @@ const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent);
 const standalone=window.matchMedia('(display-mode: standalone)').matches||navigator.standalone;
 if(isIOS&&!standalone){window.addEventListener('load',()=>setTimeout(showInstall,1200))}
 </script>
-<script>setTimeout(function(){var sp=document.getElementById("splash");if(sp){sp.classList.add("hide");setTimeout(function(){sp.remove()},600)}},10000);document.getElementById("splash").addEventListener("click",function(){this.classList.add("hide")});</script></body>
+<script>setTimeout(function(){var sp=document.getElementById("splash");if(sp){sp.classList.add("hide");setTimeout(function(){sp.remove()},600)}},10000);document.getElementById("splash").addEventListener("click",function(){this.classList.add("hide")});</script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script>window.NEXO_SUPABASE=window.supabase?window.supabase.createClient("https://yjrrqtclotnebhhvoejy.supabase.co","sb_publishable_uNZJcoAvWut6FaVzyVlUHQ_7P9EGh7q"):null;if(window.NEXO_SUPABASE){window.NEXO_SUPABASE.auth.getSession().then(function(r){console.log("Nexo Supabase conectado",!!r.data.session)})}</script></body>
 </html>
