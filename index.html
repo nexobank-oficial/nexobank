@@ -723,7 +723,7 @@ function renderReg(){const d=reg.data;setTimeout(()=>{document.querySelectorAll(
   </div></div>
   <button class="btn" style="width:100%;padding:16px;font-size:1.05rem;margin-top:18px" onclick="reg.step=1;renderReg()">Vamos lá 🚀</button>
   <button class="btn ghost" style="width:100%;margin-top:10px" onclick="closeModal()">Agora não</button>`);
- if(reg.step===1.5){if(!reg.code)reg.code=String(Math.floor(100000+Math.random()*900000));return regShell(`<div class="analyzeBox" style="padding:30px 10px">${gugaSvg()}<h2>Código de confirmação</h2>
+ if(reg.step===1.5){if(!reg.codeSent){reg.codeSent=true;if(window.NEXO_SUPABASE){NEXO_SUPABASE.auth.signInWithOtp({email:reg.data.email,options:{data:{name:reg.data.name}}})}}return regShell(`<div class="analyzeBox" style="padding:30px 10px">${gugaSvg()}<h2>Código de confirmação</h2>
   <p class="muted">Enviamos um código de 6 números para seu WhatsApp e e-mail. Digite abaixo para confirmar que é você.</p>
   <p class="muted" style="background:#eef7f1;border-radius:12px;padding:10px">Demonstração: seu código é <strong>${reg.code}</strong></p>
   <div class="field"><label>Código de 6 números</label><input id="regCode" inputmode="numeric" maxlength="6" placeholder="000000" style="text-align:center;font-size:26px;letter-spacing:8px"></div>
@@ -817,7 +817,7 @@ function maskMoney(i){let v=onlyDigits(i.value).slice(0,12);if(!v){i.value='';re
 function maskCNPJ(i){let v=onlyDigits(i.value).slice(0,14);i.value=v.replace(/(\d{2})(\d)/,'$1.$2').replace(/(\d{3})(\d)/,'$1.$2').replace(/(\d{3})(\d)/,'$1/$2').replace(/(\d{4})(\d{1,2})$/,'$1-$2')}
 function analyzing(next){const m=document.querySelector('.modal');if(m)m.innerHTML='<div class="analyzeBox">'+gugaSvg()+'<h2>Estamos analisando suas informações</h2><p class="muted">Conferindo seus dados e documentos para a central...</p><div class="loadBar"><i></i></div></div>';setTimeout(next,1600)}
 function resendCode(){reg.code=String(Math.floor(100000+Math.random()*900000));renderReg();toast('Novo código enviado.')}
-function checkCode(){const v=document.getElementById('regCode').value.trim();if(v===reg.code){analyzing(()=>{reg.step=2;saveDraft();renderReg()})}else{const st=document.getElementById('codeStatus');st.textContent='⚠️ Código incorreto, confira e tente de novo.';st.style.color='#c81e1e'}}
+async function checkCode(){const v=document.getElementById('regCode').value.trim();const st=document.getElementById('codeStatus');try{const r=await NEXO_SUPABASE.auth.verifyOtp({email:reg.data.email,token:v,type:'email'});if(r.error)throw r.error;analyzing(()=>{reg.step=2;saveDraft();renderReg()})}catch(e){st.textContent='⚠️ Código incorreto, confira e tente de novo.';st.style.color='#c81e1e'}}
 function togglePw(b){const i=b.closest('.field').querySelector('input');i.type=i.type==='password'?'text':'password';b.textContent=i.type==='password'?'Mostrar senha':'Ocultar senha'}
 function regGate(){const b=document.getElementById('regContinue');if(!b)return;const inputs=[...document.querySelectorAll('.regAnim [data-v]')];b.disabled=false;b.style.opacity=inputs.length&&inputs.every(i=>i.closest('.field')&&i.closest('.field').classList.contains('ok'))?'1':'.75'}
 function regNav(){return `<div class="row between" style="margin-top:16px">
