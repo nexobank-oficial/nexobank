@@ -469,7 +469,7 @@ function openAuth(mode){
    <div class="field"><label>Data de nascimento</label><input name="birth" type="date" required data-v="birth" onchange="vField(this)" value="${esc(d.birth||"")}"></div>
    <div class="field"><label>Renda mensal declarada (R$)</label><input name="income" type="number" min="0" step="0.01" required data-v="income" placeholder="Ex.: 2500" oninput="vField(this)"></div>
    <div class="field"><label>Endereço</label><input name="address" required></div>
-   <div class="field"><label>Crie uma senha</label><input name="password" type="password" minlength="8" required data-v="password" placeholder="Mínimo 8, com letra, número e símbolo" oninput="vField(this)"><div class="pwBars"><i></i><i></i><i></i></div></div>
+   <div class="field"><label>Crie uma senha</label><input name="password" type="password" minlength="8" required data-v="password" placeholder="Mínimo 8, com letra maiúscula, número e símbolo" oninput="vField(this)"><button type="button" class="mini" onclick="togglePw(this)">Mostrar senha</button><div class="pwBars"><i></i><i></i><i></i></div></div>
    <label class="row" style="align-items:flex-start"><input name="terms" type="checkbox" required style="margin-top:4px"><span>Li e aceito os Termos de Uso e a Política de Privacidade do Nexo Bank.</span></label>
    <button class="btn" style="width:100%;margin-top:16px">Enviar cadastro para análise</button>
   </form>`);
@@ -769,7 +769,7 @@ function renderReg(){const d=reg.data;setTimeout(()=>{document.querySelectorAll(
   <button class="btn" onclick="regIdentity()">Continuar</button></div>`);
   watchFile("regDoc");return}
  if(reg.step===5)return regShell(`<form onsubmit="regPassword(event)">
-  <div class="field"><label>Crie uma senha</label><input name="password" type="password" minlength="8" required data-v="password" placeholder="Mínimo 8, com letra, número e símbolo" oninput="vField(this)"><div class="pwBars"><i></i><i></i><i></i></div></div>
+  <div class="field"><label>Crie uma senha</label><input name="password" type="password" minlength="8" required data-v="password" placeholder="Mínimo 8, com letra maiúscula, número e símbolo" oninput="vField(this)"><div class="pwBars"><i></i><i></i><i></i></div></div>
   <div class="field"><label>Repita a senha</label><input name="password2" type="password" minlength="8" required data-v="password2" placeholder="Repita a senha" oninput="vField(this)"></div>
   <label class="row" style="align-items:flex-start"><input type="checkbox" required style="margin-top:4px">
   <span>Li e aceito os <a href="#" onclick="openTerms('terms');return false">Termos de Uso</a> e a <a href="#" onclick="openTerms('privacy');return false">Política de Privacidade</a>, e confirmo que os dados informados são verdadeiros.</span></label>
@@ -808,7 +808,7 @@ function vField(inp){const t=inp.dataset.v,v=inp.value.trim();if(!v)return setHi
  if(t==='cnpj'){const ok=!v||onlyDigits(v).length===14;setHint(inp,ok,ok?(v?'CNPJ registrado ✓':''):'CNPJ incompleto, confira os 14 números');return ok}
  if(t==='cep'){const ok=onlyDigits(v).length===8;if(!ok)setHint(inp,false,'Digite os 8 números do CEP');return ok}
  if(t==='uf'){const ok=/^[A-Z]{2}$/.test(v);setHint(inp,ok,ok?'UF conferida ✓':'Digite a sigla do estado, ex.: SP');return ok}
- if(t==='password'){let score=0;if(v.length>=8)score++;if(/[A-Za-z]/.test(v)&&/\d/.test(v))score++;if(/[^A-Za-z0-9]/.test(v))score++;const bars=inp.closest('.field').querySelectorAll('.pwBars i');bars.forEach((b,i)=>b.className=i<score?'on'+score:'');const ok=score===3;setHint(inp,ok,ok?'Senha forte ✓':'Use 8+ caracteres, letra, número e símbolo (!@#...)');return ok}
+ if(t==='password'){let score=0;if(v.length>=8)score++;if(/[A-Z]/.test(v)&&/\d/.test(v))score++;if(/[^A-Za-z0-9]/.test(v))score++;const bars=inp.closest('.field').querySelectorAll('.pwBars i');bars.forEach((b,i)=>b.className=i<score?'on'+score:'');const ok=score===3;setHint(inp,ok,ok?'Senha forte ✓':'Use 8+ caracteres, letra MAIÚSCULA, número e símbolo (!@#...)');return ok}
  if(t==='password2'){const p=document.querySelector('input[name=password]');const ok=p&&v===p.value&&v.length>=8;setHint(inp,ok,ok?'Senhas conferem ✓':'As senhas não conferem');return ok}
  return true}
 setInterval(()=>{document.querySelectorAll('.modal input[type=text],.modal input:not([type])').forEach(i=>{if(i.value&&i.value!==i.value.toUpperCase())i.value=i.value.toUpperCase()});document.querySelectorAll('.modal [data-v]').forEach(i=>{try{if(i.value&&i.closest('.field')&&!i.closest('.field').classList.contains('ok')){if(i.dataset.v==='cpf')maskCPF(i);if(i.dataset.v==='cep')maskCEP(i);vField(i)}}catch(e){}})},600);
@@ -818,6 +818,7 @@ function maskCNPJ(i){let v=onlyDigits(i.value).slice(0,14);i.value=v.replace(/(\
 function analyzing(next){const m=document.querySelector('.modal');if(m)m.innerHTML='<div class="analyzeBox">'+gugaSvg()+'<h2>Estamos analisando suas informações</h2><p class="muted">Conferindo seus dados e documentos para a central...</p><div class="loadBar"><i></i></div></div>';setTimeout(next,1600)}
 function resendCode(){reg.code=String(Math.floor(100000+Math.random()*900000));renderReg();toast('Novo código enviado.')}
 function checkCode(){const v=document.getElementById('regCode').value.trim();if(v===reg.code){analyzing(()=>{reg.step=2;saveDraft();renderReg()})}else{const st=document.getElementById('codeStatus');st.textContent='⚠️ Código incorreto, confira e tente de novo.';st.style.color='#c81e1e'}}
+function togglePw(b){const i=b.closest('.field').querySelector('input');i.type=i.type==='password'?'text':'password';b.textContent=i.type==='password'?'Mostrar senha':'Ocultar senha'}
 function regGate(){const b=document.getElementById('regContinue');if(!b)return;const inputs=[...document.querySelectorAll('.regAnim [data-v]')];b.disabled=false;b.style.opacity=inputs.length&&inputs.every(i=>i.closest('.field')&&i.closest('.field').classList.contains('ok'))?'1':'.75'}
 function regNav(){return `<div class="row between" style="margin-top:16px">
  <button type="button" class="btn ghost" onclick="reg.step--;renderReg()">Voltar</button><button class="btn" id="regContinue">Continuar</button></div>`}
