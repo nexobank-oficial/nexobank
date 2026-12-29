@@ -169,6 +169,21 @@ footer{padding:52px 0 34px;background:#fbfdff}
 .mindNode:nth-child(2){animation-delay:.12s}.mindNode:nth-child(3){animation-delay:.24s}.mindNode:nth-child(4){animation-delay:.36s}
 .mindNode .ic{font-size:1.7rem}.mindNode strong{display:block;margin:6px 0 3px}
 .btn:disabled{opacity:.45;filter:grayscale(.4)}
+
+/* Cadastro tela cheia, leitura sem zoom, Guga com aparência */
+.modalback{padding:0!important}
+.modal{max-width:none!important;width:100vw!important;height:100dvh!important;max-height:100dvh!important;border-radius:0!important;padding:26px clamp(20px,6vw,64px)!important}
+.modal .field input,.modal input,.modal select,.modal textarea{font-size:18px!important;padding:16px 18px!important;border-radius:16px}
+.modal label{font-size:1.08rem}
+.modal h2{font-size:2rem}.modal h3{font-size:1.5rem}
+.gugaFace{background:none!important;box-shadow:none!important;overflow:visible}
+.gugaFace:after{display:none}
+.gugaSvg{width:78px;height:88px;filter:drop-shadow(0 14px 18px rgba(7,87,216,.35));animation:gugaBob .55s ease-in-out infinite alternate}
+@keyframes gugaBob{from{transform:translateY(0) rotate(-3deg)}to{transform:translateY(-7px) rotate(3deg)}}
+@keyframes gugaBlink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.08)}}
+.gugaEye{transform-origin:center;animation:gugaBlink 3.4s infinite}
+@keyframes gugaWave{from{transform:rotate(0)}to{transform:rotate(-28deg)}}
+.gugaArm{transform-origin:62px 44px;animation:gugaWave .6s ease-in-out infinite alternate}
 </style>
 </head>
 <body>
@@ -386,7 +401,7 @@ function openAuth(mode){
    <div class="field"><label>Nome completo</label><input name="name" required data-v="name" autocomplete="name" placeholder="Ex.: Maria Silva Souza" oninput="vField(this)"></div>
    <div class="field"><label>Email</label><input name="email" type="email" required></div>
    <div class="field"><label>CPF</label><input name="cpf" required inputmode="numeric" data-v="cpf" placeholder="000.000.000-00" oninput="maskCPF(this);vField(this)" placeholder="Somente números"></div>
-   <div class="field"><label>Telefone / WhatsApp</label><input name="phone" required data-v="phone" inputmode="tel" autocomplete="tel" placeholder="(11) 99999-9999" oninput="maskPhone(this);vField(this)" inputmode="tel"></div>
+   <div class="field"><label>Telefone / WhatsApp</label><input name="phone" required data-v="phone" inputmode="tel" autocomplete="tel" placeholder="+55 34 99999-9999" oninput="maskPhone(this);vField(this)" inputmode="tel"></div>
    <div class="field"><label>Data de nascimento</label><input name="birth" type="date" required data-v="birth" onchange="vField(this)"></div>
    <div class="field"><label>Renda mensal declarada (R$)</label><input name="income" type="number" min="0" step="0.01" required data-v="income" placeholder="Ex.: 2500" oninput="vField(this)"></div>
    <div class="field"><label>Endereço</label><input name="address" required></div>
@@ -632,8 +647,8 @@ function openLogin(){modal(`<div class="row between"><h2>Entrar</h2><button clas
 function regShell(inner){const steps=8;
  modal(`<div class="row between"><h2>Abrir conta</h2><button class="btn ghost small" onclick="closeModal()">✕</button></div>
  <div class="wizardSteps">${Array.from({length:steps},(_,i)=>`<i class="${i<=reg.step?"on":""}"></i>`).join("")}</div>
- <p class="muted">Etapa ${reg.step+1} de ${steps}</p><div class="gugaStage"><div class="gugaWalker"><div class="gugaFace">G</div></div></div><div class="regAnim">${inner}</div>`)}
-function renderReg(){const d=reg.data;setTimeout(()=>{document.querySelectorAll('.regAnim [data-v]').forEach(i=>{if(i.value)vField(i)});regGate()},60);
+ <p class="muted">Etapa ${reg.step+1} de ${steps}</p><div class="gugaStage"><div class="gugaWalker"><div class="gugaFace"><svg class="gugaSvg" viewBox="0 0 80 90" aria-label="Guga"><line x1="40" y1="6" x2="40" y2="18" stroke="#0757d8" stroke-width="5" stroke-linecap="round"/><circle cx="40" cy="6" r="6" fill="#12b76a"/><rect x="12" y="18" width="56" height="48" rx="20" fill="#0757d8"/><rect x="19" y="27" width="42" height="30" rx="14" fill="#fff"/><circle class="gugaEye" cx="32" cy="40" r="4.5" fill="#10233f"/><circle class="gugaEye" cx="48" cy="40" r="4.5" fill="#10233f"/><path d="M32 49 Q40 56 48 49" stroke="#10233f" stroke-width="3.5" fill="none" stroke-linecap="round"/><circle cx="25" cy="48" r="4" fill="#ffb3ab" opacity=".8"/><circle cx="55" cy="48" r="4" fill="#ffb3ab" opacity=".8"/><g class="gugaArm"><path d="M66 44 Q78 36 76 24" stroke="#0757d8" stroke-width="7" fill="none" stroke-linecap="round"/></g><path d="M14 46 Q4 54 8 64" stroke="#0757d8" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M30 66 L28 80 M50 66 L52 80" stroke="#10233f" stroke-width="7" stroke-linecap="round"/><ellipse cx="26" cy="83" rx="9" ry="4.5" fill="#12b76a"/><ellipse cx="54" cy="83" rx="9" ry="4.5" fill="#12b76a"/></svg></div></div></div><div class="regAnim">${inner}</div>`)}
+function renderReg(){const d=reg.data;setTimeout(()=>{document.querySelectorAll('.regAnim [data-v]').forEach(i=>{if(i.value){if(i.dataset.v==='phone')maskPhone(i);if(i.dataset.v==='cpf')maskCPF(i);if(i.dataset.v==='cep')maskCEP(i);vField(i)}});regGate()},60);clearInterval(window._regWatch);window._regWatch=setInterval(()=>{const ins=document.querySelectorAll('.regAnim [data-v]');if(!ins.length)return clearInterval(window._regWatch);ins.forEach(i=>{if(i.value&&!i.closest('.field').classList.contains('ok')){if(i.dataset.v==='phone')maskPhone(i);vField(i)}});regGate()},700);
  if(reg.step===0)return regShell(`<div class="gugaBubble"><b>Olá! Eu sou o Guga</b> 👋<br>Vou te ajudar a abrir sua conta no Nexo Bank, passo a passo. Eu confiro cada dado com você: ficou <b style="color:var(--bad)">vermelho</b>, a gente corrige; ficou <b style="color:var(--green)">verde</b>, pode seguir.</div>
   <button class="btn" style="width:100%;padding:16px;font-size:1.05rem" onclick="reg.step=1;renderReg()">Vamos lá 🚀</button>
   <button class="btn ghost" style="width:100%;margin-top:10px" onclick="closeModal()">Agora não</button>`);
@@ -690,7 +705,7 @@ function setHint(inp,ok,msg){const f=inp.closest('.field');if(!f)return;f.classL
  h.textContent=msg||'';ic.textContent=ok===true?'✓':ok===false?'!':'';if(typeof regGate==='function')regGate()}
 function maskCPF(i){let v=onlyDigits(i.value).slice(0,11);i.value=v.replace(/(\d{3})(\d)/,'$1.$2').replace(/(\d{3})(\d)/,'$1.$2').replace(/(\d{3})(\d{1,2})$/,'$1-$2')}
 function maskCEP(i){let v=onlyDigits(i.value).slice(0,8);i.value=v.length>5?v.slice(0,5)+'-'+v.slice(5):v}
-function maskPhone(i){let v=onlyDigits(i.value).slice(0,11);if(v.length>6)i.value='('+v.slice(0,2)+') '+v.slice(2,7)+'-'+v.slice(7);else if(v.length>2)i.value='('+v.slice(0,2)+') '+v.slice(2);else i.value=v}
+function maskPhone(i){let v=onlyDigits(i.value);if(v.startsWith('55')&&v.length>11)v=v.slice(2);v=v.slice(0,11);i.value=v?'+55 '+v.slice(0,2)+(v.length>2?' '+v.slice(2,7):'')+(v.length>7?'-'+v.slice(7):''):''}
 let cepTimer=null;
 function autoCep(i){clearTimeout(cepTimer);if(onlyDigits(i.value).length===8){setHint(i,null,'Buscando seu endereço...');cepTimer=setTimeout(fillCep,350)}}
 function vField(inp){const t=inp.dataset.v,v=inp.value.trim();
@@ -698,7 +713,7 @@ function vField(inp){const t=inp.dataset.v,v=inp.value.trim();
  if(t==='name'){const ok=/^[A-Za-zÀ-ÿ']+( [A-Za-zÀ-ÿ']+)+$/.test(v);setHint(inp,ok,ok?'Nome conferido ✓':'Digite nome e sobrenome, só letras');return ok}
  if(t==='text'){const ok=v.length>=3;setHint(inp,ok,ok?'Conferido ✓':'Complete este campo');return ok}
  if(t==='email'){const ok=/^[^\s@]+@[^\s@]+\.[A-Za-z]{2,}$/.test(v);setHint(inp,ok,ok?'Email válido ✓':'Email inválido, confira o @ e o domínio');return ok}
- if(t==='phone'){const d=onlyDigits(v),ok=d.length===11&&d[2]==='9';setHint(inp,ok,ok?'WhatsApp conferido ✓':'Digite DDD + 9 + número (11 dígitos)');return ok}
+ if(t==='phone'){let d=onlyDigits(v);if(d.startsWith('55')&&d.length===13)d=d.slice(2);const ok=d.length===11&&d[2]==='9';setHint(inp,ok,ok?'WhatsApp conferido ✓':'Digite +55, DDD e o número com 9');return ok}
  if(t==='birth'){const a=age(v),ok=a>=18&&a<120;setHint(inp,ok,ok?'Você tem '+a+' anos ✓':'É preciso ter 18 anos ou mais');return ok}
  if(t==='cpf'){const ok=validCPF(v);setHint(inp,ok,onlyDigits(v).length<11?'Digite os 11 números do CPF':ok?'CPF válido ✓':'CPF inválido, confira os números');return ok}
  if(t==='income'){const ok=Number(v)>0;setHint(inp,ok,ok?'Renda registrada ✓':'Informe sua renda mensal');return ok}
