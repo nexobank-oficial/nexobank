@@ -119,6 +119,25 @@ footer{padding:52px 0 34px;background:#fbfdff}
 .footBottom{border-top:1px solid var(--line);padding-top:22px;display:flex;justify-content:space-between;gap:18px;flex-wrap:wrap}
 @media(max-width:980px){.floatA{left:-8px}.floatB{right:-8px}.simGrid,.security{grid-template-columns:1fr}.footGrid{grid-template-columns:1fr 1fr}}
 @media(max-width:860px){.hero{padding:52px 0 54px}.ctaBand{flex-direction:column;align-items:flex-start;padding:32px}.floatCard{display:none}.seg{grid-template-columns:repeat(3,1fr)}}
+
+/* Cadastro animado */
+@keyframes regIn{from{opacity:0;transform:translateX(28px)}to{opacity:1;transform:none}}
+@keyframes popIn{0%{transform:scale(.6);opacity:0}70%{transform:scale(1.15)}100%{transform:scale(1);opacity:1}}
+@keyframes floaty{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+.regAnim{animation:regIn .38s ease both}
+.regAnim .choiceCards button{animation:floaty 3.2s ease-in-out infinite}
+.regAnim .choiceCards button:nth-child(2){animation-delay:.35s}.regAnim .choiceCards button:nth-child(3){animation-delay:.7s}
+.wizardSteps i{transition:all .45s ease}
+.field{position:relative}
+.field input{transition:border-color .25s,box-shadow .25s}
+.field.ok input{border-color:var(--green)!important;box-shadow:0 0 0 3px rgba(18,183,106,.15)}
+.field.bad input{border-color:var(--bad)!important;box-shadow:0 0 0 3px rgba(192,57,43,.12)}
+.field .hint{display:block;font-size:.82rem;margin-top:5px;min-height:1em;transition:all .25s}
+.field.ok .hint{color:var(--green)}.field.bad .hint{color:var(--bad)}
+.field .vicon{position:absolute;right:12px;top:38px;font-weight:900;animation:popIn .3s ease both}
+.field.ok .vicon{color:var(--green)}.field.bad .vicon{color:var(--bad)}
+.pwBars{display:flex;gap:5px;margin-top:7px}.pwBars i{height:6px;flex:1;border-radius:99px;background:var(--line);transition:all .3s}
+.pwBars i.on1{background:var(--bad)}.pwBars i.on2{background:#e8a13a}.pwBars i.on3{background:var(--green)}
 </style>
 </head>
 <body>
@@ -333,14 +352,14 @@ function openAuth(mode){
   modal(`<div class="row between"><h2>Abrir conta</h2><button class="btn ghost small" onclick="closeModal()">✕</button></div>
   <p class="muted">Seu cadastro será analisado pela central. Não use dados reais nesta demonstração.</p>
   <form onsubmit="register(event)">
-   <div class="field"><label>Nome completo</label><input name="name" required></div>
+   <div class="field"><label>Nome completo</label><input name="name" required data-v="name" autocomplete="name" placeholder="Ex.: Maria Silva Souza" oninput="vField(this)"></div>
    <div class="field"><label>Email</label><input name="email" type="email" required></div>
-   <div class="field"><label>CPF</label><input name="cpf" required inputmode="numeric" placeholder="Somente números"></div>
-   <div class="field"><label>Telefone / WhatsApp</label><input name="phone" required inputmode="tel"></div>
-   <div class="field"><label>Data de nascimento</label><input name="birth" type="date" required></div>
-   <div class="field"><label>Renda mensal declarada (R$)</label><input name="income" type="number" min="0" step="0.01" required></div>
+   <div class="field"><label>CPF</label><input name="cpf" required inputmode="numeric" data-v="cpf" placeholder="000.000.000-00" oninput="maskCPF(this);vField(this)" placeholder="Somente números"></div>
+   <div class="field"><label>Telefone / WhatsApp</label><input name="phone" required data-v="phone" inputmode="tel" autocomplete="tel" placeholder="(11) 99999-9999" oninput="maskPhone(this);vField(this)" inputmode="tel"></div>
+   <div class="field"><label>Data de nascimento</label><input name="birth" type="date" required data-v="birth" onchange="vField(this)"></div>
+   <div class="field"><label>Renda mensal declarada (R$)</label><input name="income" type="number" min="0" step="0.01" required data-v="income" placeholder="Ex.: 2500" oninput="vField(this)"></div>
    <div class="field"><label>Endereço</label><input name="address" required></div>
-   <div class="field"><label>Crie uma senha</label><input name="password" type="password" minlength="8" required></div>
+   <div class="field"><label>Crie uma senha</label><input name="password" type="password" minlength="8" required data-v="password" placeholder="Mínimo 8, com letra, número e símbolo" oninput="vField(this)"><div class="pwBars"><i></i><i></i><i></i></div></div>
    <label class="row" style="align-items:flex-start"><input name="terms" type="checkbox" required style="margin-top:4px"><span>Li e aceito os Termos de Uso e a Política de Privacidade do Nexo Bank.</span></label>
    <button class="btn" style="width:100%;margin-top:16px">Enviar cadastro para análise</button>
   </form>`);
@@ -582,7 +601,7 @@ function openLogin(){modal(`<div class="row between"><h2>Entrar</h2><button clas
 function regShell(inner){const steps=7;
  modal(`<div class="row between"><h2>Abrir conta</h2><button class="btn ghost small" onclick="closeModal()">✕</button></div>
  <div class="wizardSteps">${Array.from({length:steps},(_,i)=>`<i class="${i<=reg.step?"on":""}"></i>`).join("")}</div>
- <p class="muted">Etapa ${reg.step+1} de ${steps}</p>${inner}`)}
+ <p class="muted">Etapa ${reg.step+1} de ${steps}</p><div class="regAnim">${inner}</div>`)}
 function renderReg(){const d=reg.data;
  if(reg.step===0)return regShell(`<h3>Um banco que te oferece a sua melhor linha de crédito</h3>
   <div class="choiceCards">
@@ -592,21 +611,21 @@ function renderReg(){const d=reg.data;
   <button class="btn" style="width:100%" onclick="reg.step=1;renderReg()">Começar meu cadastro</button>`);
  if(reg.step===1)return regShell(`<form onsubmit="regNext(event,['name','email','phone','birth','mother'])">
   <div class="field"><label>Nome completo</label><input name="name" required value="${esc(d.name||"")}"></div>
-  <div class="field"><label>Email</label><input name="email" type="email" required value="${esc(d.email||"")}"></div>
+  <div class="field"><label>Email</label><input name="email" type="email" required data-v="email" autocomplete="email" placeholder="voce@email.com" oninput="vField(this)" value="${esc(d.email||"")}"></div>
   <div class="field"><label>Telefone / WhatsApp</label><input name="phone" required value="${esc(d.phone||"")}"></div>
   <div class="field"><label>Data de nascimento</label><input name="birth" type="date" required value="${esc(d.birth||"")}"></div>
-  <div class="field"><label>Nome da mãe</label><input name="mother" required value="${esc(d.mother||"")}"></div>
+  <div class="field"><label>Nome da mãe</label><input name="mother" required data-v="name" placeholder="Nome completo da mãe" oninput="vField(this)" value="${esc(d.mother||"")}"></div>
   ${regNav()}</form>`);
  if(reg.step===2)return regShell(`<form onsubmit="regNext(event,['cpf','occupation','income'])">
   <div class="field"><label>CPF</label><input name="cpf" required inputmode="numeric" value="${esc(d.cpf||"")}"></div>
-  <div class="field"><label>Profissão / ocupação</label><input name="occupation" required value="${esc(d.occupation||"")}"></div>
+  <div class="field"><label>Profissão / ocupação</label><input name="occupation" required data-v="text" placeholder="Ex.: vendedor, motorista..." oninput="vField(this)" value="${esc(d.occupation||"")}"></div>
   <div class="field"><label>Renda mensal declarada (R$)</label><input name="income" type="number" min="0" step="0.01" required value="${esc(d.income||"")}"></div>
   ${regNav()}</form>`);
  if(reg.step===3)return regShell(`<form onsubmit="regNext(event,['cep','address','city','uf'])">
-  <div class="field"><label>CEP</label><input name="cep" id="regCep" required inputmode="numeric" value="${esc(d.cep||"")}" onblur="fillCep()"></div>
-  <div class="field"><label>Endereço e número</label><input name="address" id="regAddress" required value="${esc(d.address||"")}"></div>
-  <div class="row"><div class="field grow"><label>Cidade</label><input name="city" id="regCity" required value="${esc(d.city||"")}"></div>
-  <div class="field" style="width:90px"><label>UF</label><input name="uf" id="regUf" maxlength="2" required value="${esc(d.uf||"")}"></div></div>
+  <div class="field"><label>CEP</label><input name="cep" id="regCep" required inputmode="numeric" data-v="cep" placeholder="00000-000" value="${esc(d.cep||"")}" oninput="maskCEP(this);vField(this);autoCep(this)"></div>
+  <div class="field"><label>Endereço e número</label><input name="address" id="regAddress" required data-v="text" placeholder="Rua, número e bairro" oninput="vField(this)" value="${esc(d.address||"")}"></div>
+  <div class="row"><div class="field grow"><label>Cidade</label><input name="city" id="regCity" required data-v="name" oninput="vField(this)" value="${esc(d.city||"")}"></div>
+  <div class="field" style="width:90px"><label>UF</label><input name="uf" id="regUf" maxlength="2" required data-v="uf" placeholder="SP" style="text-transform:uppercase" oninput="this.value=this.value.toUpperCase().replace(/[^A-Z]/g,'');vField(this)" value="${esc(d.uf||"")}"></div></div>
   ${regNav()}</form>`);
  if(reg.step===4){regShell(`<p class="muted">Envie uma foto do seu documento (RG, CNH ou CNI) e uma selfie. Nesta demonstração, o envio é local, no seu navegador.</p>
   ${fileBoxHtml("regDoc","Documento com foto")}${fileBoxHtml("regSelfie","Selfie")}
@@ -620,26 +639,53 @@ function renderReg(){const d=reg.data;
   watchFile("regIncome");return}
  regShell(`<form onsubmit="finishRegister(event)">
   <div class="field"><label>Crie uma senha</label><input name="password" type="password" minlength="8" required></div>
-  <div class="field"><label>Repita a senha</label><input name="password2" type="password" minlength="8" required></div>
+  <div class="field"><label>Repita a senha</label><input name="password2" type="password" minlength="8" required data-v="password2" placeholder="Repita a senha" oninput="vField(this)"></div>
   <label class="row" style="align-items:flex-start"><input type="checkbox" required style="margin-top:4px">
   <span>Li e aceito os <a href="#" onclick="openTerms('terms');return false">Termos de Uso</a> e a <a href="#" onclick="openTerms('privacy');return false">Política de Privacidade</a>.</span></label>
   <div class="row between" style="margin-top:16px"><button type="button" class="btn ghost" onclick="reg.step--;renderReg()">Voltar</button>
   <button class="btn">Enviar para análise</button></div></form>`)}
+
+/* Validação viva do cadastro */
+function setHint(inp,ok,msg){const f=inp.closest('.field');if(!f)return;f.classList.toggle('ok',ok===true);f.classList.toggle('bad',ok===false);
+ let h=f.querySelector('.hint');if(!h){h=document.createElement('span');h.className='hint';f.appendChild(h)}
+ let ic=f.querySelector('.vicon');if(!ic){ic=document.createElement('span');ic.className='vicon';f.appendChild(ic)}
+ h.textContent=msg||'';ic.textContent=ok===true?'✓':ok===false?'!':''}
+function maskCPF(i){let v=onlyDigits(i.value).slice(0,11);i.value=v.replace(/(\d{3})(\d)/,'$1.$2').replace(/(\d{3})(\d)/,'$1.$2').replace(/(\d{3})(\d{1,2})$/,'$1-$2')}
+function maskCEP(i){let v=onlyDigits(i.value).slice(0,8);i.value=v.length>5?v.slice(0,5)+'-'+v.slice(5):v}
+function maskPhone(i){let v=onlyDigits(i.value).slice(0,11);if(v.length>6)i.value='('+v.slice(0,2)+') '+v.slice(2,7)+'-'+v.slice(7);else if(v.length>2)i.value='('+v.slice(0,2)+') '+v.slice(2);else i.value=v}
+let cepTimer=null;
+function autoCep(i){clearTimeout(cepTimer);if(onlyDigits(i.value).length===8){setHint(i,null,'Buscando seu endereço...');cepTimer=setTimeout(fillCep,350)}}
+function vField(inp){const t=inp.dataset.v,v=inp.value.trim();
+ if(!v)return setHint(inp,null,''),false;
+ if(t==='name'){const ok=/^[A-Za-zÀ-ÿ']+( [A-Za-zÀ-ÿ']+)+$/.test(v);setHint(inp,ok,ok?'Nome conferido ✓':'Digite nome e sobrenome, só letras');return ok}
+ if(t==='text'){const ok=v.length>=3;setHint(inp,ok,ok?'Conferido ✓':'Complete este campo');return ok}
+ if(t==='email'){const ok=/^[^\s@]+@[^\s@]+\.[A-Za-z]{2,}$/.test(v);setHint(inp,ok,ok?'Email válido ✓':'Email inválido, confira o @ e o domínio');return ok}
+ if(t==='phone'){const d=onlyDigits(v),ok=d.length===11&&d[2]==='9';setHint(inp,ok,ok?'WhatsApp conferido ✓':'Digite DDD + 9 + número (11 dígitos)');return ok}
+ if(t==='birth'){const a=age(v),ok=a>=18&&a<120;setHint(inp,ok,ok?'Você tem '+a+' anos ✓':'É preciso ter 18 anos ou mais');return ok}
+ if(t==='cpf'){const ok=validCPF(v);setHint(inp,ok,onlyDigits(v).length<11?'Digite os 11 números do CPF':ok?'CPF válido ✓':'CPF inválido, confira os números');return ok}
+ if(t==='income'){const ok=Number(v)>0;setHint(inp,ok,ok?'Renda registrada ✓':'Informe sua renda mensal');return ok}
+ if(t==='cep'){const ok=onlyDigits(v).length===8;if(!ok)setHint(inp,false,'Digite os 8 números do CEP');return ok}
+ if(t==='uf'){const ok=/^[A-Z]{2}$/.test(v);setHint(inp,ok,ok?'UF conferida ✓':'Digite a sigla do estado, ex.: SP');return ok}
+ if(t==='password'){let score=0;if(v.length>=8)score++;if(/[A-Za-z]/.test(v)&&/\d/.test(v))score++;if(/[^A-Za-z0-9]/.test(v))score++;
+  const bars=inp.closest('.field').querySelectorAll('.pwBars i');bars.forEach((b,i)=>b.className=i<score?'on'+score:'');
+  const ok=score===3;setHint(inp,ok,ok?'Senha forte ✓':'Use 8+ caracteres, letra, número e símbolo (!@#...)');return ok}
+ if(t==='password2'){const p=document.querySelector('input[name=password]');const ok=p&&v===p.value&&v.length>=8;setHint(inp,ok,ok?'Senhas conferem ✓':'As senhas não conferem');return ok}
+ return true}
 function regNav(){return `<div class="row between" style="margin-top:16px">
  <button type="button" class="btn ghost" onclick="reg.step--;renderReg()">Voltar</button><button class="btn">Continuar</button></div>`}
-function regNext(e,fields){e.preventDefault();const f=new FormData(e.target);
+function regNext(e,fields){e.preventDefault();const inputs=[...e.target.querySelectorAll('[data-v]')];if(!inputs.map(vField).every(Boolean))return toast('Confira os campos marcados antes de continuar.');const f=new FormData(e.target);
  fields.forEach(k=>reg.data[k]=String(f.get(k)||"").trim());
  if(reg.step===1&&age(reg.data.birth)<18)return toast("É preciso ter 18 anos ou mais.");
  if(reg.step===2&&!validCPF(reg.data.cpf))return toast("CPF inválido. Confira os números.");
  reg.step++;renderReg()}
 async function fillCep(){const cep=onlyDigits(document.getElementById("regCep").value);if(cep.length!==8)return;
- try{const r=await fetch("https://viacep.com.br/ws/"+cep+"/json/");const j=await r.json();if(j.erro)return;
+ try{const r=await fetch("https://viacep.com.br/ws/"+cep+"/json/");const j=await r.json();const ci=document.getElementById("regCep");if(j.erro){setHint(ci,false,"CEP não encontrado, confira");return}setHint(ci,true,"Endereço encontrado ✓");
   document.getElementById("regAddress").value=(j.logradouro||"")+(j.bairro?", "+j.bairro:"");
   document.getElementById("regCity").value=j.localidade||"";document.getElementById("regUf").value=j.uf||""}catch(e){}}
 function regFiles(ids,required){for(const id of ids){const m=getFileMeta(id);
   if(required&&!m)return toast("Envie os arquivos para continuar.");reg.files[id]=m}
  reg.step++;renderReg()}
-function finishRegister(e){e.preventDefault();const f=new FormData(e.target),d=reg.data;
+function finishRegister(e){e.preventDefault();const inputs=[...e.target.querySelectorAll('[data-v]')];if(!inputs.map(vField).every(Boolean))return toast('Confira a senha antes de enviar.');const f=new FormData(e.target),d=reg.data;
  if(f.get("password")!==f.get("password2"))return toast("As senhas não conferem.");
  const email=d.email.toLowerCase(),cpf=onlyDigits(d.cpf);
  if(db.users.some(u=>u.email===email||u.cpf===cpf))return toast("Já existe cadastro com este email ou CPF.");
