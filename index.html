@@ -148,6 +148,27 @@ footer{padding:52px 0 34px;background:#fbfdff}
 .toast{animation:errIn .3s ease both;font-weight:700;box-shadow:0 16px 40px rgba(0,0,0,.28)}
 .toast.err{background:#c0392b;border:2px solid #ffb3ab;font-size:1.02rem;left:16px;right:16px;bottom:16px;max-width:none;text-align:center;padding:17px}
 .regError{display:flex;gap:10px;align-items:flex-start;background:#fff1f0;border:2px solid #e88a80;color:#8f1d12;border-radius:14px;padding:13px 15px;font-weight:800;margin:0 0 14px;animation:errIn .3s ease both,shake .45s ease}
+
+/* Tela inicial simples + Guga guiando cadastro */
+#beneficios,#simulador,#como,footer,.trustRow,.phoneWrap,.heroCtas .secondary{display:none!important}
+.hero{padding:70px 0}.herogrid{grid-template-columns:1fr!important;text-align:center;max-width:680px;margin:auto}
+.hero .lead{margin-inline:auto}.heroCtas{justify-content:center}.eyebrow{margin-inline:auto}
+@keyframes gugaWalk{0%{left:0;transform:translateY(0) rotate(-4deg)}25%{transform:translateY(-9px) rotate(4deg)}50%{left:calc(100% - 64px);transform:translateY(0) rotate(-4deg)}75%{transform:translateY(-9px) rotate(-8deg) scaleX(-1)}100%{left:0;transform:translateY(0) rotate(4deg) scaleX(-1)}}
+@keyframes bubbleIn{from{opacity:0;transform:translateY(10px) scale(.95)}to{opacity:1;transform:none}}
+@keyframes nodeIn{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:scale(1)}}
+.gugaStage{position:relative;height:92px;margin:6px 0 2px}
+.gugaWalker{position:absolute;bottom:0;width:64px;height:64px;animation:gugaWalk 7s ease-in-out infinite}
+.gugaFace{width:64px;height:64px;border-radius:22px;background:linear-gradient(135deg,var(--blue),var(--blue2));color:#fff;display:grid;place-items:center;font-size:2rem;font-weight:900;box-shadow:0 14px 28px rgba(7,87,216,.35);position:relative}
+.gugaFace:after{content:"";position:absolute;right:-5px;top:-5px;width:18px;height:18px;border-radius:50%;background:var(--green);border:3px solid #fff}
+.gugaBubble{background:#eef4ff;border:2px solid #cfe2ff;border-radius:18px;padding:16px 18px;font-size:1.08rem;line-height:1.55;animation:bubbleIn .45s ease both;margin-bottom:16px}
+.gugaBubble b{color:var(--blue)}
+.mindMap{position:relative;text-align:center;padding:10px 0 4px}
+.mindCenter{display:inline-grid;place-items:center;width:118px;height:118px;border-radius:50%;background:linear-gradient(135deg,var(--blue),var(--blue2));color:#fff;font-weight:900;font-size:1.15rem;box-shadow:0 18px 36px rgba(7,87,216,.35);animation:popIn .5s ease both}
+.mindNodes{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:18px}
+.mindNode{background:#fff;border:2px solid var(--line);border-radius:18px;padding:15px;animation:nodeIn .5s ease both;text-align:left}
+.mindNode:nth-child(2){animation-delay:.12s}.mindNode:nth-child(3){animation-delay:.24s}.mindNode:nth-child(4){animation-delay:.36s}
+.mindNode .ic{font-size:1.7rem}.mindNode strong{display:block;margin:6px 0 3px}
+.btn:disabled{opacity:.45;filter:grayscale(.4)}
 </style>
 </head>
 <body>
@@ -608,41 +629,48 @@ function openLogin(){modal(`<div class="row between"><h2>Entrar</h2><button clas
  <button class="btn" style="width:100%">Entrar</button></form>
  <p class="muted">Ainda não tem conta? <a href="#" onclick="openAuth('register');return false">Cadastre-se</a></p>
  <div class="notice"><strong>Demonstração:</strong><br>Cliente: cliente@nexobank.com.br / Cliente@123<br>Central: central@nexobank.com.br / Nexo@2027</div>`)}
-function regShell(inner){const steps=7;
+function regShell(inner){const steps=8;
  modal(`<div class="row between"><h2>Abrir conta</h2><button class="btn ghost small" onclick="closeModal()">✕</button></div>
  <div class="wizardSteps">${Array.from({length:steps},(_,i)=>`<i class="${i<=reg.step?"on":""}"></i>`).join("")}</div>
- <p class="muted">Etapa ${reg.step+1} de ${steps}</p><div class="regAnim">${inner}</div>`)}
-function renderReg(){const d=reg.data;
- if(reg.step===0)return regShell(`<h3>Um banco que te oferece a sua melhor linha de crédito</h3>
-  <div class="choiceCards">
-  <button onclick="toast('Crédito sob medida, com parcela e total às claras antes de assinar.')"><strong>💳 Crédito</strong><p class="muted">Oferta feita para o seu momento.</p></button>
-  <button onclick="toast('Seus dados com sigilo e conferência cuidadosa da central.')"><strong>🛡️ Segurança</strong><p class="muted">Cuidado em cada etapa.</p></button>
-  <button onclick="toast('O Guga conversa com você e chama a central quando precisa.')"><strong>💬 Guga</strong><p class="muted">Atendimento próximo, sempre.</p></button></div>
-  <button class="btn" style="width:100%" onclick="reg.step=1;renderReg()">Começar meu cadastro</button>`);
- if(reg.step===1)return regShell(`<form onsubmit="regNext(event,['name','email','phone','birth','mother'])">
+ <p class="muted">Etapa ${reg.step+1} de ${steps}</p><div class="gugaStage"><div class="gugaWalker"><div class="gugaFace">G</div></div></div><div class="regAnim">${inner}</div>`)}
+function renderReg(){const d=reg.data;setTimeout(()=>{document.querySelectorAll('.regAnim [data-v]').forEach(i=>{if(i.value)vField(i)});regGate()},60);
+ if(reg.step===0)return regShell(`<div class="gugaBubble"><b>Olá! Eu sou o Guga</b> 👋<br>Vou te ajudar a abrir sua conta no Nexo Bank, passo a passo. Eu confiro cada dado com você: ficou <b style="color:var(--bad)">vermelho</b>, a gente corrige; ficou <b style="color:var(--green)">verde</b>, pode seguir.</div>
+  <button class="btn" style="width:100%;padding:16px;font-size:1.05rem" onclick="reg.step=1;renderReg()">Vamos lá 🚀</button>
+  <button class="btn ghost" style="width:100%;margin-top:10px" onclick="closeModal()">Agora não</button>`);
+ if(reg.step===1)return regShell(`<h3 style="text-align:center">Por que o Nexo?</h3>
+  <div class="mindMap"><div class="mindCenter">Nexo<br>Bank</div>
+  <div class="mindNodes">
+  <div class="mindNode"><span class="ic">💳</span><strong>Crédito sob medida</strong><span class="muted">Uma oferta feita para o seu momento.</span></div>
+  <div class="mindNode"><span class="ic">🧾</span><strong>Tudo às claras</strong><span class="muted">Parcela e total antes de assinar.</span></div>
+  <div class="mindNode"><span class="ic">🛡️</span><strong>Segurança</strong><span class="muted">Seus dados conferidos com cuidado.</span></div>
+  <div class="mindNode"><span class="ic">💬</span><strong>Guga por perto</strong><span class="muted">Atendimento próximo, sempre.</span></div>
+  </div></div>
+  <div class="row between" style="margin-top:18px"><button class="btn ghost" onclick="reg.step=0;renderReg()">Voltar</button>
+  <button class="btn" onclick="reg.step=2;renderReg()">Quero abrir minha conta</button></div>`);
+ if(reg.step===2)return regShell(`<form onsubmit="regNext(event,['name','email','phone','birth','mother'])">
   <div class="field"><label>Nome completo</label><input name="name" required value="${esc(d.name||"")}"></div>
   <div class="field"><label>Email</label><input name="email" type="email" required data-v="email" autocomplete="email" placeholder="voce@email.com" oninput="vField(this)" value="${esc(d.email||"")}"></div>
   <div class="field"><label>Telefone / WhatsApp</label><input name="phone" required value="${esc(d.phone||"")}"></div>
   <div class="field"><label>Data de nascimento</label><input name="birth" type="date" required value="${esc(d.birth||"")}"></div>
   <div class="field"><label>Nome da mãe</label><input name="mother" required data-v="name" placeholder="Nome completo da mãe" oninput="vField(this)" value="${esc(d.mother||"")}"></div>
   ${regNav()}</form>`);
- if(reg.step===2)return regShell(`<form onsubmit="regNext(event,['cpf','occupation','income'])">
+ if(reg.step===3)return regShell(`<form onsubmit="regNext(event,['cpf','occupation','income'])">
   <div class="field"><label>CPF</label><input name="cpf" required inputmode="numeric" value="${esc(d.cpf||"")}"></div>
   <div class="field"><label>Profissão / ocupação</label><input name="occupation" required data-v="text" placeholder="Ex.: vendedor, motorista..." oninput="vField(this)" value="${esc(d.occupation||"")}"></div>
   <div class="field"><label>Renda mensal declarada (R$)</label><input name="income" type="number" min="0" step="0.01" required value="${esc(d.income||"")}"></div>
   ${regNav()}</form>`);
- if(reg.step===3)return regShell(`<form onsubmit="regNext(event,['cep','address','city','uf'])">
+ if(reg.step===4)return regShell(`<form onsubmit="regNext(event,['cep','address','city','uf'])">
   <div class="field"><label>CEP</label><input name="cep" id="regCep" required inputmode="numeric" data-v="cep" placeholder="00000-000" value="${esc(d.cep||"")}" oninput="maskCEP(this);vField(this);autoCep(this)"></div>
   <div class="field"><label>Endereço e número</label><input name="address" id="regAddress" required data-v="text" placeholder="Rua, número e bairro" oninput="vField(this)" value="${esc(d.address||"")}"></div>
   <div class="row"><div class="field grow"><label>Cidade</label><input name="city" id="regCity" required data-v="name" oninput="vField(this)" value="${esc(d.city||"")}"></div>
   <div class="field" style="width:90px"><label>UF</label><input name="uf" id="regUf" maxlength="2" required data-v="uf" placeholder="SP" style="text-transform:uppercase" oninput="this.value=this.value.toUpperCase().replace(/[^A-Z]/g,'');vField(this)" value="${esc(d.uf||"")}"></div></div>
   ${regNav()}</form>`);
- if(reg.step===4){regShell(`<p class="muted">Envie uma foto do seu documento (RG, CNH ou CNI) e uma selfie. Nesta demonstração, o envio é local, no seu navegador.</p>
+ if(reg.step===5){regShell(`<p class="muted">Envie uma foto do seu documento (RG, CNH ou CNI) e uma selfie. Nesta demonstração, o envio é local, no seu navegador.</p>
   ${fileBoxHtml("regDoc","Documento com foto")}${fileBoxHtml("regSelfie","Selfie")}
   <div class="row between"><button class="btn ghost" onclick="reg.step--;renderReg()">Voltar</button>
   <button class="btn" onclick="regFiles(['regDoc','regSelfie'],true)">Continuar</button></div>`);
   watchFile("regDoc");watchFile("regSelfie");return}
- if(reg.step===5){regShell(`<p class="muted">Comprovante de renda (holerite, extrato ou declaração). Ele ajuda a montar sua oferta.</p>
+ if(reg.step===6){regShell(`<p class="muted">Comprovante de renda (holerite, extrato ou declaração). Ele ajuda a montar sua oferta.</p>
   ${fileBoxHtml("regIncome","Comprovante de renda")}
   <div class="row between"><button class="btn ghost" onclick="reg.step--;renderReg()">Voltar</button>
   <button class="btn" onclick="regFiles(['regIncome'],false)">Continuar</button></div>`);
@@ -659,7 +687,7 @@ function renderReg(){const d=reg.data;
 function setHint(inp,ok,msg){const f=inp.closest('.field');if(!f)return;f.classList.toggle('ok',ok===true);f.classList.toggle('bad',ok===false);
  let h=f.querySelector('.hint');if(!h){h=document.createElement('span');h.className='hint';f.appendChild(h)}
  let ic=f.querySelector('.vicon');if(!ic){ic=document.createElement('span');ic.className='vicon';f.appendChild(ic)}
- h.textContent=msg||'';ic.textContent=ok===true?'✓':ok===false?'!':''}
+ h.textContent=msg||'';ic.textContent=ok===true?'✓':ok===false?'!':'';if(typeof regGate==='function')regGate()}
 function maskCPF(i){let v=onlyDigits(i.value).slice(0,11);i.value=v.replace(/(\d{3})(\d)/,'$1.$2').replace(/(\d{3})(\d)/,'$1.$2').replace(/(\d{3})(\d{1,2})$/,'$1-$2')}
 function maskCEP(i){let v=onlyDigits(i.value).slice(0,8);i.value=v.length>5?v.slice(0,5)+'-'+v.slice(5):v}
 function maskPhone(i){let v=onlyDigits(i.value).slice(0,11);if(v.length>6)i.value='('+v.slice(0,2)+') '+v.slice(2,7)+'-'+v.slice(7);else if(v.length>2)i.value='('+v.slice(0,2)+') '+v.slice(2);else i.value=v}
@@ -683,12 +711,14 @@ function vField(inp){const t=inp.dataset.v,v=inp.value.trim();
  return true}
 
 function regErrorBanner(msg){let b=document.querySelector('.regError');if(!b){b=document.createElement('div');b.className='regError';const host=document.querySelector('.regAnim');if(host)host.prepend(b)}b.innerHTML='<span style="font-size:1.3rem">⚠️</span><span>'+msg+'</span>';b.scrollIntoView({behavior:'smooth',block:'center'})}
+
+function regGate(){const b=document.getElementById('regContinue');if(!b)return;const inputs=[...document.querySelectorAll('.regAnim [data-v]')];b.disabled=!inputs.length||!inputs.every(i=>i.closest('.field')&&i.closest('.field').classList.contains('ok'))}
 function regNav(){return `<div class="row between" style="margin-top:16px">
- <button type="button" class="btn ghost" onclick="reg.step--;renderReg()">Voltar</button><button class="btn">Continuar</button></div>`}
+ <button type="button" class="btn ghost" onclick="reg.step--;renderReg()">Voltar</button><button class="btn" id="regContinue" disabled>Continuar</button></div>`}
 function regNext(e,fields){e.preventDefault();const inputs=[...e.target.querySelectorAll('[data-v]')];if(!inputs.map(vField).every(Boolean))regErrorBanner('Confira os campos em vermelho antes de continuar.');const bad=e.target.querySelector('.field.bad input');if(bad)bad.focus();return toast('Confira os campos marcados antes de continuar.');const f=new FormData(e.target);
  fields.forEach(k=>reg.data[k]=String(f.get(k)||"").trim());
- if(reg.step===1&&age(reg.data.birth)<18)return toast("É preciso ter 18 anos ou mais.");
- if(reg.step===2&&!validCPF(reg.data.cpf))return toast("CPF inválido. Confira os números.");
+ if(reg.step===2&&age(reg.data.birth)<18)return toast("É preciso ter 18 anos ou mais.");
+ if(reg.step===3&&!validCPF(reg.data.cpf))return toast("CPF inválido. Confira os números.");
  reg.step++;renderReg()}
 async function fillCep(){const cep=onlyDigits(document.getElementById("regCep").value);if(cep.length!==8)return;
  try{const r=await fetch("https://viacep.com.br/ws/"+cep+"/json/");const j=await r.json();const ci=document.getElementById("regCep");if(j.erro){setHint(ci,false,"CEP não encontrado, confira");return}setHint(ci,true,"Endereço encontrado ✓");
