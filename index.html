@@ -222,6 +222,16 @@ footer{padding:52px 0 34px;background:#fbfdff}
  .nhSafe{padding:16px;border-radius:18px}.nhSafe strong{font-size:1.02rem}.nhSafe p{font-size:.88rem}
  .top .nav .hideMobile{display:none}
 }
+
+/* Onboarding verde profissional */
+.modal .btn{background:#0a5c33}.modal .btn.ghost{background:#fff;color:#0a5c33;border:2px solid #bfe3cf}
+.wizardSteps i.on{background:#12a150!important}
+.regProgress{height:10px;background:#e3f2e8;border-radius:99px;overflow:hidden;margin:14px 0 8px}
+.regProgress i{display:block;height:100%;background:linear-gradient(90deg,#0a5c33,#12a150);border-radius:99px;transition:width .5s ease}
+.regStepLabel{display:flex;justify-content:space-between;color:#0a5c33;font-weight:800}
+.reviewBox{background:#f2faf5;border:2px solid #cfe9d8;border-radius:18px;padding:18px;line-height:1.7}
+.reviewBox b{color:#0a5c33}
+.faceCam{width:100%;max-height:340px;object-fit:cover;border-radius:22px;background:#10233f}
 </style>
 </head>
 <body>
@@ -475,9 +485,9 @@ function register(e){e.preventDefault();const f=new FormData(e.target);const ema
  if(db.users.some(u=>u.email===email||u.cpf===cpf))return toast("Já existe cadastro com este email ou CPF.");
  const income=Number(f.get("income")||0);
  const pre=Math.min(1500,Math.max(100,Math.round((income*0.4*0.25)/50)*50));
- const u={id:uid("cli"),role:"client",name:String(f.get("name")).trim(),email,password:String(f.get("password")),cpf,phone:String(f.get("phone")),birth:String(f.get("birth")),income,address:String(f.get("address")),account:String(100000+db.users.length)+"-"+Math.floor(Math.random()*9+1),agency:"1050",balance:0,preapproved:pre,status:"pending",createdAt:today()};
- db.users.push(u);notify(u.id,"Cadastro em análise","Recebemos seu cadastro. A central fará a análise.");audit("Novo cadastro recebido: "+u.name);saveDB(db);closeModal();
- modal(`<h2>Seu cadastro já está em análise</h2><p class="lead">Obrigado, ${esc(u.name.split(" ")[0])}. A central vai analisar seus dados e você poderá entrar depois da aprovação.</p><button class="btn" onclick="closeModal()">Entendi</button>`)}
+ const u={id:uid("cli"),role:"client",name:String(f.get("name")).trim(),email,password:reg.password,cpf,phone:String(f.get("phone")),birth:String(f.get("birth")),income,address:String(f.get("address")),account:String(100000+db.users.length)+"-"+Math.floor(Math.random()*9+1),agency:"1050",balance:0,preapproved:pre,status:"pending",createdAt:today()};
+ db.users.push(u);notify(u.id,"Cadastro em análise","Recebemos seu cadastro. A central fará a análise.");audit("Novo cadastro recebido: "+u.name);saveDB(db);localStorage.removeItem('nexo_onboarding_draft');closeModal();
+ modal(`<h2>Solicitação enviada com sucesso ✅</h2><p class="lead">Seu cadastro entrou em análise pela central.</p><p class="lead">Obrigado, ${esc(u.name.split(" ")[0])}. A central vai analisar seus dados e você poderá entrar depois da aprovação.</p><button class="btn" onclick="closeModal()">Entendi</button>`)}
 function logout(){session=null;localStorage.removeItem(SESSION_KEY);showLanding();toast("Você saiu da conta.")}
 function enterApp(){const u=me();if(!u)return showLanding();document.getElementById("landing").classList.add("hidden");document.getElementById("app").classList.remove("hidden");currentView=u.role==="manager"?"dashboard":"home";renderApp()}
 function menuItems(){const u=me();return u.role==="manager"
@@ -691,132 +701,115 @@ function openTerms(kind){const t=kind==="privacy";
 
 /* ---------- Cadastro interativo em etapas ---------- */
 let reg={step:0,data:{},files:{}};
-function openAuth(mode){if(mode==="login"){return openLogin()}reg={step:0,data:{},files:{}};renderReg()}
+function openAuth(mode){if(mode==="login"){return openLogin()}try{const draft=JSON.parse(localStorage.getItem('nexo_onboarding_draft')||'null');reg=draft&&draft.data?{step:draft.step||0,data:draft.data,files:{}}:{step:0,data:{},files:{}}}catch(e){reg={step:0,data:{},files:{}}}renderReg()}
 function openLogin(){modal(`<div class="row between"><h2>Entrar</h2><button class="btn ghost small" onclick="closeModal()">✕</button></div>
  <form onsubmit="login(event)"><div class="field"><label>Email</label><input name="email" type="email" required autocomplete="email"></div>
  <div class="field"><label>Senha</label><input name="password" type="password" required autocomplete="current-password"></div>
  <button class="btn" style="width:100%">Entrar</button></form>
  <p class="muted">Ainda não tem conta? <a href="#" onclick="openAuth('register');return false">Cadastre-se</a></p>
  <div class="notice"><strong>Demonstração:</strong><br>Cliente: cliente@nexobank.com.br / Cliente@123<br>Central: central@nexobank.com.br / Nexo@2027</div>`)}
-function regShell(inner){const steps=8;
+function regShell(inner){const steps=7;const labels=["Boas-vindas","Dados pessoais","Endereço","Profissional e financeiro","Identidade","Segurança","Revisão"];
  modal(`<div class="row between"><h2>Abrir conta</h2><button class="btn ghost small" onclick="closeModal()">✕</button></div>
  <div class="wizardSteps">${Array.from({length:steps},(_,i)=>`<i class="${i<=reg.step?"on":""}"></i>`).join("")}</div>
- <p class="muted">Etapa ${reg.step+1} de ${steps}</p><div class="gugaStage"><div class="gugaWalker"><div class="gugaFace"><svg class="gugaSvg" viewBox="0 0 80 90" aria-label="Guga"><line x1="40" y1="6" x2="40" y2="18" stroke="#0757d8" stroke-width="5" stroke-linecap="round"/><circle cx="40" cy="6" r="6" fill="#12b76a"/><rect x="12" y="18" width="56" height="48" rx="20" fill="#0757d8"/><rect x="19" y="27" width="42" height="30" rx="14" fill="#fff"/><circle class="gugaEye" cx="32" cy="40" r="4.5" fill="#10233f"/><circle class="gugaEye" cx="48" cy="40" r="4.5" fill="#10233f"/><path d="M32 49 Q40 56 48 49" stroke="#10233f" stroke-width="3.5" fill="none" stroke-linecap="round"/><circle cx="25" cy="48" r="4" fill="#ffb3ab" opacity=".8"/><circle cx="55" cy="48" r="4" fill="#ffb3ab" opacity=".8"/><g class="gugaArm"><path d="M66 44 Q78 36 76 24" stroke="#0757d8" stroke-width="7" fill="none" stroke-linecap="round"/></g><path d="M14 46 Q4 54 8 64" stroke="#0757d8" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M30 66 L28 80 M50 66 L52 80" stroke="#10233f" stroke-width="7" stroke-linecap="round"/><ellipse cx="26" cy="83" rx="9" ry="4.5" fill="#12b76a"/><ellipse cx="54" cy="83" rx="9" ry="4.5" fill="#12b76a"/></svg></div></div></div><div class="regAnim">${inner}</div>`)}
-function renderReg(){const d=reg.data;setTimeout(()=>{document.querySelectorAll('.regAnim [data-v]').forEach(i=>{if(i.value){if(i.dataset.v==='phone')maskPhone(i);if(i.dataset.v==='cpf')maskCPF(i);if(i.dataset.v==='cep')maskCEP(i);vField(i)}});regGate()},60);document.querySelectorAll('.regAnim [data-v]').forEach(i=>{i.addEventListener('change',()=>vField(i));i.addEventListener('blur',()=>{if(i.dataset.v==='phone')maskPhone(i);vField(i)})});clearInterval(window._regWatch);window._regWatch=setInterval(()=>{const ins=document.querySelectorAll('.regAnim [data-v]');if(!ins.length)return document.querySelectorAll('.regAnim [data-v]').forEach(i=>{i.addEventListener('change',()=>vField(i));i.addEventListener('blur',()=>{if(i.dataset.v==='phone')maskPhone(i);vField(i)})});clearInterval(window._regWatch);ins.forEach(i=>{if(i.value&&!i.closest('.field').classList.contains('ok')){if(i.dataset.v==='phone')maskPhone(i);vField(i)}});regGate()},700);
- if(reg.step===0)return regShell(`<div class="gugaBubble"><b>Olá! Eu sou o Guga</b> 👋<br>Vou te ajudar a abrir sua conta no Nexo Bank, passo a passo. Eu confiro cada dado com você: ficou <b style="color:var(--bad)">vermelho</b>, a gente corrige; ficou <b style="color:var(--green)">verde</b>, pode seguir.</div>
-  <button class="btn" style="width:100%;padding:16px;font-size:1.05rem" onclick="reg.step=1;renderReg()">Vamos lá 🚀</button>
-  <button class="btn ghost" style="width:100%;margin-top:10px" onclick="closeModal()">Agora não</button>`);
- if(reg.step===1)return regShell(`<h3 style="text-align:center">Por que o Nexo?</h3>
-  <div class="mindMap"><div class="mindCenter">Nexo<br>Bank</div>
+ <div class="regProgress"><i style="width:${Math.round(reg.step/(steps-1)*100)}%"></i></div><div class="regStepLabel"><span>${labels[reg.step]}</span><span>${reg.step===0?"":("Etapa "+reg.step+" de 6")}</span></div><div class="gugaStage"><div class="gugaWalker"><div class="gugaFace"><svg class="gugaSvg" viewBox="0 0 80 90" aria-label="Guga"><line x1="40" y1="6" x2="40" y2="18" stroke="#0757d8" stroke-width="5" stroke-linecap="round"/><circle cx="40" cy="6" r="6" fill="#12b76a"/><rect x="12" y="18" width="56" height="48" rx="20" fill="#0757d8"/><rect x="19" y="27" width="42" height="30" rx="14" fill="#fff"/><circle class="gugaEye" cx="32" cy="40" r="4.5" fill="#10233f"/><circle class="gugaEye" cx="48" cy="40" r="4.5" fill="#10233f"/><path d="M32 49 Q40 56 48 49" stroke="#10233f" stroke-width="3.5" fill="none" stroke-linecap="round"/><circle cx="25" cy="48" r="4" fill="#ffb3ab" opacity=".8"/><circle cx="55" cy="48" r="4" fill="#ffb3ab" opacity=".8"/><g class="gugaArm"><path d="M66 44 Q78 36 76 24" stroke="#0757d8" stroke-width="7" fill="none" stroke-linecap="round"/></g><path d="M14 46 Q4 54 8 64" stroke="#0757d8" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M30 66 L28 80 M50 66 L52 80" stroke="#10233f" stroke-width="7" stroke-linecap="round"/><ellipse cx="26" cy="83" rx="9" ry="4.5" fill="#12b76a"/><ellipse cx="54" cy="83" rx="9" ry="4.5" fill="#12b76a"/></svg></div></div></div><div class="regAnim">${inner}</div>`)}
+function renderReg(){const d=reg.data;setTimeout(()=>{document.querySelectorAll('.regAnim [data-v]').forEach(i=>{if(i.value){if(i.dataset.v==='phone')maskPhone(i);if(i.dataset.v==='cpf')maskCPF(i);if(i.dataset.v==='cep')maskCEP(i);vField(i)}});regGate()},60);document.querySelectorAll('.regAnim [data-v]').forEach(i=>{i.addEventListener('change',()=>vField(i));i.addEventListener('blur',()=>{if(i.dataset.v==='phone')maskPhone(i);vField(i)})});clearInterval(window._regWatch);window._regWatch=setInterval(()=>{const ins=document.querySelectorAll('.regAnim [data-v]');if(!ins.length)return clearInterval(window._regWatch);ins.forEach(i=>{if(i.value&&!i.closest('.field').classList.contains('ok')){if(i.dataset.v==='phone')maskPhone(i);vField(i)}});regGate()},700);
+ if(reg.step===0)return regShell(`<div class="gugaBubble"><b>Olá! Eu sou o Guga</b> 👋<br>Vou te ajudar a abrir sua conta no Nexo Bank, passo a passo. Eu confiro cada dado com você: ficou <b style="color:var(--bad)">vermelho</b>, a gente corrige; ficou <b style="color:var(--green)">verde</b>, pode seguir. Se precisar parar, seu cadastro fica salvo aqui para continuar depois.</div>
+  <div class="mindMap"><div class="mindCenter" style="background:linear-gradient(135deg,#0a5c33,#12a150)">Nexo<br>Bank</div>
   <div class="mindNodes">
-  <div class="mindNode"><span class="ic">💳</span><strong>Crédito sob medida</strong><span class="muted">Uma oferta feita para o seu momento.</span></div>
-  <div class="mindNode"><span class="ic">🧾</span><strong>Tudo às claras</strong><span class="muted">Parcela e total antes de assinar.</span></div>
-  <div class="mindNode"><span class="ic">🛡️</span><strong>Segurança</strong><span class="muted">Seus dados conferidos com cuidado.</span></div>
-  <div class="mindNode"><span class="ic">💬</span><strong>Guga por perto</strong><span class="muted">Atendimento próximo, sempre.</span></div>
+  <div class="mindNode"><span class="ic">💳</span><strong>Conta Digital</strong><span class="muted">Gratuita e completa.</span></div>
+  <div class="mindNode"><span class="ic">％</span><strong>Crédito Pessoal</strong><span class="muted">Realize seus planos.</span></div>
+  <div class="mindNode"><span class="ic">🛡️</span><strong>Segurança</strong><span class="muted">Dados protegidos.</span></div>
+  <div class="mindNode"><span class="ic">💬</span><strong>Guga por perto</strong><span class="muted">Atendimento próximo.</span></div>
   </div></div>
-  <div class="row between" style="margin-top:18px"><button class="btn ghost" onclick="reg.step=0;renderReg()">Voltar</button>
-  <button class="btn" onclick="reg.step=2;renderReg()">Quero abrir minha conta</button></div>`);
- if(reg.step===2)return regShell(`<form onsubmit="regNext(event,['name','email','phone','birth','mother'])">
-  <div class="field"><label>Nome completo</label><input name="name" required value="${esc(d.name||"")}"></div>
-  <div class="field"><label>Email</label><input name="email" type="email" required data-v="email" autocomplete="email" placeholder="voce@email.com" oninput="vField(this)" value="${esc(d.email||"")}"></div>
-  <div class="field"><label>Telefone / WhatsApp</label><input name="phone" required value="${esc(d.phone||"")}"></div>
-  <div class="field"><label>Data de nascimento</label><input name="birth" type="date" required value="${esc(d.birth||"")}"></div>
-  <div class="field"><label>Nome da mãe</label><input name="mother" required data-v="name" placeholder="Nome completo da mãe" oninput="vField(this)" value="${esc(d.mother||"")}"></div>
+  <button class="btn" style="width:100%;padding:16px;font-size:1.05rem;margin-top:18px" onclick="reg.step=1;renderReg()">Vamos lá 🚀</button>
+  <button class="btn ghost" style="width:100%;margin-top:10px" onclick="closeModal()">Agora não</button>`);
+ if(reg.step===1)return regShell(`<form onsubmit="regNext(event,['name','cpf','birth','email','phone','mother'])">
+  <div class="field"><label>Nome completo</label><input name="name" required data-v="name" autocomplete="name" placeholder="Ex.: Maria Silva Souza" oninput="vField(this)" value="${esc(d.name||"")}"></div>
+  <div class="field"><label>CPF</label><input name="cpf" required inputmode="numeric" data-v="cpf" placeholder="000.000.000-00" oninput="maskCPF(this);vField(this)" value="${esc(d.cpf||"")}"></div>
+  <div class="field"><label>Data de nascimento</label><input name="birth" type="date" required data-v="birth" onchange="vField(this)" value="${esc(d.birth||"")}"></div>
+  <div class="field"><label>E-mail</label><input name="email" type="email" required data-v="email" autocomplete="email" placeholder="voce@email.com" oninput="vField(this)" value="${esc(d.email||"")}"></div>
+  <div class="field"><label>Telefone / WhatsApp</label><input name="phone" required data-v="phone" inputmode="tel" autocomplete="tel" placeholder="+55 34 99999-9999" oninput="maskPhone(this);vField(this)" value="${esc(d.phone||"")}"></div>
+  <div class="field"><label>Nome da mãe</label><input name="mother" required data-v="name" placeholder="Nome completo da mãe" oninput="vField(this)" value="${esc(d.mother||"")}" ></div>
   ${regNav()}</form>`);
- if(reg.step===3)return regShell(`<form onsubmit="regNext(event,['cpf','occupation','income'])">
-  <div class="field"><label>CPF</label><input name="cpf" required inputmode="numeric" value="${esc(d.cpf||"")}"></div>
-  <div class="field"><label>Profissão / ocupação</label><input name="occupation" required data-v="text" placeholder="Ex.: vendedor, motorista..." oninput="vField(this)" value="${esc(d.occupation||"")}"></div>
-  <div class="field"><label>Renda mensal declarada (R$)</label><input name="income" type="number" min="0" step="0.01" required value="${esc(d.income||"")}"></div>
-  ${regNav()}</form>`);
- if(reg.step===4)return regShell(`<form onsubmit="regNext(event,['cep','address','number','city','uf'])">
+ if(reg.step===2)return regShell(`<form onsubmit="regNext(event,['cep','address','number','complement','district','city','uf'])">
   <div class="field"><label>CEP</label><input name="cep" id="regCep" required inputmode="numeric" data-v="cep" placeholder="00000-000" value="${esc(d.cep||"")}" oninput="maskCEP(this);vField(this);autoCep(this)"></div>
-  <div class="field"><label>Endereço</label><input name="address" id="regAddress" required data-v="text" placeholder="Rua e bairro" oninput="vField(this)" value="${esc(d.address||"")}"></div>
-  <div class="field"><label>Número da casa</label><input name="number" id="regNumber" required data-v="number" inputmode="numeric" placeholder="Ex.: 264" oninput="vField(this)" value="${esc(d.number||"")}"></div>
+  <div class="field"><label>Endereço</label><input name="address" id="regAddress" required data-v="text" placeholder="Rua" oninput="vField(this)" value="${esc(d.address||"")}"></div>
+  <div class="row"><div class="field grow"><label>Número da casa</label><input name="number" id="regNumber" required data-v="number" inputmode="numeric" placeholder="Ex.: 264" oninput="vField(this)" value="${esc(d.number||"")}"></div>
+  <div class="field grow"><label>Complemento (opcional)</label><input name="complement" placeholder="Apto, bloco..." value="${esc(d.complement||"")}"></div></div>
+  <div class="field"><label>Bairro</label><input name="district" id="regDistrict" required data-v="text" placeholder="Bairro" oninput="vField(this)" value="${esc(d.district||"")}"></div>
   <div class="row"><div class="field grow"><label>Cidade</label><input name="city" id="regCity" required data-v="name" oninput="vField(this)" value="${esc(d.city||"")}"></div>
   <div class="field" style="width:90px"><label>UF</label><input name="uf" id="regUf" maxlength="2" required data-v="uf" placeholder="SP" style="text-transform:uppercase" oninput="this.value=this.value.toUpperCase().replace(/[^A-Z]/g,'');vField(this)" value="${esc(d.uf||"")}"></div></div>
   ${regNav()}</form>`);
- if(reg.step===5){regShell(`<p class="muted">Envie uma foto do seu documento (RG, CNH ou CNI) e uma selfie. Nesta demonstração, o envio é local, no seu navegador.</p>
-  ${fileBoxHtml("regDoc","Documento com foto")}${fileBoxHtml("regSelfie","Selfie")}
+ if(reg.step===3)return regShell(`<form onsubmit="regNext(event,['profession','occupation','income','source'])">
+  <div class="field"><label>Profissão</label><input name="profession" required data-v="text" placeholder="Ex.: vendedor" oninput="vField(this)" value="${esc(d.profession||"")}"></div>
+  <div class="field"><label>Ocupação atual</label><input name="occupation" required data-v="text" placeholder="Ex.: funcionário CLT, autônomo..." oninput="vField(this)" value="${esc(d.occupation||"")}"></div>
+  <div class="field"><label>Renda mensal (R$)</label><input name="income" type="number" min="0" step="0.01" required data-v="income" placeholder="Ex.: 2500" oninput="vField(this)" value="${esc(d.income||"")}"></div>
+  <div class="field"><label>Origem dos recursos</label><select name="source" required data-v="text" onchange="vField(this)"><option value="">Selecione</option>${["Salário","Trabalho autônomo","Negócio próprio","Aposentadoria ou benefício","Outros"].map(o=>`<option ${d.source===o?"selected":""}>${o}</option>`).join("")}</select></div>
+  ${regNav()}</form>`);
+ if(reg.step===4){regShell(`<p class="muted">Envie um documento oficial com foto (RG, CNH ou CNI) e faça o reconhecimento facial com a câmera, ao vivo. A conferência é feita pela central, sem aprovação automática.</p>
+  ${fileBoxHtml("regDoc","Documento oficial com foto")}
+  <div class="field"><label>Reconhecimento facial</label><video id="faceVideo" class="faceCam" autoplay playsinline muted></video>
+  <div class="row" style="margin-top:10px"><button type="button" class="btn secondary" onclick="startFace()">Abrir câmera</button>
+  <button type="button" class="btn" onclick="captureFace()">Capturar selfie</button></div>
+  <p class="muted" id="faceStatus">${reg.files.regSelfie?"Selfie capturada ✓":"Nenhuma selfie capturada ainda."}</p></div>
   <div class="row between"><button class="btn ghost" onclick="reg.step--;renderReg()">Voltar</button>
-  <button class="btn" onclick="regFiles(['regDoc','regSelfie'],true)">Continuar</button></div>`);
-  watchFile("regDoc");watchFile("regSelfie");return}
- if(reg.step===6){regShell(`<p class="muted">Comprovante de renda (holerite, extrato ou declaração). Ele ajuda a montar sua oferta.</p>
-  ${fileBoxHtml("regIncome","Comprovante de renda")}
-  <div class="row between"><button class="btn ghost" onclick="reg.step--;renderReg()">Voltar</button>
-  <button class="btn" onclick="regFiles(['regIncome'],false)">Continuar</button></div>`);
-  watchFile("regIncome");return}
- regShell(`<form onsubmit="finishRegister(event)">
-  <div class="field"><label>Crie uma senha</label><input name="password" type="password" minlength="8" required></div>
+  <button class="btn" onclick="regIdentity()">Continuar</button></div>`);
+  watchFile("regDoc");return}
+ if(reg.step===5)return regShell(`<form onsubmit="regPassword(event)">
+  <div class="field"><label>Crie uma senha</label><input name="password" type="password" minlength="8" required data-v="password" placeholder="Mínimo 8, com letra, número e símbolo" oninput="vField(this)"><div class="pwBars"><i></i><i></i><i></i></div></div>
   <div class="field"><label>Repita a senha</label><input name="password2" type="password" minlength="8" required data-v="password2" placeholder="Repita a senha" oninput="vField(this)"></div>
   <label class="row" style="align-items:flex-start"><input type="checkbox" required style="margin-top:4px">
-  <span>Li e aceito os <a href="#" onclick="openTerms('terms');return false">Termos de Uso</a> e a <a href="#" onclick="openTerms('privacy');return false">Política de Privacidade</a>.</span></label>
+  <span>Li e aceito os <a href="#" onclick="openTerms('terms');return false">Termos de Uso</a> e a <a href="#" onclick="openTerms('privacy');return false">Política de Privacidade</a>, e confirmo que os dados informados são verdadeiros.</span></label>
   <div class="row between" style="margin-top:16px"><button type="button" class="btn ghost" onclick="reg.step--;renderReg()">Voltar</button>
-  <button class="btn">Enviar para análise</button></div></form>`)}
-
-/* Validação viva do cadastro */
-function setHint(inp,ok,msg){const f=inp.closest('.field');if(!f)return;f.classList.toggle('ok',ok===true);f.classList.toggle('bad',ok===false);
- let h=f.querySelector('.hint');if(!h){h=document.createElement('span');h.className='hint';f.appendChild(h)}
- let ic=f.querySelector('.vicon');if(!ic){ic=document.createElement('span');ic.className='vicon';f.appendChild(ic)}
- h.textContent=msg||'';ic.textContent=ok===true?'✓':ok===false?'!':'';if(typeof regGate==='function')regGate()}
-function maskCPF(i){let v=onlyDigits(i.value).slice(0,11);i.value=v.replace(/(\d{3})(\d)/,'$1.$2').replace(/(\d{3})(\d)/,'$1.$2').replace(/(\d{3})(\d{1,2})$/,'$1-$2')}
-function maskCEP(i){let v=onlyDigits(i.value).slice(0,8);i.value=v.length>5?v.slice(0,5)+'-'+v.slice(5):v}
-function maskPhone(i){let v=onlyDigits(i.value);if(v.startsWith('55')&&v.length>11)v=v.slice(2);v=v.slice(0,11);i.value=v?'+55 '+v.slice(0,2)+(v.length>2?' '+v.slice(2,7):'')+(v.length>7?'-'+v.slice(7):''):''}
-let cepTimer=null;
-function autoCep(i){clearTimeout(cepTimer);if(onlyDigits(i.value).length===8){setHint(i,null,'Buscando seu endereço...');cepTimer=setTimeout(fillCep,350)}}
-function vField(inp){const t=inp.dataset.v,v=inp.value.trim();
- if(!v)return setHint(inp,null,''),false;
- if(t==='name'){const ok=/^[A-Za-zÀ-ÿ']+( [A-Za-zÀ-ÿ']+)+$/.test(v);setHint(inp,ok,ok?'Nome conferido ✓':'Digite nome e sobrenome, só letras');return ok}
- if(t==='text'){const ok=v.length>=3;setHint(inp,ok,ok?'Conferido ✓':'Complete este campo');return ok}
- if(t==='email'){const ok=/^[^\s@]+@[^\s@]+\.[A-Za-z]{2,}$/.test(v);setHint(inp,ok,ok?'Email válido ✓':'Email inválido, confira o @ e o domínio');return ok}
- if(t==='phone'){let d=onlyDigits(v);if(d.startsWith('55')&&d.length===13)d=d.slice(2);const ok=d.length===11&&d[2]==='9';setHint(inp,ok,ok?'WhatsApp conferido ✓':'Digite +55, DDD e o número com 9');return ok}
- if(t==='birth'){const a=age(v),ok=a>=18&&a<120;setHint(inp,ok,ok?'Você tem '+a+' anos ✓':'É preciso ter 18 anos ou mais');return ok}
- if(t==='cpf'){const ok=validCPF(v);setHint(inp,ok,onlyDigits(v).length<11?'Digite os 11 números do CPF':ok?'CPF válido ✓':'CPF inválido, confira os números');return ok}
- if(t==='number'){const ok=/^\d+[A-Za-z]?$/.test(v);setHint(inp,ok,ok?'Número conferido ✓':'Digite o número da casa');return ok}
- if(t==='income'){const ok=Number(v)>0;setHint(inp,ok,ok?'Renda registrada ✓':'Informe sua renda mensal');return ok}
- if(t==='cep'){const ok=onlyDigits(v).length===8;if(!ok)setHint(inp,false,'Digite os 8 números do CEP');return ok}
- if(t==='uf'){const ok=/^[A-Z]{2}$/.test(v);setHint(inp,ok,ok?'UF conferida ✓':'Digite a sigla do estado, ex.: SP');return ok}
- if(t==='password'){let score=0;if(v.length>=8)score++;if(/[A-Za-z]/.test(v)&&/\d/.test(v))score++;if(/[^A-Za-z0-9]/.test(v))score++;
-  const bars=inp.closest('.field').querySelectorAll('.pwBars i');bars.forEach((b,i)=>b.className=i<score?'on'+score:'');
-  const ok=score===3;setHint(inp,ok,ok?'Senha forte ✓':'Use 8+ caracteres, letra, número e símbolo (!@#...)');return ok}
- if(t==='password2'){const p=document.querySelector('input[name=password]');const ok=p&&v===p.value&&v.length>=8;setHint(inp,ok,ok?'Senhas conferem ✓':'As senhas não conferem');return ok}
- return true}
-
-function regErrorBanner(msg){let b=document.querySelector('.regError');if(!b){b=document.createElement('div');b.className='regError';const host=document.querySelector('.regAnim');if(host)host.prepend(b)}b.innerHTML='<span style="font-size:1.3rem">⚠️</span><span>'+msg+'</span>';b.scrollIntoView({behavior:'smooth',block:'center'})}
-
+  <button class="btn">Continuar</button></div></form>`);
+ regShell(`<h3>Confira seus dados</h3><div class="reviewBox">
+  <div><b>Nome:</b> ${esc(d.name||"")}</div><div><b>CPF:</b> ${esc(d.cpf||"")}</div>
+  <div><b>Nascimento:</b> ${esc(d.birth||"")}</div><div><b>E-mail:</b> ${esc(d.email||"")}</div>
+  <div><b>WhatsApp:</b> ${esc(d.phone||"")}</div>
+  <div><b>Endereço:</b> ${esc(d.address||"")}, ${esc(d.number||"")} ${esc(d.complement||"")} — ${esc(d.district||"")}, ${esc(d.city||"")}/${esc(d.uf||"")} — CEP ${esc(d.cep||"")}</div>
+  <div><b>Profissão:</b> ${esc(d.profession||"")} • ${esc(d.occupation||"")}</div>
+  <div><b>Renda mensal:</b> R$ ${esc(d.income||"")} • <b>Origem:</b> ${esc(d.source||"")}</div>
+  <div><b>Documento e selfie:</b> enviados para conferência da central</div></div>
+  <p class="muted">Ao enviar, sua solicitação entra em análise. Nenhuma conta é aprovada automaticamente.</p>
+  <div class="row between" style="margin-top:16px"><button class="btn ghost" onclick="reg.step--;renderReg()">Voltar</button>
+  <button class="btn" onclick="finishRegister(event)">Enviar solicitação</button></div>`)}
+function regPassword(e){e.preventDefault();const inputs=[...e.target.querySelectorAll('[data-v]')];if(!inputs.map(i=>vField(i)).every(Boolean)){regErrorBanner('Confira a senha: precisa de letra, número e símbolo, e as duas iguais.');return toast('Confira a senha antes de continuar.')}const f=new FormData(e.target);reg.password=String(f.get('password'));reg.step=6;localStorage.setItem('nexo_onboarding_draft',JSON.stringify({step:6,data:reg.data}));renderReg()}
+function regIdentity(){const m=getFileMeta('regDoc');if(!m)return toast('Envie o documento oficial para continuar.');if(!reg.files.regSelfie)return toast('Capture a selfie ao vivo para continuar.');reg.files.regDoc=m;reg.step=5;localStorage.setItem('nexo_onboarding_draft',JSON.stringify({step:5,data:reg.data}));renderReg()}
+async function startFace(){try{const stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user'}});window._faceStream=stream;document.getElementById('faceVideo').srcObject=stream;document.getElementById('faceStatus').textContent='Câmera aberta. Centralize o rosto e capture.'}catch(e){toast('Não foi possível abrir a câmera. Verifique a permissão do navegador.')}}
+function captureFace(){const v=document.getElementById('faceVideo');if(!v||!v.videoWidth)return toast('Abra a câmera primeiro.');const c=document.createElement('canvas');c.width=v.videoWidth;c.height=v.videoHeight;c.getContext('2d').drawImage(v,0,0);reg.files.regSelfie={name:'selfie-ao-vivo.jpg',type:'image/jpeg',size:Math.round(c.toDataURL('image/jpeg',0.85).length*0.75),dataUrl:c.toDataURL('image/jpeg',0.85)};if(window._faceStream)window._faceStream.getTracks().forEach(t=>t.stop());document.getElementById('faceStatus').textContent='Selfie capturada ✓';toast('Selfie capturada.')}
 function regGate(){const b=document.getElementById('regContinue');if(!b)return;const inputs=[...document.querySelectorAll('.regAnim [data-v]')];b.disabled=!inputs.length||!inputs.every(i=>i.closest('.field')&&i.closest('.field').classList.contains('ok'))}
 function regNav(){return `<div class="row between" style="margin-top:16px">
  <button type="button" class="btn ghost" onclick="reg.step--;renderReg()">Voltar</button><button class="btn" id="regContinue" disabled>Continuar</button></div>`}
 function regNext(e,fields){e.preventDefault();const inputs=[...e.target.querySelectorAll('[data-v]')];inputs.forEach(i=>{if(i.dataset.v==='phone')maskPhone(i);if(i.dataset.v==='cpf')maskCPF(i);if(i.dataset.v==='cep')maskCEP(i)});if(!inputs.map(i=>vField(i)).every(Boolean)){regErrorBanner('Confira os campos em vermelho antes de continuar.');const bad=e.target.querySelector('.field.bad input');if(bad)bad.focus();return toast('Confira os campos marcados antes de continuar.')}const f=new FormData(e.target);
- fields.forEach(k=>reg.data[k]=String(f.get(k)||"").trim());
- if(reg.step===2&&age(reg.data.birth)<18)return toast("É preciso ter 18 anos ou mais.");
- if(reg.step===3&&!validCPF(reg.data.cpf))return toast("CPF inválido. Confira os números.");
+ fields.forEach(k=>reg.data[k]=String(f.get(k)||"").trim());localStorage.setItem('nexo_onboarding_draft',JSON.stringify({step:reg.step+1,data:reg.data}));
+ if(reg.step===1&&age(reg.data.birth)<18)return toast("É preciso ter 18 anos ou mais.");
+ if(reg.step===1&&!validCPF(reg.data.cpf))return toast("CPF inválido. Confira os números.");
  reg.step++;renderReg()}
 async function fillCep(){const cep=onlyDigits(document.getElementById("regCep").value);if(cep.length!==8)return;
  try{const r=await fetch("https://viacep.com.br/ws/"+cep+"/json/");const j=await r.json();const ci=document.getElementById("regCep");if(j.erro){setHint(ci,false,"CEP não encontrado, confira");return}setHint(ci,true,"Endereço encontrado ✓");
-  document.getElementById("regAddress").value=(j.logradouro||"")+(j.bairro?", "+j.bairro:"");
-  document.getElementById("regCity").value=j.localidade||"";document.getElementById("regUf").value=j.uf||"";["regAddress","regCity","regUf"].forEach(id=>{const el=document.getElementById(id);if(el&&el.value)vField(el)});regGate();const num=document.getElementById("regNumber");if(num&&!num.value)num.focus()}catch(e){}}
+  document.getElementById("regAddress").value=j.logradouro||"";const bd=document.getElementById("regDistrict");if(bd)bd.value=j.bairro||"";
+  document.getElementById("regCity").value=j.localidade||"";document.getElementById("regUf").value=j.uf||"";["regAddress","regDistrict","regCity","regUf"].forEach(id=>{const el=document.getElementById(id);if(el&&el.value)vField(el)});regGate();const num=document.getElementById("regNumber");if(num&&!num.value)num.focus()}catch(e){}}
 function regFiles(ids,required){for(const id of ids){const m=getFileMeta(id);
   if(required&&!m)return toast("Envie os arquivos para continuar.");reg.files[id]=m}
  reg.step++;renderReg()}
-function finishRegister(e){e.preventDefault();const inputs=[...e.target.querySelectorAll('[data-v]')];if(!inputs.map(i=>vField(i)).every(Boolean)){regErrorBanner('Confira a senha: precisa de letra, número e símbolo, e as duas iguais.');return toast('Confira a senha antes de enviar.')}const f=new FormData(e.target),d=reg.data;
- if(f.get("password")!==f.get("password2"))return toast("As senhas não conferem.");
+function finishRegister(e){e.preventDefault();const d=reg.data;if(!reg.password)return toast('Crie sua senha na etapa de segurança.');
  const email=d.email.toLowerCase(),cpf=onlyDigits(d.cpf);
  if(db.users.some(u=>u.email===email||u.cpf===cpf))return toast("Já existe cadastro com este email ou CPF.");
  const income=Number(d.income||0);
  const pre=Math.min(1500,Math.max(100,Math.round((income*0.4*0.25)/50)*50));
  const docs=[["Documento",reg.files.regDoc],["Selfie",reg.files.regSelfie],["Comprovante de renda",reg.files.regIncome]]
   .filter(x=>x[1]).map(x=>({kind:x[0],...x[1]}));
- const u={id:uid("cli"),role:"client",name:d.name,email,password:String(f.get("password")),cpf,phone:d.phone,birth:d.birth,
-  mother:d.mother,occupation:d.occupation,income,address:d.address+", "+(d.number||"s/n")+" — "+d.city+"/"+d.uf,cep:d.cep,
+ const u={id:uid("cli"),role:"client",name:d.name,email,password:reg.password,cpf,phone:d.phone,birth:d.birth,
+  mother:d.mother,occupation:(d.profession?d.profession+" — ":"")+d.occupation,income,source:d.source,address:d.address+", "+(d.number||"s/n")+" — "+d.city+"/"+d.uf,cep:d.cep,
   account:String(100000+db.users.length)+"-"+Math.floor(Math.random()*9+1),agency:"1050",balance:0,preapproved:pre,
   status:"pending",createdAt:today(),documents:docs,blocked:false,pixKey:cpf,bankAccount:"",emergencyLimit:0,
   emergencyUntil:"",consignado:false,scoreCheckAt:"",easyReading:false,termsAccepted:true,
   history:[{at:today(),text:"Cadastro enviado para análise"}],addressHistory:[d.address+", "+(d.number||"s/n")+" — "+d.city+"/"+d.uf],
   analysis:["Documento recebido","Selfie recebida","Dados conferidos","Comprovante de renda "+(reg.files.regIncome?"recebido":"não enviado")]};
  db.users.push(u);notify(u.id,"Cadastro em análise","Recebemos seu cadastro. A central fará a análise.");
- audit("Novo cadastro recebido: "+u.name);saveDB(db);
+ audit("Novo cadastro recebido: "+u.name);saveDB(db);localStorage.removeItem('nexo_onboarding_draft');
  modal(`<div style="text-align:center"><div class="mark" style="margin:auto;width:64px;height:64px;font-size:1.8rem">N</div>
- <h2>Seu cadastro já está em análise</h2><p class="lead">Obrigado, ${esc(u.name.split(" ")[0])}.</p>
+ <h2>Solicitação enviada com sucesso ✅</h2><p class="lead">Seu cadastro entrou em análise pela central.</p><p class="lead">Obrigado, ${esc(u.name.split(" ")[0])}.</p>
  <div class="track" style="text-align:left"><div>Cadastro recebido</div><div>Análise da central</div><div>Conta aprovada e oferta liberada</div></div>
  <button class="btn" onclick="closeModal()">Entendi</button></div>`)}
 
@@ -1247,7 +1240,7 @@ function createClient(e){e.preventDefault();const f=new FormData(e.target),cpf=o
   return toast("Já existe cadastro com este email ou CPF.");
  const income=Number(f.get("income")||0);
  const u={id:uid("cli"),role:"client",name:String(f.get("name")),email:String(f.get("email")).toLowerCase(),
-  password:String(f.get("password")),cpf,phone:String(f.get("phone")),birth:"",mother:"",occupation:"",income,
+  password:reg.password,cpf,phone:String(f.get("phone")),birth:"",mother:"",occupation:"",income,
   address:"",account:String(100000+db.users.length)+"-"+Math.floor(Math.random()*9+1),agency:"1050",balance:0,
   preapproved:Math.min(1500,Math.max(100,Math.round((income*0.4*0.25)/50)*50)),status:"approved",createdAt:today(),
   documents:[],blocked:false,pixKey:cpf,bankAccount:"",emergencyLimit:0,emergencyUntil:"",consignado:false,
@@ -1414,7 +1407,7 @@ function createManager(e){e.preventDefault();const f=new FormData(e.target);
  const email=String(f.get("email")).toLowerCase();
  if(db.users.some(u=>u.email===email))return toast("Já existe acesso com este email.");
  db.users.push({id:uid("central"),role:"manager",name:String(f.get("name")),email,
-  password:String(f.get("password")),cpf:"",phone:"",birth:"",income:0,address:"",account:"",agency:"1050",
+  password:reg.password,cpf:"",phone:"",birth:"",income:0,address:"",account:"",agency:"1050",
   balance:0,preapproved:0,status:"approved",createdAt:today(),documents:[],history:[],addressHistory:[]});
  audit("Nova central criada: "+email);saveDB(db);toast("Acesso criado.");renderApp()}
 let auditQuery="";
