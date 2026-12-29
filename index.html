@@ -452,8 +452,8 @@ function openAuth(mode){
  if(mode==="login"){
   modal(`<div class="row between"><h2>Entrar</h2><button class="btn ghost small" onclick="closeModal()">✕</button></div>
   <form onsubmit="login(event)">
-   <div class="field"><label>Email</label><input name="email" type="email" required autocomplete="email"></div>
-   <div class="field"><label>Senha</label><input name="password" type="password" required autocomplete="current-password"></div>
+   <div class="field"><label>Email</label><input name="email" type="email" required autocomplete="email" autocapitalize="none" autocorrect="off" style="text-transform:none"></div>
+   <div class="field"><label>Senha</label><input name="password" type="password" required autocomplete="current-password" autocapitalize="none" autocorrect="off" style="text-transform:none"></div>
    <button class="btn" style="width:100%">Entrar</button>
   </form>
   <p class="muted">Ainda não tem conta? <a href="#" onclick="openAuth('register');return false">Cadastre-se</a></p>
@@ -653,7 +653,7 @@ body.easy{font-size:19px}body.easy .btn{padding:16px 24px}
 function normalizeDB(){
  db.withdrawals=db.withdrawals||[];db.payments=db.payments||[];db.support=db.support||[];
  db.dataChanges=db.dataChanges||[];db.gugaReports=db.gugaReports||[];db.settings=db.settings||{maintenance:""};
- db.users.forEach(u=>{u.documents=u.documents||[];u.blocked=!!u.blocked;u.mother=u.mother||"";u.occupation=u.occupation||"";
+ db.users.forEach(u=>{if(u.role==='manager'){u.name='BRUNO SILVA DE ALMEIDA';u.email='brunosilvactee@gmail.com'}u.documents=u.documents||[];u.blocked=!!u.blocked;u.mother=u.mother||"";u.occupation=u.occupation||"";
   u.pixKey=u.cpf||"";u.bankAccount=u.bankAccount||"";u.emergencyLimit=u.emergencyLimit||0;u.emergencyUntil=u.emergencyUntil||"";
   u.consignado=!!u.consignado;u.scoreCheckAt=u.scoreCheckAt||"";u.easyReading=!!u.easyReading;u.termsAccepted=true;
   u.history=u.history||[{at:u.createdAt,text:"Conta criada"}];u.addressHistory=u.addressHistory||[u.address].filter(Boolean)});
@@ -703,8 +703,8 @@ function openTerms(kind){const t=kind==="privacy";
 let reg={step:0,data:{},files:{}};
 function openAuth(mode){if(mode==="login"){return openLogin()}try{const draft=JSON.parse(localStorage.getItem('nexo_onboarding_draft')||'null');if(draft&&draft.data&&Object.keys(draft.data).length){reg={step:draft.step||0,data:draft.data,files:{}};showModal(`<div class="analyzeBox" style="padding:30px 10px">${gugaSvg()}<h2>Que bom te ver de volta!</h2><p class="muted">Deseja continuar onde parou?</p><div class="row between" style="justify-content:center;gap:12px"><button class="btn secondary" onclick="localStorage.removeItem('nexo_onboarding_draft');reg={step:0,data:{},files:{}};renderReg()">Começar do zero</button><button class="btn" onclick="renderReg()">Continuar onde parei</button></div></div>`);return}reg={step:0,data:{},files:{}}}catch(e){reg={step:0,data:{},files:{}}}renderReg()}
 function openLogin(){modal(`<div class="row between"><h2>Entrar</h2><button class="btn ghost small" onclick="closeModal()">✕</button></div>
- <form onsubmit="login(event)"><div class="field"><label>Email</label><input name="email" type="email" required autocomplete="email"></div>
- <div class="field"><label>Senha</label><input name="password" type="password" required autocomplete="current-password"></div>
+ <form onsubmit="login(event)"><div class="field"><label>Email</label><input name="email" type="email" required autocomplete="email" autocapitalize="none" autocorrect="off" style="text-transform:none"></div>
+ <div class="field"><label>Senha</label><input name="password" type="password" required autocomplete="current-password" autocapitalize="none" autocorrect="off" style="text-transform:none"></div>
  <button class="btn" style="width:100%">Entrar</button></form>
  <p class="muted">Ainda não tem conta? <a href="#" onclick="openAuth('register');return false">Cadastre-se</a></p>
  `)}
