@@ -232,9 +232,9 @@ footer{padding:52px 0 34px;background:#fbfdff}
 .reviewBox{background:#f2faf5;border:2px solid #cfe9d8;border-radius:18px;padding:18px;line-height:1.7}
 .reviewBox b{color:#0a5c33}
 .faceCam{width:100%;max-height:340px;object-fit:cover;border-radius:22px;background:#10233f}
-</style>
+.splash{position:fixed;inset:0;background:linear-gradient(160deg,#fff,#e6f7ee);z-index:200;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;transition:opacity .5s}.splash.hide{opacity:0;pointer-events:none}.loadbar{width:180px;height:6px;background:#d9efe2;border-radius:99px;overflow:hidden}.loadbar i{display:block;height:100%;width:40%;background:#0a7a43;border-radius:99px;animation:load 1.2s ease-in-out infinite alternate}@keyframes load{from{transform:translateX(0)}to{transform:translateX(150%)}}.bottomNav{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid #e3eee7;display:flex;justify-content:space-around;padding:10px 4px calc(10px + env(safe-area-inset-bottom));z-index:60}.bottomNav button{background:none;border:0;font-weight:800;color:#0a7a43;font-size:.85rem}</style>
 </head>
-<body>
+<body><div class="splash" id="splash"><div style="font-size:1.6rem;font-weight:900;color:#0a7a43">NEXO BANK</div><div id="splashGuga"></div><h2 style="margin:0">Olá, eu sou o Guga!</h2><p class="muted" id="splashMsg">Estamos preparando sua experiência.</p><div class="loadbar"><i></i></div><p class="muted" style="letter-spacing:.15em;font-size:.75rem">SEU DINHEIRO. SUAS CONEXÕES.</p></div>
 
 <header class="top"><div class="wrap topin">
 <a class="logo" href="#" onclick="showLanding();return false"><span class="mark">N</span> Nexo Bank</a>
