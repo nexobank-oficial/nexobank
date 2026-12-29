@@ -7,7 +7,7 @@
 <meta name="description" content="Nexo Bank: conta digital, crédito pessoal sob medida e atendimento próximo, com o Guga sempre por perto.">
 <style>
 /* Paleta oficial padrão Nexo Bank: azul #0757d8 / #0a84ff, verde #12b76a, fundo branco #ffffff, texto #10233f. */
-:root{--blue:#0757d8;--blue2:#0a84ff;--green:var(--green);--white:#ffffff;--ink:#10233f;--muted:#66758c;--line:#e3eaf4;--bg:#f6f9fd;--ok:var(--green);--warn:#b7791f;--bad:#c0392b;--radius:18px}
+:root{--blue:#0757d8;--blue2:#0a84ff;--green:#12b76a;--white:#ffffff;--ink:#10233f;--muted:#66758c;--line:#e3eaf4;--bg:#f6f9fd;--ok:var(--green);--warn:#b7791f;--bad:#c0392b;--radius:18px}
 *{box-sizing:border-box}body{margin:0;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;color:var(--ink);background:#fff}
 a{color:var(--blue);text-decoration:none}button,input,select,textarea{font:inherit}
 .btn{border:0;border-radius:999px;padding:12px 20px;background:var(--blue);color:#fff;font-weight:700;cursor:pointer}
@@ -509,5 +509,784 @@ document.getElementById("year").textContent=new Date().getFullYear();
 if(me())enterApp();
 
 </script>
+<style>
+.eyeBtn{border:0;background:transparent;cursor:pointer;font-size:1.1rem;color:inherit}
+.wizardSteps{display:flex;gap:6px;margin:14px 0}.wizardSteps i{flex:1;height:6px;border-radius:99px;background:#e3eaf4}.wizardSteps i.on{background:var(--blue)}
+.choiceCards{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:16px 0}.choiceCards button{border:1px solid var(--line);background:#fff;border-radius:18px;padding:18px;text-align:left;cursor:pointer}.choiceCards button:hover{border-color:var(--blue);background:#f4f8ff}
+.fileBox{border:1.5px dashed #b9cbe4;border-radius:16px;padding:16px;margin:12px 0;background:#fbfdff}.fileBox img{max-width:160px;border-radius:12px;display:block;margin-top:10px}
+.sigCanvas{width:100%;height:150px;border:1px solid var(--line);border-radius:14px;background:#fff;touch-action:none}
+.track{border-left:3px solid var(--blue);padding-left:16px;margin:14px 0}.track div{margin:10px 0;position:relative}.track div:before{content:"";position:absolute;left:-23px;top:4px;width:11px;height:11px;border-radius:50%;background:var(--green)}
+body.easy{font-size:19px}body.easy .btn{padding:16px 24px}
+.festive{position:fixed;inset:0;background:linear-gradient(#fff,#eef6ff);z-index:80;display:grid;place-items:center;text-align:center;padding:24px}
+.snow{position:absolute;inset:0;overflow:hidden;pointer-events:none}.snow i{position:absolute;top:-10px;color:#bcd7f7;animation:fall linear infinite}@keyframes fall{to{transform:translateY(105vh)}}
+.qr{width:110px;height:110px;display:grid;grid-template-columns:repeat(11,1fr);gap:1px;background:#fff;padding:8px;border:1px solid var(--line)}.qr i{background:#10233f}.qr i.off{background:#fff}
+@media(max-width:700px){.choiceCards{grid-template-columns:1fr}}
+@media print{header,footer,.side,.testbar,.menuBtn{display:none!important}.layout{grid-template-columns:1fr}.main{background:#fff}}
+</style>
+<script>
+/* ===== Nexo Bank completo (réplica do app original em localStorage) ===== */
+function normalizeDB(){
+ db.withdrawals=db.withdrawals||[];db.payments=db.payments||[];db.support=db.support||[];
+ db.dataChanges=db.dataChanges||[];db.gugaReports=db.gugaReports||[];db.settings=db.settings||{maintenance:""};
+ db.users.forEach(u=>{u.documents=u.documents||[];u.blocked=!!u.blocked;u.mother=u.mother||"";u.occupation=u.occupation||"";
+  u.pixKey=u.cpf||"";u.bankAccount=u.bankAccount||"";u.emergencyLimit=u.emergencyLimit||0;u.emergencyUntil=u.emergencyUntil||"";
+  u.consignado=!!u.consignado;u.scoreCheckAt=u.scoreCheckAt||"";u.easyReading=!!u.easyReading;u.termsAccepted=true;
+  u.history=u.history||[{at:u.createdAt,text:"Conta criada"}];u.addressHistory=u.addressHistory||[u.address].filter(Boolean)});
+ db.proposals.forEach(p=>{p.contractNumber=p.contractNumber||String(1000000000+Math.floor(Math.random()*899999999));
+  p.schedule=p.schedule||[];p.files=p.files||[];p.signature=p.signature||null;p.signedAt=p.signedAt||""});
+}
+normalizeDB();saveDB(db);
+document.addEventListener("change",async e=>{if(e.target.type==="file"){e.target._meta=await fileMeta(e.target.files[0]);
+ const pv=document.getElementById(e.target.id+"Preview");if(pv&&e.target._meta)pv.innerHTML="✓ "+esc(e.target._meta.name)}});
+const fmtDate=d=>d?new Date(d).toLocaleString("pt-BR"):"—";
+const onlyDigits=s=>String(s||"").replace(/\D/g,"");
+function fileMeta(file){return new Promise(res=>{if(!file)return res(null);
+ const meta={name:file.name,size:file.size,type:file.type,at:today(),data:""};
+ if(file.type.startsWith("image/")&&file.size<700000){const r=new FileReader();r.onload=()=>{meta.data=r.result;res(meta)};r.readAsDataURL(file)}
+ else res(meta)})}
+function fileBoxHtml(id,label,accept){return `<div class="fileBox"><label><strong>${label}</strong></label>
+ <input type="file" id="${id}" accept="${accept||"image/*,.pdf"}" style="display:block;margin-top:10px">
+ <div id="${id}Preview" class="muted" style="margin-top:8px">Nenhum arquivo enviado ainda.</div></div>`}
+function watchFile(id){const el=document.getElementById(id);if(!el)return;el.onchange=async()=>{const m=await fileMeta(el.files[0]);
+ el._meta=m;const p=document.getElementById(id+"Preview");
+ p.innerHTML=m?`✓ ${esc(m.name)} <button type="button" class="btn small ghost" onclick="document.getElementById('${id}').click()">Trocar</button>${m.data?`<img src="${m.data}" alt="">`:""}`:"Nenhum arquivo enviado ainda."}}
+function getFileMeta(id){return document.getElementById(id)?._meta||null}
+
+/* ---------- Festivo / ajuda ---------- */
+(function festive(){const n=new Date(),m=n.getMonth()+1,d=n.getDate();
+ if(!((m===12&&d>=20)||(m===1&&d<=6)))return;if(sessionStorage.getItem("nexoFestive"))return;
+ const snow=Array.from({length:40},()=>`<i style="left:${Math.random()*100}%;animation-duration:${6+Math.random()*8}s;font-size:${10+Math.random()*14}px">❄</i>`).join("");
+ const el=document.createElement("div");el.className="festive";el.id="festive";
+ el.innerHTML=`<div class="snow">${snow}</div><div><div class="mark" style="margin:auto;width:64px;height:64px;font-size:1.8rem">N</div>
+ <h1>Feliz Natal</h1><p class="lead">O Nexo Bank deseja boas festas pra você e sua família.</p>
+ <button class="btn" onclick="sessionStorage.setItem('nexoFestive','1');document.getElementById('festive').remove()">Continuar</button></div>`;
+ document.body.appendChild(el)})();
+
+/* ---------- Termos / Privacidade ---------- */
+function openTerms(kind){const t=kind==="privacy";
+ modal(`<div class="row between"><h2>${t?"Política de Privacidade":"Termos de Uso"}</h2><button class="btn ghost small" onclick="closeModal()">✕</button></div>
+ <div style="line-height:1.65">${t?`<p>Tratamos seus dados somente para abrir e operar sua conta, analisar solicitações e atender você, conforme a LGPD.</p>
+ <p>Documentos, selfie e comprovantes ficam restritos à análise da central. Você pode pedir correção ou exclusão pelos canais oficiais.</p>
+ <p>Nunca pedimos senha ou código por WhatsApp, email ou redes sociais.</p>`
+ :`<p>Ao abrir conta no Nexo Bank você concorda com a análise cadastral, a conferência de documentos e a comunicação pelos canais cadastrados.</p>
+ <p>Empréstimos: juros de 30% ao mês, em até 3 parcelas, IOF conforme a lei, CET exibido antes da assinatura, tarifas de conta/Pix/cadastro/emissão zeradas. Atraso: multa de 2% e mora de 1% ao mês pro rata.</p>
+ <p>Saques somente para a sua chave Pix CPF. Toda solicitação passa por conferência da central antes da liberação.</p>
+ <p>Ambiente de demonstração: nenhum dinheiro real é movimentado.</p>`}</div>
+ <button class="btn" onclick="closeModal()">Entendi</button>`)}
+
+/* ---------- Cadastro interativo em etapas ---------- */
+let reg={step:0,data:{},files:{}};
+function openAuth(mode){if(mode==="login"){return openLogin()}reg={step:0,data:{},files:{}};renderReg()}
+function openLogin(){modal(`<div class="row between"><h2>Entrar</h2><button class="btn ghost small" onclick="closeModal()">✕</button></div>
+ <form onsubmit="login(event)"><div class="field"><label>Email</label><input name="email" type="email" required autocomplete="email"></div>
+ <div class="field"><label>Senha</label><input name="password" type="password" required autocomplete="current-password"></div>
+ <button class="btn" style="width:100%">Entrar</button></form>
+ <p class="muted">Ainda não tem conta? <a href="#" onclick="openAuth('register');return false">Cadastre-se</a></p>
+ <div class="notice"><strong>Demonstração:</strong><br>Cliente: cliente@nexobank.com.br / Cliente@123<br>Central: central@nexobank.com.br / Nexo@2027</div>`)}
+function regShell(inner){const steps=7;
+ modal(`<div class="row between"><h2>Abrir conta</h2><button class="btn ghost small" onclick="closeModal()">✕</button></div>
+ <div class="wizardSteps">${Array.from({length:steps},(_,i)=>`<i class="${i<=reg.step?"on":""}"></i>`).join("")}</div>
+ <p class="muted">Etapa ${reg.step+1} de ${steps}</p>${inner}`)}
+function renderReg(){const d=reg.data;
+ if(reg.step===0)return regShell(`<h3>Um banco que te oferece a sua melhor linha de crédito</h3>
+  <div class="choiceCards">
+  <button onclick="toast('Crédito sob medida, com parcela e total às claras antes de assinar.')"><strong>💳 Crédito</strong><p class="muted">Oferta feita para o seu momento.</p></button>
+  <button onclick="toast('Seus dados com sigilo e conferência cuidadosa da central.')"><strong>🛡️ Segurança</strong><p class="muted">Cuidado em cada etapa.</p></button>
+  <button onclick="toast('O Guga conversa com você e chama a central quando precisa.')"><strong>💬 Guga</strong><p class="muted">Atendimento próximo, sempre.</p></button></div>
+  <button class="btn" style="width:100%" onclick="reg.step=1;renderReg()">Começar meu cadastro</button>`);
+ if(reg.step===1)return regShell(`<form onsubmit="regNext(event,['name','email','phone','birth','mother'])">
+  <div class="field"><label>Nome completo</label><input name="name" required value="${esc(d.name||"")}"></div>
+  <div class="field"><label>Email</label><input name="email" type="email" required value="${esc(d.email||"")}"></div>
+  <div class="field"><label>Telefone / WhatsApp</label><input name="phone" required value="${esc(d.phone||"")}"></div>
+  <div class="field"><label>Data de nascimento</label><input name="birth" type="date" required value="${esc(d.birth||"")}"></div>
+  <div class="field"><label>Nome da mãe</label><input name="mother" required value="${esc(d.mother||"")}"></div>
+  ${regNav()}</form>`);
+ if(reg.step===2)return regShell(`<form onsubmit="regNext(event,['cpf','occupation','income'])">
+  <div class="field"><label>CPF</label><input name="cpf" required inputmode="numeric" value="${esc(d.cpf||"")}"></div>
+  <div class="field"><label>Profissão / ocupação</label><input name="occupation" required value="${esc(d.occupation||"")}"></div>
+  <div class="field"><label>Renda mensal declarada (R$)</label><input name="income" type="number" min="0" step="0.01" required value="${esc(d.income||"")}"></div>
+  ${regNav()}</form>`);
+ if(reg.step===3)return regShell(`<form onsubmit="regNext(event,['cep','address','city','uf'])">
+  <div class="field"><label>CEP</label><input name="cep" id="regCep" required inputmode="numeric" value="${esc(d.cep||"")}" onblur="fillCep()"></div>
+  <div class="field"><label>Endereço e número</label><input name="address" id="regAddress" required value="${esc(d.address||"")}"></div>
+  <div class="row"><div class="field grow"><label>Cidade</label><input name="city" id="regCity" required value="${esc(d.city||"")}"></div>
+  <div class="field" style="width:90px"><label>UF</label><input name="uf" id="regUf" maxlength="2" required value="${esc(d.uf||"")}"></div></div>
+  ${regNav()}</form>`);
+ if(reg.step===4){regShell(`<p class="muted">Envie uma foto do seu documento (RG, CNH ou CNI) e uma selfie. Nesta demonstração, o envio é local, no seu navegador.</p>
+  ${fileBoxHtml("regDoc","Documento com foto")}${fileBoxHtml("regSelfie","Selfie")}
+  <div class="row between"><button class="btn ghost" onclick="reg.step--;renderReg()">Voltar</button>
+  <button class="btn" onclick="regFiles(['regDoc','regSelfie'],true)">Continuar</button></div>`);
+  watchFile("regDoc");watchFile("regSelfie");return}
+ if(reg.step===5){regShell(`<p class="muted">Comprovante de renda (holerite, extrato ou declaração). Ele ajuda a montar sua oferta.</p>
+  ${fileBoxHtml("regIncome","Comprovante de renda")}
+  <div class="row between"><button class="btn ghost" onclick="reg.step--;renderReg()">Voltar</button>
+  <button class="btn" onclick="regFiles(['regIncome'],false)">Continuar</button></div>`);
+  watchFile("regIncome");return}
+ regShell(`<form onsubmit="finishRegister(event)">
+  <div class="field"><label>Crie uma senha</label><input name="password" type="password" minlength="8" required></div>
+  <div class="field"><label>Repita a senha</label><input name="password2" type="password" minlength="8" required></div>
+  <label class="row" style="align-items:flex-start"><input type="checkbox" required style="margin-top:4px">
+  <span>Li e aceito os <a href="#" onclick="openTerms('terms');return false">Termos de Uso</a> e a <a href="#" onclick="openTerms('privacy');return false">Política de Privacidade</a>.</span></label>
+  <div class="row between" style="margin-top:16px"><button type="button" class="btn ghost" onclick="reg.step--;renderReg()">Voltar</button>
+  <button class="btn">Enviar para análise</button></div></form>`)}
+function regNav(){return `<div class="row between" style="margin-top:16px">
+ <button type="button" class="btn ghost" onclick="reg.step--;renderReg()">Voltar</button><button class="btn">Continuar</button></div>`}
+function regNext(e,fields){e.preventDefault();const f=new FormData(e.target);
+ fields.forEach(k=>reg.data[k]=String(f.get(k)||"").trim());
+ if(reg.step===1&&age(reg.data.birth)<18)return toast("É preciso ter 18 anos ou mais.");
+ if(reg.step===2&&!validCPF(reg.data.cpf))return toast("CPF inválido. Confira os números.");
+ reg.step++;renderReg()}
+async function fillCep(){const cep=onlyDigits(document.getElementById("regCep").value);if(cep.length!==8)return;
+ try{const r=await fetch("https://viacep.com.br/ws/"+cep+"/json/");const j=await r.json();if(j.erro)return;
+  document.getElementById("regAddress").value=(j.logradouro||"")+(j.bairro?", "+j.bairro:"");
+  document.getElementById("regCity").value=j.localidade||"";document.getElementById("regUf").value=j.uf||""}catch(e){}}
+function regFiles(ids,required){for(const id of ids){const m=getFileMeta(id);
+  if(required&&!m)return toast("Envie os arquivos para continuar.");reg.files[id]=m}
+ reg.step++;renderReg()}
+function finishRegister(e){e.preventDefault();const f=new FormData(e.target),d=reg.data;
+ if(f.get("password")!==f.get("password2"))return toast("As senhas não conferem.");
+ const email=d.email.toLowerCase(),cpf=onlyDigits(d.cpf);
+ if(db.users.some(u=>u.email===email||u.cpf===cpf))return toast("Já existe cadastro com este email ou CPF.");
+ const income=Number(d.income||0);
+ const pre=Math.min(1500,Math.max(100,Math.round((income*0.4*0.25)/50)*50));
+ const docs=[["Documento",reg.files.regDoc],["Selfie",reg.files.regSelfie],["Comprovante de renda",reg.files.regIncome]]
+  .filter(x=>x[1]).map(x=>({kind:x[0],...x[1]}));
+ const u={id:uid("cli"),role:"client",name:d.name,email,password:String(f.get("password")),cpf,phone:d.phone,birth:d.birth,
+  mother:d.mother,occupation:d.occupation,income,address:d.address+" — "+d.city+"/"+d.uf,cep:d.cep,
+  account:String(100000+db.users.length)+"-"+Math.floor(Math.random()*9+1),agency:"1050",balance:0,preapproved:pre,
+  status:"pending",createdAt:today(),documents:docs,blocked:false,pixKey:cpf,bankAccount:"",emergencyLimit:0,
+  emergencyUntil:"",consignado:false,scoreCheckAt:"",easyReading:false,termsAccepted:true,
+  history:[{at:today(),text:"Cadastro enviado para análise"}],addressHistory:[d.address+" — "+d.city+"/"+d.uf],
+  analysis:["Documento recebido","Selfie recebida","Dados conferidos","Comprovante de renda "+(reg.files.regIncome?"recebido":"não enviado")]};
+ db.users.push(u);notify(u.id,"Cadastro em análise","Recebemos seu cadastro. A central fará a análise.");
+ audit("Novo cadastro recebido: "+u.name);saveDB(db);
+ modal(`<div style="text-align:center"><div class="mark" style="margin:auto;width:64px;height:64px;font-size:1.8rem">N</div>
+ <h2>Seu cadastro já está em análise</h2><p class="lead">Obrigado, ${esc(u.name.split(" ")[0])}.</p>
+ <div class="track" style="text-align:left"><div>Cadastro recebido</div><div>Análise da central</div><div>Conta aprovada e oferta liberada</div></div>
+ <button class="btn" onclick="closeModal()">Entendi</button></div>`)}
+
+/* ---------- App / navegação ---------- */
+function menuItems(){const u=me();return u.role==="manager"
+ ?[["dashboard","🏠 Painel"],["proposals","📨 Propostas"],["clients","👥 Clientes"],["withdrawals","⚡ Saques"],
+   ["payments","🧾 Pagamentos"],["support","💬 Atendimentos"],["addBalance","➕ Adicionar saldo"],
+   ["reports","📊 Relatórios"],["gugaManager","🤖 Guga da central"],["settings","⚙️ Configurações"],["audit","🔎 Auditoria"]]
+ :[["home","🏠 Início"],["loan","💳 Empréstimo"],["statement","🧾 Extrato"],["notifications","🔔 Notificações"],
+   ["guga","💬 Guga"],["profile","👤 Perfil"]]}
+function renderApp(){const u=me();if(!u)return showLanding();
+ document.body.classList.toggle("easy",!!u.easyReading);
+ document.getElementById("sideMenu").innerHTML=`<div class="logo" style="margin-bottom:18px"><span class="mark">N</span><span>Nexo Bank</span></div>
+ <p class="muted" style="margin:0 8px 14px">Olá, <strong>${esc(u.name)}</strong><br>${u.role==="manager"?"Central Nexo Bank":"Agência "+u.agency+" • Conta "+u.account}</p>`+
+ menuItems().map(([k,label])=>`<button class="${currentView===k?"active":""}" onclick="go('${k}')">${label}</button>`).join("");
+ const views={home:clientHome,loan:loanView,statement:statementView,notifications:notificationsView,guga:gugaView,
+  profile:profileView,dashboard:managerDashboard,proposals:proposalsView,clients:clientsView,addBalance:addBalanceView,
+  audit:auditView,withdrawals:withdrawalsView,payments:paymentsView,support:supportView,reports:reportsView,
+  gugaManager:gugaManagerView,settings:settingsView};
+ document.getElementById("view").innerHTML=(views[currentView]||clientHome)();
+ if(currentView==="loan")updateSimulation();
+ if(currentView==="addBalance")updateAddBalancePreview();
+ if(currentView==="guga"||currentView==="gugaManager")renderChat();
+ if(currentView==="clients")renderClientsTable();
+}
+let hideValues=false;
+function val(v){return hideValues?"R$ ••••••":money(v)}
+function clientHome(){const u=me();const active=db.proposals.find(p=>p.clientId===u.id&&p.status==="released");
+ const next=active?.schedule?.find(s=>s.status!=="paid");
+ const festiveBanner=(()=>{const n=new Date(),m=n.getMonth()+1,d=n.getDate();
+  return ((m===12&&d>=20)||(m===1&&d<=6))&&!sessionStorage.getItem("nexoBanner")
+  ?`<div class="notice" style="margin-bottom:16px">🎄 Feliz Natal — o Nexo Bank deseja boas festas pra você e sua família.
+    <button class="btn small ghost" onclick="sessionStorage.setItem('nexoBanner','1');renderApp()">Fechar</button></div>`:""})()
+ return `${festiveBanner}${db.settings.maintenance?`<div class="notice" style="margin-bottom:16px">⚠️ ${esc(db.settings.maintenance)}</div>`:""}
+ <h2>${greeting()}, ${esc(u.name.split(" ")[0])}</h2><p class="muted">Sua conta Nexo • Agência ${u.agency} • Conta ${u.account}</p>
+ <div class="card" style="margin-bottom:18px"><div class="row between"><strong>Sua conta Nexo</strong>
+ <button class="eyeBtn" title="Mostrar/ocultar valores" onclick="hideValues=!hideValues;renderApp()">${hideValues?"🙈":"👁️"}</button></div>
+ <div class="stats" style="margin-bottom:0">
+  <div class="stat"><span class="muted">Saldo</span><b>${val(u.balance)}</b></div>
+  <div class="stat"><span class="muted">Oferta para você</span><b>${val(u.preapproved+(u.emergencyUntil&&new Date(u.emergencyUntil)>new Date()?u.emergencyLimit:0))}</b></div>
+  <div class="stat"><span class="muted">Empréstimo ativo</span><b>${active?val(active.amount):"Nenhum"}</b></div>
+  <div class="stat"><span class="muted">Próxima parcela</span><b>${next?val(next.amount):"—"}</b>${next?`<span class="muted">vence ${new Date(next.due).toLocaleDateString("pt-BR")}</span>`:""}</div>
+ </div></div>
+ <div class="grid">
+  ${active?`<article class="card"><h3>Seu empréstimo</h3><p class="muted">Contrato ${active.contractNumber}. Acompanhe as parcelas e pague por Pix.</p>
+   <button class="btn" onclick="go('loan')">Ver parcelas</button></article>`
+  :`<article class="card"><h3>Solicitar empréstimo</h3><p class="muted">Digite o valor e escolha de 1x a 3x, com parcela e total às claras.</p>
+   <button class="btn" onclick="go('loan')">Simular agora</button></article>`}
+  <article class="card"><h3>Sacar por Pix</h3><p class="muted">Somente para a sua chave Pix CPF cadastrada, com liberação da central em até 24h.</p>
+   <button class="btn secondary" onclick="openWithdraw()">Solicitar saque</button></article>
+  <article class="card"><h3>Falar com o Guga</h3><p class="muted">Tire dúvidas ou peça ajuda com uma etapa.</p>
+   <button class="btn secondary" onclick="go('guga')">Iniciar atendimento</button></article>
+ </div>
+ <div class="card" style="margin-top:18px"><div class="row between"><div><h3>Consignado CLT</h3>
+ <p class="muted">Não disponível para você neste momento.</p></div><span class="badge">Indisponível</span></div></div>`}
+
+/* ---------- Empréstimo em duas telas ---------- */
+let loanDraft={step:1,amount:"",installments:3,description:"",files:{},signatureData:""};
+function loanView(){const u=me();const active=db.proposals.find(p=>p.clientId===u.id&&["released","signed"].includes(p.status));
+ if(active)return activeLoanView(active);
+ if(loanDraft.step===2)return loanScreen2();
+ return `<h2>Empréstimo pessoal</h2>
+ <p class="muted">1 · Escolha &nbsp; 2 · Simule &nbsp; 3 · Envie e assine</p>
+ <p class="muted">Você tem uma oferta de <strong>${money(u.preapproved)}</strong> disponível. Você pode parcelar em até 3x.</p>
+ <div class="card"><form onsubmit="loanToScreen2(event)">
+  <div class="field"><label>Quanto você precisa? (R$)</label>
+  <input id="loanAmount" name="amount" type="number" min="1" step="1" required value="${esc(loanDraft.amount)}" oninput="updateSimulation()" placeholder="Ex.: 500"></div>
+  <div class="field"><label>Parcelas</label><select id="loanInstallments" name="installments" onchange="updateSimulation()">
+  ${[1,2,3].map(i=>`<option value="${i}" ${loanDraft.installments===i?"selected":""}>${i}x</option>`).join("")}</select></div>
+  <div id="simulation" class="notice"></div>
+  <div class="field"><label>Quer contar um pouco mais? (opcional)</label>
+  <textarea name="description" rows="3" placeholder="Para que você pretende usar o valor?">${esc(loanDraft.description)}</textarea></div>
+  <button class="btn">Continuar</button></form></div>
+ <h3 style="margin-top:26px">Suas solicitações</h3>${proposalTable(db.proposals.filter(p=>p.clientId===u.id),false)}`}
+function loanToScreen2(e){e.preventDefault();const u=me(),f=new FormData(e.target);
+ loanDraft.amount=Number(f.get("amount"));loanDraft.installments=Number(f.get("installments"));
+ loanDraft.description=String(f.get("description")||"").trim();
+ if(loanDraft.amount<50)return toast("Confira o valor e tente novamente.");
+ if(loanDraft.amount>u.preapproved&&loanDraft.description.length<10)
+  return toast("Para esse valor, conte um pouquinho mais no campo abaixo para nossa equipe te atender melhor.");
+ if(db.proposals.some(p=>p.clientId===u.id&&p.status==="pending"))return toast("Você já tem uma solicitação em análise.");
+ loanDraft.step=2;renderApp();["loanSelfie","loanDoc","loanIncome","loanVideo"].forEach(watchFile);initSig()}
+function loanScreen2(){const s=price(loanDraft.amount,loanDraft.installments);
+ return `<h2>Envie e assine</h2><p class="muted">Confira o demonstrativo, envie os arquivos e assine o contrato. Depois, nossa equipe confere e libera.</p>
+ <div class="card"><div class="notice"><strong>Demonstrativo: ${s.installments}x de ${money(s.installment)}</strong>${breakdownHtml(s)}</div>
+ ${fileBoxHtml("loanSelfie","Selfie")}${fileBoxHtml("loanDoc","Documento com foto (RG/CNH)")}
+ ${fileBoxHtml("loanIncome","Comprovante de renda")}${fileBoxHtml("loanVideo","Vídeo do contrato (opcional nesta demonstração)","video/*")}
+ <p class="muted">No vídeo, diga: “Meu nome é ${esc(me().name)} e estou contratando o empréstimo de ${money(loanDraft.amount)}”.</p>
+ <div class="field"><label>Assinatura digitada (nome completo)</label><input id="sigTyped" placeholder="${esc(me().name)}"></div>
+ <div class="field"><label>Assinatura desenhada</label><canvas id="sigCanvas" class="sigCanvas" width="700" height="150"></canvas>
+ <button type="button" class="btn small ghost" onclick="clearSig()">Limpar assinatura</button></div>
+ <label class="row" style="align-items:flex-start"><input id="incomeAnyway" type="checkbox" style="margin-top:4px">
+ <span>Se não conseguirmos identificar meu comprovante de renda, desejo enviar ele mesmo assim para conferência da central.</span></label>
+ <div class="row between" style="margin-top:18px"><button class="btn ghost" onclick="loanDraft.step=1;renderApp()">Voltar</button>
+ <button class="btn" onclick="submitLoanSigned()">Gerar contrato e enviar para análise</button></div></div>`}
+function initSig(){const c=document.getElementById("sigCanvas");if(!c)return;const ctx=c.getContext("2d");
+ ctx.lineWidth=2.5;ctx.lineCap="round";ctx.strokeStyle="#10233f";let down=false;
+ const pos=e=>{const r=c.getBoundingClientRect();const t=e.touches?e.touches[0]:e;
+  return{x:(t.clientX-r.left)*c.width/r.width,y:(t.clientY-r.top)*c.height/r.height}};
+ c.onpointerdown=e=>{down=true;const p=pos(e);ctx.beginPath();ctx.moveTo(p.x,p.y)};
+ c.onpointermove=e=>{if(!down)return;const p=pos(e);ctx.lineTo(p.x,p.y);ctx.stroke()};
+ c.onpointerup=()=>{down=false;loanDraft.signatureData=c.toDataURL()}}
+function clearSig(){const c=document.getElementById("sigCanvas");c.getContext("2d").clearRect(0,0,c.width,c.height);loanDraft.signatureData=""}
+function submitLoanSigned(){const u=me();
+ const selfie=getFileMeta("loanSelfie"),doc=getFileMeta("loanDoc"),income=getFileMeta("loanIncome"),video=getFileMeta("loanVideo");
+ if(!selfie||!doc)return toast("Envie a selfie e o documento para continuar.");
+ const typed=document.getElementById("sigTyped").value.trim();
+ if(typed.toLowerCase()!==u.name.toLowerCase())return toast("Digite seu nome completo igual ao cadastro para assinar.");
+ if(income&&!/holerite|comprovante|renda|extrato|salario|salário/i.test(income.name)&&!document.getElementById("incomeAnyway").checked)
+  return toast("Não conseguimos identificar seu documento. Você deseja enviar ele mesmo assim? Marque a opção abaixo.");
+ const s=price(loanDraft.amount,loanDraft.installments);
+ const p={id:uid("prop"),clientId:u.id,amount:s.amount,installments:s.installments,rate:s.rate,iof:s.iof,
+  interest:s.interest,fees:s.fees,netReleased:s.netReleased,cetMonthly:s.cetMonthly,cetAnnual:s.cetAnnual,
+  installment:s.installment,total:s.total,kind:loanDraft.amount<=u.preapproved?"direct":"proposal",
+  description:loanDraft.description||"Solicitação enviada pelo cliente.",status:"pending",createdAt:today(),decisionNote:"",
+  contractNumber:String(1000000000+Math.floor(Math.random()*899999999)),signedAt:today(),
+  signature:{typed,drawn:loanDraft.signatureData||"",device:navigator.userAgent.slice(0,120),at:today()},
+  files:[["Selfie",selfie],["Documento",doc],["Comprovante de renda",income],["Vídeo do contrato",video]]
+   .filter(x=>x[1]).map(x=>({kind:x[0],...x[1]})),
+  incomeAnyway:!!document.getElementById("incomeAnyway").checked,schedule:[]};
+ db.proposals.unshift(p);u.documents.push(...p.files);
+ notify(u.id,"Contrato assinado e em análise","Seu contrato "+p.contractNumber+" foi assinado e aguarda a conferência e liberação da central.");
+ audit("Contrato assinado e enviado para análise: "+u.name+" ("+p.contractNumber+")");saveDB(db);
+ loanDraft={step:1,amount:"",installments:3,description:"",files:{},signatureData:""};
+ toast("Contrato gerado e enviado para análise.");renderApp()}
+function makeSchedule(p){const out=[];for(let i=1;i<=p.installments;i++){const due=new Date();due.setMonth(due.getMonth()+i);
+ out.push({n:i,amount:p.installment,due:due.toISOString(),status:"open"})}return out}
+function activeLoanView(p){const s=proposalCalc(p);
+ return `<h2>Seu empréstimo</h2><p class="muted">Contrato ${p.contractNumber} • ${p.status==="signed"?"aguardando liberação da central":"liberado"}</p>
+ <div class="card"><div class="notice"><strong>Demonstrativo</strong>${breakdownHtml(s)}</div>
+ <div class="row" style="margin-top:14px"><button class="btn secondary" onclick="openContract('${p.id}')">Ver contrato (CCB)</button>
+ <button class="btn ghost" onclick="window.print()">Imprimir / salvar PDF</button></div>
+ <h3 style="margin-top:22px">Parcelas</h3>
+ ${p.schedule?.length?`<table><thead><tr><th>Parcela</th><th>Vencimento</th><th>Valor</th><th>Status</th><th></th></tr></thead><tbody>
+ ${p.schedule.map(x=>`<tr><td>${x.n}/${p.installments}</td><td>${new Date(x.due).toLocaleDateString("pt-BR")}</td>
+ <td>${money(x.amount)}</td><td>${x.status==="paid"?'<span class="badge ok">Paga</span>':x.status==="review"?'<span class="badge warn">Em conferência</span>':'<span class="badge">Aberta</span>'}</td>
+ <td>${x.status==="open"?`<button class="btn small" onclick="openPayInstallment('${p.id}',${x.n})">Pagar por Pix</button>`:""}</td></tr>`).join("")}
+ </tbody></table>`:`<p class="muted">As parcelas aparecem após a liberação da central.</p>`}
+ ${renegotiationHtml(p)}</div>
+ <h3 style="margin-top:26px">Suas solicitações</h3>${proposalTable(db.proposals.filter(x=>x.clientId===me().id),false)}`}
+function renegotiationHtml(p){const overdue=p.schedule?.find(x=>x.status==="open"&&Date.now()-new Date(x.due)>45*864e5);
+ if(!overdue)return "";const rest=p.schedule.filter(x=>x.status!=="paid").reduce((a,x)=>a+x.amount,0);
+ const s=price(rest,3);return `<div class="notice" style="margin-top:18px"><strong>Renegociação disponível</strong>
+ <p>Você pode simular um novo prazo para o saldo em aberto: 3x de ${money(s.installment)}.</p>
+ <button class="btn small" onclick="requestRenegotiation('${p.id}')">Enviar renegociação para a central</button></div>`}
+function requestRenegotiation(id){const p=db.proposals.find(x=>x.id===id);
+ db.support.unshift({id:uid("sup"),clientId:me().id,subject:"Renegociação do contrato "+p.contractNumber,
+  body:"Cliente solicitou renegociação pelo app.",status:"open",createdAt:today(),excluded:false});
+ audit("Renegociação solicitada: "+me().name);saveDB(db);toast("Renegociação enviada para a central.")}
+function openContract(id){const p=db.proposals.find(x=>x.id===id),c=db.users.find(u=>u.id===p.clientId),s=proposalCalc(p);
+ modal(`<div class="row between"><h2>Contrato (CCB)</h2><button class="btn ghost small" onclick="closeModal()">✕</button></div>
+ <p><strong>Nexo Bank</strong> • Contrato nº ${p.contractNumber}</p>
+ <p>Cliente: ${esc(c.name)} • CPF ${esc(c.cpf)} • Agência ${c.agency} • Conta ${c.account}</p>
+ ${breakdownHtml(s)}
+ <p class="muted">Assinatura: ${esc(p.signature?.typed||"—")} em ${fmtDate(p.signedAt)}.<br>
+ Registro digital: ${esc(p.signature?.device||"—")}</p>
+ ${p.signature?.drawn?`<img src="${p.signature.drawn}" style="max-width:280px;border:1px solid var(--line);border-radius:12px" alt="Assinatura">`:""}
+ <div class="row" style="margin-top:16px"><button class="btn" onclick="window.print()">Imprimir / salvar PDF</button>
+ <button class="btn ghost" onclick="closeModal()">Fechar</button></div>`)}
+function openPayInstallment(pid,n){const p=db.proposals.find(x=>x.id===pid),x=p.schedule.find(y=>y.n===n);
+ const order=uid("ord").toUpperCase();
+ modal(`<div class="row between"><h2>Pagar parcela ${n}</h2><button class="btn ghost small" onclick="closeModal()">✕</button></div>
+ <p>Ordem de pagamento <strong>${order}</strong> • ${money(x.amount)}</p>
+ <p class="muted">Pague por Pix usando a chave CPF do banco indicada pela central e anexe o comprovante. A central confere e baixa a parcela.</p>
+ ${fileBoxHtml("payReceipt","Comprovante do Pix")}
+ <button class="btn" style="width:100%" onclick="submitPayment('${pid}',${n},'${order}')">Enviar comprovante</button>`);
+ watchFile("payReceipt")}
+function submitPayment(pid,n,order){const receipt=getFileMeta("payReceipt");
+ if(!receipt)return toast("Anexe o comprovante do Pix.");
+ const p=db.proposals.find(x=>x.id===pid),x=p.schedule.find(y=>y.n===n);x.status="review";
+ db.payments.unshift({id:uid("pay"),clientId:me().id,proposalId:pid,installment:n,amount:x.amount,order,
+  receipt,status:"review",createdAt:today()});
+ audit("Comprovante de parcela enviado: "+me().name);saveDB(db);closeModal();
+ toast("Comprovante enviado. A central fará a conferência.");renderApp()}
+
+/* ---------- Saque / extrato / notificações / perfil ---------- */
+function submitWithdraw(e){e.preventDefault();const u=me(),amount=Number(new FormData(e.target).get("amount"));
+ if(u.blocked)return toast("Sua conta está bloqueada. Fale com a central.");
+ if(amount<=0||amount>u.balance)return toast("Valor acima do saldo disponível.");
+ u.balance=round2(u.balance-amount);
+ db.withdrawals.unshift({id:uid("wd"),clientId:u.id,amount,pixKey:u.cpf,status:"pending",createdAt:today(),proof:null});
+ db.transactions.unshift({id:uid("tx"),clientId:u.id,type:"debit",amount,reason:"Saque Pix CPF solicitado",createdAt:today()});
+ notify(u.id,"Saque solicitado","Seu saque de "+money(amount)+" foi registrado. A central libera em até 24h.");
+ audit("Saque Pix solicitado por "+u.name+": "+money(amount));saveDB(db);closeModal();
+ toast("Saque solicitado. A central libera em até 24h.");renderApp()}
+let statementQuery="",statementMonth="";
+function statementView(){const u=me();
+ let list=db.transactions.filter(t=>t.clientId===u.id);
+ if(statementMonth)list=list.filter(t=>t.createdAt.startsWith(statementMonth));
+ if(statementQuery)list=list.filter(t=>t.reason.toLowerCase().includes(statementQuery.toLowerCase()));
+ const credits=list.filter(t=>t.type==="credit").reduce((a,t)=>a+t.amount,0);
+ const debits=list.filter(t=>t.type==="debit").reduce((a,t)=>a+t.amount,0);
+ return `<h2>Extrato</h2><p class="muted">Saldo atual: <strong>${money(u.balance)}</strong> • Entradas ${money(credits)} • Saídas ${money(debits)}</p>
+ <div class="row" style="margin-bottom:14px">
+ <input placeholder="Buscar no extrato..." value="${esc(statementQuery)}" oninput="statementQuery=this.value;renderApp();this.focus()"
+  style="padding:11px 14px;border:1px solid #cfdaea;border-radius:999px;flex:1;min-width:180px">
+ <input type="month" value="${statementMonth}" onchange="statementMonth=this.value;renderApp()"
+  style="padding:11px 14px;border:1px solid #cfdaea;border-radius:999px">
+ <button class="btn secondary small" onclick="exportStatement()">Exportar planilha</button>
+ <button class="btn ghost small" onclick="window.print()">PDF</button>
+ <button class="btn ghost small" onclick="openCheckReceipt()">Conferir um comprovante</button></div>
+ <div class="card" style="padding:0;overflow:auto"><table><thead><tr><th>Data</th><th>Descrição</th><th>Valor</th><th></th></tr></thead><tbody>
+ ${list.map(t=>`<tr><td>${fmtDate(t.createdAt)}</td><td>${esc(t.reason)}</td>
+ <td style="color:${t.type==="credit"?"var(--ok)":"var(--bad)"};font-weight:800">${t.type==="credit"?"+":"−"} ${money(t.amount)}</td>
+ <td><button class="btn small ghost" onclick="openReceipt('${t.id}')">Comprovante</button></td></tr>`).join("")
+ ||`<tr><td colspan="4" class="muted">Sem movimentações.</td></tr>`}</tbody></table></div>`}
+function exportStatement(){const u=me();const rows=[["Data","Descrição","Tipo","Valor"],
+ ...db.transactions.filter(t=>t.clientId===u.id).map(t=>[fmtDate(t.createdAt),t.reason,t.type,t.amount])];
+ const csv=rows.map(r=>r.map(x=>'"'+String(x).replace(/"/g,'""')+'"').join(";")).join("\n");
+ const a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["\ufeff"+csv],{type:"text/csv"}));
+ a.download="extrato-nexo.csv";a.click()}
+function qrHtml(seed){let h=0;for(const c of seed)h=(h*31+c.charCodeAt(0))>>>0;
+ return `<div class="qr">${Array.from({length:121},(_,i)=>{h=(h*1103515245+12345)>>>0;
+  return `<i class="${(h>>8)%2?"":"off"}"></i>`}).join("")}</div>`}
+function openReceipt(id){const t=db.transactions.find(x=>x.id===id);
+ modal(`<div class="row between"><h2>Comprovante</h2><button class="btn ghost small" onclick="closeModal()">✕</button></div>
+ <div class="row"><span class="mark">N</span><strong>Nexo Bank</strong></div>
+ <p>${esc(t.reason)}<br><strong>${t.type==="credit"?"+":"−"} ${money(t.amount)}</strong><br>
+ <span class="muted">${fmtDate(t.createdAt)} • Código ${t.id.toUpperCase()}</span></p>${qrHtml(t.id)}
+ <div class="row" style="margin-top:16px"><button class="btn" onclick="window.print()">Imprimir / PDF</button>
+ <button class="btn ghost" onclick="closeModal()">Fechar</button></div>`)}
+function openCheckReceipt(){modal(`<div class="row between"><h2>Conferir um comprovante</h2>
+ <button class="btn ghost small" onclick="closeModal()">✕</button></div>
+ <form onsubmit="checkReceipt(event)"><div class="field"><label>Código do comprovante</label><input name="code" required></div>
+ <button class="btn">Conferir</button></form><div id="checkResult" style="margin-top:14px"></div>`)}
+function checkReceipt(e){e.preventDefault();const code=String(new FormData(e.target).get("code")).trim().toLowerCase();
+ const t=db.transactions.find(x=>x.id.toLowerCase()===code);
+ document.getElementById("checkResult").innerHTML=t
+  ?`<div class="notice">✓ Comprovante válido: ${esc(t.reason)} — ${money(t.amount)} em ${fmtDate(t.createdAt)}.</div>`
+  :`<div class="notice">Não encontramos esse código. Confira e tente de novo.</div>`}
+function notificationsView(){const u=me();
+ const list=db.notifications.filter(n=>n.clientId===u.id&&Date.now()-new Date(n.createdAt)<30*864e5);
+ list.forEach(n=>n.read=true);saveDB(db);
+ return `<h2>Notificações</h2><p class="muted">Acompanhe cada etapa, como um rastreio.</p>
+ ${list.map(n=>`<article class="card" style="margin:12px 0"><div class="track"><div>
+ <strong>${esc(n.title)}</strong><br><span class="muted">${esc(n.body)}</span><br>
+ <span class="muted">${fmtDate(n.createdAt)}</span></div></div></article>`).join("")
+ ||`<div class="card muted">Nenhuma notificação nos últimos 30 dias.</div>`}`}
+function profileView(){const u=me();
+ return `<h2>Perfil</h2><div class="card">
+ <p><strong>Nome:</strong> ${esc(u.name)}</p><p><strong>Email:</strong> ${esc(u.email)}</p>
+ <p><strong>CPF:</strong> ${esc(u.cpf)}</p><p><strong>Telefone:</strong> ${esc(u.phone)}</p>
+ <p><strong>Endereço:</strong> ${esc(u.address)}</p><p><strong>Agência/conta:</strong> ${u.agency} / ${u.account}</p>
+ <p><strong>Chave Pix para receber:</strong> seu CPF cadastrado</p>
+ <div class="row"><button class="btn secondary small" onclick="openDataChange()">Alterar dados</button>
+ <button class="btn secondary small" onclick="openPasswordChange()">Trocar senha</button>
+ <button class="btn secondary small" onclick="toggleEasy()">Leitura fácil ${u.easyReading?"(ligada)":""}</button>
+ <button class="btn secondary small" onclick="requestScoreCheck()">Consultar nova oferta</button></div>
+ <div id="scoreResult" style="margin-top:12px"></div></div>
+ <div class="card" style="margin-top:16px"><h3>Comprovante de renda</h3>
+ <p class="muted">Mantenha seu comprovante atualizado para a sua oferta.</p>
+ ${fileBoxHtml("profileIncome","Enviar comprovante de renda")}
+ <button class="btn small" onclick="saveProfileIncome()">Salvar comprovante</button></div>
+ <div class="card" style="margin-top:16px"><h3>Central de documentos</h3>
+ ${u.documents.length?u.documents.map(d=>`<p>📄 <strong>${esc(d.kind)}</strong> — ${esc(d.name)} <span class="muted">${fmtDate(d.at)}</span></p>`).join("")
+ :`<p class="muted">Nenhum documento enviado ainda.</p>`}</div>
+ <div class="card" style="margin-top:16px"><h3>Conta para receber</h3>
+ <form onsubmit="saveBankAccount(event)"><div class="field"><label>Banco, agência e conta (opcional)</label>
+ <input name="bank" value="${esc(u.bankAccount||"")}" placeholder="Ex.: Banco X, ag. 0001, conta 12345-6"></div>
+ <button class="btn small secondary">Salvar</button></form>
+ <p class="muted">Termos: <a href="#" onclick="openTerms('terms');return false">Termos de Uso</a> •
+ <a href="#" onclick="openTerms('privacy');return false">Política de Privacidade</a></p></div>`}
+function toggleEasy(){const u=me();u.easyReading=!u.easyReading;saveDB(db);renderApp()}
+function requestScoreCheck(){const u=me();const box=document.getElementById("scoreResult");
+ if(u.scoreCheckAt&&Date.now()-new Date(u.scoreCheckAt)<864e5)
+  return box.innerHTML=`<div class="notice">Sua oferta continua a mesma por enquanto. Você pode consultar de novo depois de 24h.</div>`;
+ u.scoreCheckAt=today();saveDB(db);
+ box.innerHTML=`<div class="notice">✓ Consulta registrada. Sua oferta atual é de <strong>${money(u.preapproved)}</strong>. Nova consulta em 24h.</div>`}
+function saveProfileIncome(){const m=getFileMeta("profileIncome");if(!m)return toast("Selecione o arquivo.");
+ me().documents.push({kind:"Comprovante de renda",...m});audit("Comprovante de renda atualizado: "+me().name);
+ saveDB(db);toast("Comprovante salvo.");renderApp()}
+function saveBankAccount(e){e.preventDefault();me().bankAccount=String(new FormData(e.target).get("bank")||"");
+ saveDB(db);toast("Conta para receber salva.")}
+function openDataChange(){const u=me();modal(`<div class="row between"><h2>Alterar dados</h2>
+ <button class="btn ghost small" onclick="closeModal()">✕</button></div>
+ <p class="muted">A alteração passa por aprovação da central.</p>
+ <form onsubmit="submitDataChange(event)">
+ <div class="field"><label>Telefone</label><input name="phone" value="${esc(u.phone)}"></div>
+ <div class="field"><label>Endereço</label><input name="address" value="${esc(u.address)}"></div>
+ <div class="field"><label>Renda mensal (R$)</label><input name="income" type="number" step="0.01" value="${u.income}"></div>
+ <button class="btn">Enviar para aprovação</button></form>`)}
+function submitDataChange(e){e.preventDefault();const f=new FormData(e.target);
+ db.dataChanges.unshift({id:uid("dc"),clientId:me().id,phone:String(f.get("phone")),address:String(f.get("address")),
+  income:Number(f.get("income")),status:"pending",createdAt:today()});
+ audit("Alteração de dados solicitada: "+me().name);saveDB(db);closeModal();
+ toast("Alteração enviada para aprovação da central.")}
+function openPasswordChange(){modal(`<div class="row between"><h2>Trocar senha</h2>
+ <button class="btn ghost small" onclick="closeModal()">✕</button></div>
+ <p class="muted">Por segurança, confirme com uma selfie e sua senha atual.</p>
+ ${fileBoxHtml("pwdSelfie","Selfie de confirmação")}
+ <form onsubmit="submitPasswordChange(event)">
+ <div class="field"><label>Senha atual</label><input name="current" type="password" required></div>
+ <div class="field"><label>Nova senha</label><input name="next" type="password" minlength="8" required></div>
+ <button class="btn">Trocar senha</button></form>`);watchFile("pwdSelfie")}
+function submitPasswordChange(e){e.preventDefault();const u=me(),f=new FormData(e.target);
+ if(!getFileMeta("pwdSelfie"))return toast("Envie a selfie de confirmação.");
+ if(String(f.get("current"))!==u.password)return toast("Senha atual incorreta.");
+ u.password=String(f.get("next"));u.history.push({at:today(),text:"Senha alterada com selfie"});
+ audit("Senha alterada: "+u.name);saveDB(db);closeModal();toast("Senha alterada com sucesso.")}
+
+/* ---------- Guga ---------- */
+function gugaView(){const u=me();const open=db.support.find(s=>s.clientId===u.id&&s.status==="open");
+ return `<h2>Atendimento do Guga</h2><p class="muted">Converse normalmente. Se eu não resolver, encaminho para a central.</p>
+ ${open?`<div class="notice" style="margin-bottom:14px">Protocolo aberto: <strong>${open.id.toUpperCase()}</strong> — ${esc(open.subject)}</div>`:""}
+ <div class="card"><div class="chat" id="chatBox"></div>
+ <div id="gugaAttach"></div>
+ <form onsubmit="sendChat(event)" class="row" style="margin-top:14px">
+ <input id="chatInput" class="grow" style="padding:12px 14px;border:1px solid #cfdaea;border-radius:999px" placeholder="Escreva sua mensagem..." autocomplete="off">
+ <button class="btn">Enviar</button>
+ <button type="button" class="btn ghost" onclick="endChat()">Encerrar atendimento</button></form></div>
+ <div class="card" style="margin-top:16px"><h3>Abrir solicitação para a central</h3>
+ <form onsubmit="openSupport(event)"><div class="field"><label>Assunto</label><input name="subject" required></div>
+ <div class="field"><label>Descreva o problema</label><textarea name="body" rows="3" required></textarea></div>
+ <button class="btn secondary">Enviar solicitação</button></form></div>`}
+function openSupport(e){e.preventDefault();const u=me(),f=new FormData(e.target);
+ if(db.support.some(s=>s.clientId===u.id&&s.status==="open"))
+  return toast("Você já tem uma solicitação aberta. A central responde por ela.");
+ const s={id:uid("sup"),clientId:u.id,subject:String(f.get("subject")),body:String(f.get("body")),
+  status:"open",createdAt:today(),excluded:false};
+ db.support.unshift(s);audit("Atendimento aberto: "+u.name);saveDB(db);
+ toast("Solicitação enviada. Protocolo "+s.id.toUpperCase());renderApp()}
+function sendChat(e){e.preventDefault();const input=document.getElementById("chatInput"),text=input.value.trim();
+ if(!text)return;const list=chatList();list.push({from:"me",text,createdAt:today()});
+ list.push({from:"guga",text:gugaReply(text),createdAt:today()});saveDB(db);input.value="";renderChat();
+ const attach=document.getElementById("gugaAttach");
+ if(attach&&/anex|comprovante|documento|enviar arquivo/i.test(text)){
+  attach.innerHTML=`<div class="fileBox"><strong>Posso anexar pra você:</strong>
+  <input type="file" id="gugaFile" style="display:block;margin:10px 0">
+  <button class="btn small" onclick="gugaAttachFile()">Anexar e concluir</button></div>`;watchFile("gugaFile")}
+ else if(attach)attach.innerHTML=""}
+function gugaAttachFile(){const m=getFileMeta("gugaFile");if(!m)return toast("Selecione o arquivo.");
+ me().documents.push({kind:"Documento enviado pelo Guga",...m});
+ chatList().push({from:"guga",text:"Pronto, anexei "+m.name+" na sua conta. ✓",createdAt:today()});
+ audit("Guga anexou documento para "+me().name);saveDB(db);
+ document.getElementById("gugaAttach").innerHTML="";renderChat()}
+function endChat(){const u=me();const open=db.support.find(s=>s.clientId===u.id&&s.status==="open");
+ if(open){open.status="closed";open.excluded=true}
+ chatList().push({from:"guga",text:"Atendimento encerrado. Quando precisar, é só chamar. 💙",createdAt:today()});
+ saveDB(db);renderChat()}
+
+/* ---------- Central ---------- */
+function managerDashboard(){const clients=db.users.filter(u=>u.role==="client");
+ const pending=db.proposals.filter(p=>p.status==="pending");
+ const pendingClients=clients.filter(u=>u.status==="pending");
+ const week=clients.filter(u=>Date.now()-new Date(u.createdAt)<7*864e5);
+ const todayWd=db.withdrawals.filter(w=>w.createdAt.startsWith(new Date().toISOString().slice(0,10)));
+ return `<h2>${greeting()}, Bruno</h2><p class="muted">Central Nexo Bank — decisões, liberações e conferências em um só lugar.</p>
+ ${db.settings.maintenance?`<div class="notice">Aviso de manutenção ativo: ${esc(db.settings.maintenance)}</div>`:""}
+ <div class="stats"><div class="stat"><span class="muted">Clientes</span><b>${clients.length}</b></div>
+ <div class="stat"><span class="muted">Cadastros em análise</span><b>${pendingClients.length}</b></div>
+ <div class="stat"><span class="muted">Propostas pendentes</span><b>${pending.length}</b></div>
+ <div class="stat"><span class="muted">Saques pendentes</span><b>${db.withdrawals.filter(w=>w.status==="pending").length}</b></div>
+ <div class="stat"><span class="muted">Novos clientes (7 dias)</span><b>${week.length}</b></div>
+ <div class="stat"><span class="muted">Saques de hoje</span><b>${money(todayWd.reduce((a,w)=>a+w.amount,0))}</b></div>
+ <div class="stat"><span class="muted">Atendimentos abertos</span><b>${db.support.filter(s=>s.status==="open").length}</b></div>
+ <div class="stat"><span class="muted">Saldo total clientes</span><b>${money(clients.reduce((s,u)=>s+u.balance,0))}</b></div></div>
+ <h3>Fila de decisões</h3>${proposalTable(pending,true)}`}
+function statusBadge(s){const map={pending:["Em análise","warn"],approved:["Aprovada","ok"],rejected:["Recusada","bad"],
+ released:["Liberada","ok"],signed:["Assinado — aguardando liberação","warn"],concluded:["Concluído","ok"],
+ review:["Em conferência","warn"],open:["Aberto","warn"],closed:["Encerrado",""],paid:["Pago","ok"]};
+ const m=map[s]||[s,""];return `<span class="badge ${m[1]}">${m[0]}</span>`}
+function confirmDecision(e,id,approve){e.preventDefault();const f=new FormData(e.target);
+ if(String(f.get("password"))!==me().password)return toast("Senha da central incorreta.");
+ const p=db.proposals.find(x=>x.id===id),c=db.users.find(u=>u.id===p.clientId);
+ p.decisionNote=String(f.get("note")||"");
+ if(approve){p.status="released";p.schedule=makeSchedule(p);
+  c.balance=round2(c.balance+p.amount);
+  db.transactions.unshift({id:uid("tx"),clientId:c.id,type:"credit",amount:p.amount,
+   reason:"Empréstimo liberado pela central (contrato "+p.contractNumber+")",createdAt:today()});
+  notify(c.id,"Empréstimo liberado","O valor de "+money(p.amount)+" foi liberado no seu saldo Nexo.");
+  audit("Proposta aprovada e liberada para "+c.name+": "+money(p.amount))}
+ else{p.status="rejected";
+  notify(c.id,"Solicitação analisada","Neste momento, sua solicitação não foi aprovada pela central. "+p.decisionNote);
+  audit("Proposta recusada para "+c.name+": "+money(p.amount))}
+ saveDB(db);closeModal();toast(approve?"Valor liberado para o cliente.":"Proposta recusada.");renderApp()}
+let clientQuery="";
+function clientsView(){return `<h2>Clientes</h2>
+ <div class="row" style="margin-bottom:14px">
+ <input placeholder="Buscar por nome, CPF ou nascimento (AAAA-MM-DD)..." value="${esc(clientQuery)}"
+  oninput="clientQuery=this.value;renderClientsTable()" style="padding:11px 14px;border:1px solid #cfdaea;border-radius:999px;flex:1;min-width:220px">
+ <button class="btn" onclick="openCreateClient()">Abrir conta para cliente</button></div>
+ <div id="clientsTable"></div>
+ ${dataChangesHtml()}`}
+function renderClientsTable(){const box=document.getElementById("clientsTable");if(!box)return;
+ const q=clientQuery.toLowerCase();
+ const clients=db.users.filter(u=>u.role==="client"&&(!q||u.name.toLowerCase().includes(q)
+  ||onlyDigits(u.cpf).includes(onlyDigits(q))&&onlyDigits(q)||u.birth.includes(q)));
+ box.innerHTML=`<div class="card" style="padding:0;overflow:auto"><table>
+ <thead><tr><th>Cliente</th><th>Conta</th><th>Saldo</th><th>Oferta</th><th>Status</th><th>Ações</th></tr></thead><tbody>
+ ${clients.map(u=>`<tr><td><strong>${esc(u.name)}</strong>${u.blocked?' <span class="badge bad">Bloqueado</span>':""}
+ <br><span class="muted">${esc(u.email)}<br>CPF ${esc(u.cpf)} • Renda ${money(u.income)}</span></td>
+ <td>${u.agency} / ${u.account}</td><td>${money(u.balance)}</td><td>${money(u.preapproved)}</td>
+ <td>${statusBadge(u.status)}</td>
+ <td><div class="row">
+ ${u.status==="pending"?`<button class="btn small" onclick="decideClient('${u.id}',true)">Aprovar</button>
+ <button class="btn small danger" onclick="decideClient('${u.id}',false)">Recusar</button>`:""}
+ <button class="btn small secondary" onclick="openClientProfile('${u.id}')">Perfil completo</button>
+ <button class="btn small ghost" onclick="goAddBalance('${u.id}')">Adicionar saldo</button>
+ <a class="btn small ghost" target="_blank" rel="noopener" href="https://wa.me/55${onlyDigits(u.phone)}">WhatsApp</a>
+ </div></td></tr>`).join("")||`<tr><td colspan="6" class="muted">Nenhum cliente encontrado.</td></tr>`}
+ </tbody></table></div>`}
+function dataChangesHtml(){const list=db.dataChanges.filter(d=>d.status==="pending");if(!list.length)return "";
+ return `<h3 style="margin-top:24px">Alterações de dados aguardando aprovação</h3>`+list.map(d=>{
+  const c=db.users.find(u=>u.id===d.clientId);
+  return `<div class="card" style="margin:10px 0"><strong>${esc(c?.name||"")}</strong>
+  <p class="muted">Telefone ${esc(d.phone)} • ${esc(d.address)} • Renda ${money(d.income)}</p>
+  <div class="row"><button class="btn small" onclick="decideDataChange('${d.id}',true)">Aprovar</button>
+  <button class="btn small danger" onclick="decideDataChange('${d.id}',false)">Recusar</button></div></div>`}).join("")}
+function decideDataChange(id,approve){const d=db.dataChanges.find(x=>x.id===id),c=db.users.find(u=>u.id===d.clientId);
+ d.status=approve?"approved":"rejected";
+ if(approve){c.phone=d.phone;c.addressHistory.push(d.address);c.address=d.address;c.income=d.income}
+ notify(c.id,"Alteração de dados",approve?"Sua alteração de dados foi aprovada pela central."
+  :"Sua alteração de dados não foi aprovada neste momento.");
+ audit("Alteração de dados "+(approve?"aprovada":"recusada")+": "+c.name);saveDB(db);renderApp()}
+function openCreateClient(){modal(`<div class="row between"><h2>Abrir conta para cliente</h2>
+ <button class="btn ghost small" onclick="closeModal()">✕</button></div>
+ <form onsubmit="createClient(event)">
+ <div class="field"><label>Nome completo</label><input name="name" required></div>
+ <div class="field"><label>Email</label><input name="email" type="email" required></div>
+ <div class="field"><label>CPF</label><input name="cpf" required></div>
+ <div class="field"><label>Telefone / WhatsApp</label><input name="phone" required></div>
+ <div class="field"><label>Renda mensal (R$)</label><input name="income" type="number" step="0.01" value="0"></div>
+ <div class="field"><label>Senha inicial</label><input name="password" required minlength="8"></div>
+ <button class="btn">Criar conta aprovada</button></form>`)}
+function createClient(e){e.preventDefault();const f=new FormData(e.target),cpf=onlyDigits(f.get("cpf"));
+ if(!validCPF(cpf))return toast("CPF inválido.");
+ if(db.users.some(u=>u.cpf===cpf||u.email===String(f.get("email")).toLowerCase()))
+  return toast("Já existe cadastro com este email ou CPF.");
+ const income=Number(f.get("income")||0);
+ const u={id:uid("cli"),role:"client",name:String(f.get("name")),email:String(f.get("email")).toLowerCase(),
+  password:String(f.get("password")),cpf,phone:String(f.get("phone")),birth:"",mother:"",occupation:"",income,
+  address:"",account:String(100000+db.users.length)+"-"+Math.floor(Math.random()*9+1),agency:"1050",balance:0,
+  preapproved:Math.min(1500,Math.max(100,Math.round((income*0.4*0.25)/50)*50)),status:"approved",createdAt:today(),
+  documents:[],blocked:false,pixKey:cpf,bankAccount:"",emergencyLimit:0,emergencyUntil:"",consignado:false,
+  scoreCheckAt:"",easyReading:false,termsAccepted:true,history:[{at:today(),text:"Conta aberta pela central"}],
+  addressHistory:[]};
+ db.users.push(u);audit("Conta aberta pela central: "+u.name);saveDB(db);closeModal();
+ toast("Conta criada e aprovada.");renderApp()}
+function openClientProfile(id){modal(`<h2>Perfil completo</h2>
+ <p class="muted">Confirme com a senha da central para ver todos os dados do cliente.</p>
+ <form onsubmit="showClientProfile(event,'${id}')">
+ <div class="field"><label>Senha da central</label><input name="password" type="password" required></div>
+ <button class="btn">Ver perfil</button></form>`)}
+function showClientProfile(e,id){e.preventDefault();
+ if(String(new FormData(e.target).get("password"))!==me().password)return toast("Senha da central incorreta.");
+ const u=db.users.find(x=>x.id===id),props=db.proposals.filter(p=>p.clientId===id);
+ const txs=db.transactions.filter(t=>t.clientId===id);
+ modal(`<div class="row between"><h2>${esc(u.name)}</h2><button class="btn ghost small" onclick="closeModal()">✕</button></div>
+ <p><strong>Email:</strong> ${esc(u.email)} • <strong>CPF:</strong> ${esc(u.cpf)} • <strong>Telefone:</strong> ${esc(u.phone)}<br>
+ <strong>Nascimento:</strong> ${esc(u.birth||"—")} • <strong>Mãe:</strong> ${esc(u.mother||"—")} • <strong>Ocupação:</strong> ${esc(u.occupation||"—")}<br>
+ <strong>Endereço:</strong> ${esc(u.address||"—")}<br>
+ <strong>Conta:</strong> ${u.agency}/${u.account} • <strong>Saldo:</strong> ${money(u.balance)} • <strong>Oferta:</strong> ${money(u.preapproved)}<br>
+ <strong>Renda declarada:</strong> ${money(u.income)} • <strong>Status:</strong> ${u.status}${u.blocked?" • BLOQUEADO":""}</p>
+ ${u.analysis?`<div class="notice"><strong>Análise do cadastro</strong><br>${u.analysis.map(esc).join("<br>")}</div>`:""}
+ <h3>Documentos</h3>${u.documents.length?u.documents.map(d=>`<p>📄 ${esc(d.kind)} — ${esc(d.name)}</p>`).join(""):'<p class="muted">Nenhum.</p>'}
+ <h3>Contratos</h3>${props.length?props.map(p=>`<p>${p.contractNumber} — ${money(p.amount)} em ${p.installments}x — ${p.status}
+ <button class="btn small ghost" onclick="openContract('${p.id}')">CCB</button></p>`).join(""):'<p class="muted">Nenhum.</p>'}
+ <h3>Movimentações recentes</h3>${txs.slice(0,8).map(t=>`<p>${fmtDate(t.createdAt)} — ${esc(t.reason)} — ${money(t.amount)}</p>`).join("")||'<p class="muted">Nenhuma.</p>'}
+ <h3>Ações da central</h3>
+ <form onsubmit="managerClientAction(event,'${id}')">
+ <div class="row"><div class="field grow"><label>Nova oferta (R$)</label><input name="offer" type="number" step="1" value="${u.preapproved}"></div>
+ <div class="field grow"><label>Limite emergencial (R$, 1–15 dias)</label><input name="emergency" type="number" step="1" value="0"></div>
+ <div class="field" style="width:110px"><label>Dias</label><input name="days" type="number" min="1" max="15" value="7"></div></div>
+ <label class="row"><input type="checkbox" name="consignado" ${u.consignado?"checked":""}><span>Consignado CLT liberado para este cliente</span></label>
+ <label class="row"><input type="checkbox" name="blocked" ${u.blocked?"checked":""}><span>Conta bloqueada</span></label>
+ <div class="field"><label>Senha da central</label><input name="password" type="password" required></div>
+ <button class="btn">Salvar com simulação registrada</button></form>`)}
+function managerClientAction(e,id){e.preventDefault();const f=new FormData(e.target);
+ if(String(f.get("password"))!==me().password)return toast("Senha da central incorreta.");
+ const u=db.users.find(x=>x.id===id);
+ u.preapproved=Math.max(0,Number(f.get("offer")||0));
+ const em=Number(f.get("emergency")||0);
+ if(em>0){u.emergencyLimit=em;const d=new Date();d.setDate(d.getDate()+Math.min(15,Math.max(1,Number(f.get("days")||7))));
+  u.emergencyUntil=d.toISOString()}
+ u.consignado=!!f.get("consignado");u.blocked=!!f.get("blocked");
+ u.history.push({at:today(),text:"Central atualizou oferta/bloqueios"});
+ audit("Central atualizou cliente "+u.name+" (oferta "+money(u.preapproved)+")");saveDB(db);closeModal();
+ toast("Cliente atualizado.");renderApp()}
+function withdrawalsView(){return `<h2>Saques Pix</h2>
+ <p class="muted">Confira, faça o Pix para a chave CPF do cliente, anexe o comprovante e confirme.</p>
+ ${db.withdrawals.length?db.withdrawals.map(w=>{const c=db.users.find(u=>u.id===w.clientId);
+  return `<div class="card" style="margin:12px 0"><div class="row between">
+  <strong>${esc(c?.name||"Cliente")} — ${money(w.amount)}</strong>${statusBadge(w.status)}</div>
+  <p class="muted">Chave Pix CPF ${esc(w.pixKey)} • ${fmtDate(w.createdAt)}${w.proof?" • comprovante: "+esc(w.proof.name):""}</p>
+  ${w.status==="pending"?`${fileBoxHtml("wdProof"+w.id,"Comprovante do Pix (PDF/imagem)")}
+  <button class="btn small" onclick="releaseWithdrawal('${w.id}')">Confirmar liberação</button>`:""}</div>`}).join("")
+ :`<div class="card muted">Nenhum saque solicitado.</div>`}`}
+function releaseWithdrawal(id){const w=db.withdrawals.find(x=>x.id===id),c=db.users.find(u=>u.id===w.clientId);
+ const proof=getFileMeta("wdProof"+id);if(!proof)return toast("Anexe o comprovante do Pix.");
+ w.status="paid";w.proof=proof;
+ notify(c.id,"Saque liberado","Seu saque de "+money(w.amount)+" foi liberado pela central para a sua chave Pix CPF.");
+ audit("Saque liberado para "+c.name+": "+money(w.amount));saveDB(db);toast("Saque confirmado.");renderApp()}
+function paymentsView(){return `<h2>Pagamentos de parcelas</h2>
+ ${db.payments.length?db.payments.map(p=>{const c=db.users.find(u=>u.id===p.clientId);
+  return `<div class="card" style="margin:12px 0"><div class="row between">
+  <strong>${esc(c?.name||"Cliente")} — parcela ${p.installment} — ${money(p.amount)}</strong>${statusBadge(p.status)}</div>
+  <p class="muted">Ordem ${p.order} • comprovante ${esc(p.receipt?.name||"—")} • ${fmtDate(p.createdAt)}</p>
+  ${p.status==="review"?`<div class="row"><button class="btn small" onclick="confirmPayment('${p.id}',true)">Confirmar e baixar parcela</button>
+  <button class="btn small danger" onclick="confirmPayment('${p.id}',false)">Recusar comprovante</button></div>`:""}</div>`}).join("")
+ :`<div class="card muted">Nenhum pagamento enviado.</div>`}`}
+function confirmPayment(id,ok){const pay=db.payments.find(x=>x.id===id);
+ const p=db.proposals.find(x=>x.id===pay.proposalId),c=db.users.find(u=>u.id===pay.clientId);
+ const x=p.schedule.find(y=>y.n===pay.installment);
+ if(ok){pay.status="paid";x.status="paid";
+  db.transactions.unshift({id:uid("tx"),clientId:c.id,type:"debit",amount:pay.amount,
+   reason:"Parcela "+pay.installment+" paga (contrato "+p.contractNumber+")",createdAt:today()});
+  notify(c.id,"Parcela paga","Recebemos o pagamento da parcela "+pay.installment+". Comprovante no seu extrato.");
+  if(p.schedule.every(y=>y.status==="paid")){p.status="concluded";
+   notify(c.id,"Empréstimo concluído","Parabéns! Seu empréstimo foi concluído e você pode pedir uma nova análise.");
+   audit("Empréstimo concluído: "+c.name+" ("+p.contractNumber+")")}
+  audit("Parcela confirmada: "+c.name+" "+money(pay.amount))}
+ else{pay.status="rejected";x.status="open";
+  notify(c.id,"Comprovante não confirmado","Não conseguimos confirmar o comprovante da parcela "+pay.installment+". Envie novamente.");
+  audit("Comprovante recusado: "+c.name)}
+ saveDB(db);toast(ok?"Parcela baixada.":"Comprovante recusado.");renderApp()}
+function supportView(){return `<h2>Atendimentos</h2>
+ ${db.support.length?db.support.map(s=>{const c=db.users.find(u=>u.id===s.clientId);
+  return `<div class="card" style="margin:12px 0"><div class="row between">
+  <strong>${esc(s.subject)}</strong>${statusBadge(s.status)}</div>
+  <p class="muted">${esc(c?.name||"Cliente")} • protocolo ${s.id.toUpperCase()} • ${fmtDate(s.createdAt)}
+  ${s.excluded?" • excluído pelo cliente":""}</p><p>${esc(s.body)}</p>
+  ${s.status==="open"?`<div class="row"><a class="btn small secondary" target="_blank" rel="noopener"
+   href="https://wa.me/55${onlyDigits(c?.phone||"")}">Responder no WhatsApp</a>
+  <button class="btn small ghost" onclick="closeSupport('${s.id}')">Encerrar</button></div>`:""}</div>`}).join("")
+ :`<div class="card muted">Nenhum atendimento.</div>`}`}
+function closeSupport(id){const s=db.support.find(x=>x.id===id);s.status="closed";
+ audit("Atendimento encerrado: "+s.id.toUpperCase());saveDB(db);renderApp()}
+function reportsView(){const clients=db.users.filter(u=>u.role==="client");
+ const overdue=db.proposals.filter(p=>p.status==="released"&&p.schedule?.some(x=>x.status==="open"&&new Date(x.due)<new Date()));
+ const released=db.proposals.filter(p=>["released","concluded"].includes(p.status));
+ return `<h2>Relatórios</h2><div class="stats">
+ <div class="stat"><span class="muted">Clientes aprovados</span><b>${clients.filter(u=>u.status==="approved").length}</b></div>
+ <div class="stat"><span class="muted">Empréstimos liberados</span><b>${released.length}</b></div>
+ <div class="stat"><span class="muted">Valor liberado</span><b>${money(released.reduce((a,p)=>a+p.amount,0))}</b></div>
+ <div class="stat"><span class="muted">Em atraso</span><b>${overdue.length}</b></div></div>
+ <div class="card"><h3>Inadimplência</h3>
+ ${overdue.length?overdue.map(p=>{const c=db.users.find(u=>u.id===p.clientId);
+  return `<p>${esc(c?.name||"")} — contrato ${p.contractNumber} — ${money(p.amount)}
+  <a target="_blank" rel="noopener" href="https://wa.me/55${onlyDigits(c?.phone||"")}">cobrar no WhatsApp</a></p>`}).join("")
+ :`<p class="muted">Nenhum contrato em atraso.</p>`}
+ <div class="row"><button class="btn secondary small" onclick="exportReport()">Exportar relatório (planilha)</button>
+ <button class="btn ghost small" onclick="window.print()">Imprimir / PDF</button></div></div>
+ <div class="card" style="margin-top:16px"><h3>Conformidade</h3>
+ <p class="muted">LGPD: dados restritos à análise da central. CET, IOF e encargos exibidos antes da assinatura.
+ Ambiente de demonstração, sem dinheiro real e sem operação bancária regulada.</p></div>`}
+function exportReport(){const rows=[["Cliente","Contrato","Valor","Parcelas","Status"],
+ ...db.proposals.map(p=>[db.users.find(u=>u.id===p.clientId)?.name||"",p.contractNumber,p.amount,p.installments,p.status])];
+ const csv=rows.map(r=>r.map(x=>'"'+String(x).replace(/"/g,'""')+'"').join(";")).join("\n");
+ const a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["\ufeff"+csv],{type:"text/csv"}));
+ a.download="relatorio-nexo.csv";a.click()}
+function gugaManagerView(){return `<h2>Guga da central</h2>
+ <p class="muted">Peça resumos e conferências. Tudo que o Guga faz aqui gera relatório guardado no sistema.</p>
+ <div class="card"><div class="chat" id="chatBox"></div>
+ <form onsubmit="sendManagerChat(event)" class="row" style="margin-top:14px">
+ <input id="chatInput" class="grow" style="padding:12px 14px;border:1px solid #cfdaea;border-radius:999px"
+ placeholder="Ex.: resumo do dia, propostas pendentes, clientes em atraso..." autocomplete="off">
+ <button class="btn">Enviar</button></form></div>
+ <div class="card" style="margin-top:16px"><h3>Relatórios do Guga</h3>
+ ${db.gugaReports.length?db.gugaReports.map(r=>`<p>${fmtDate(r.at)} — ${esc(r.text)}</p>`).join("")
+ :`<p class="muted">Nenhum relatório ainda.</p>`}</div>`}
+function sendManagerChat(e){e.preventDefault();const input=document.getElementById("chatInput"),text=input.value.trim();
+ if(!text)return;const list=chatList();list.push({from:"me",text,createdAt:today()});
+ const pending=db.proposals.filter(p=>p.status==="pending").length;
+ const clients=db.users.filter(u=>u.role==="client");
+ const reply=`Resumo: ${clients.length} clientes, ${pending} propostas pendentes, `+
+  `${db.withdrawals.filter(w=>w.status==="pending").length} saques pendentes e `+
+  `${db.support.filter(s=>s.status==="open").length} atendimentos abertos. `+
+  `Saldo total dos clientes: ${money(clients.reduce((a,u)=>a+u.balance,0))}.`;
+ list.push({from:"guga",text:reply,createdAt:today()});
+ db.gugaReports.unshift({at:today(),text:"Consulta da central: "+text+" → "+reply});
+ audit("Guga da central consultado");saveDB(db);input.value="";renderApp()}
+function settingsView(){return `<h2>Configurações</h2>
+ <div class="card"><h3>Valores padrão</h3>
+ <p>Juros: <strong>30% ao mês</strong> • Parcelas: <strong>em até 3x</strong> • IOF conforme a lei •
+ Tarifas zeradas • Atraso: multa 2% + mora 1% a.m.</p>
+ <p class="muted">Cores padrão: azul, verde e branco.</p></div>
+ <div class="card" style="margin-top:16px"><h3>Aviso de manutenção</h3>
+ <form onsubmit="saveMaintenance(event)"><div class="field"><label>Texto do aviso (vazio = sem aviso)</label>
+ <input name="maintenance" value="${esc(db.settings.maintenance||"")}"></div>
+ <button class="btn secondary">Salvar aviso</button></form></div>
+ <div class="card" style="margin-top:16px"><h3>Criar outra central (acesso menor)</h3>
+ <form onsubmit="createManager(event)">
+ <div class="field"><label>Nome</label><input name="name" required></div>
+ <div class="field"><label>Email</label><input name="email" type="email" required></div>
+ <div class="field"><label>Senha inicial</label><input name="password" required minlength="8"></div>
+ <button class="btn secondary">Criar acesso</button></form>
+ <p class="muted">${db.users.filter(u=>u.role==="manager").map(u=>esc(u.name)+" ("+esc(u.email)+")").join(" • ")}</p></div>
+ <div class="card" style="margin-top:16px"><h3>Segurança</h3>
+ <p class="muted">Bloqueio de contas, conferência de documentos e senha da central em ações sensíveis.
+ Nunca compartilhe senhas ou códigos.</p></div>`}
+function saveMaintenance(e){e.preventDefault();
+ db.settings.maintenance=String(new FormData(e.target).get("maintenance")||"").trim();
+ audit("Aviso de manutenção atualizado");saveDB(db);toast("Aviso salvo.");renderApp()}
+function createManager(e){e.preventDefault();const f=new FormData(e.target);
+ const email=String(f.get("email")).toLowerCase();
+ if(db.users.some(u=>u.email===email))return toast("Já existe acesso com este email.");
+ db.users.push({id:uid("central"),role:"manager",name:String(f.get("name")),email,
+  password:String(f.get("password")),cpf:"",phone:"",birth:"",income:0,address:"",account:"",agency:"1050",
+  balance:0,preapproved:0,status:"approved",createdAt:today(),documents:[],history:[],addressHistory:[]});
+ audit("Nova central criada: "+email);saveDB(db);toast("Acesso criado.");renderApp()}
+let auditQuery="";
+function auditView(){const list=db.audit.filter(a=>!auditQuery
+ ||(a.actor+" "+a.action).toLowerCase().includes(auditQuery.toLowerCase()));
+ return `<h2>Auditoria</h2>
+ <input placeholder="Buscar na auditoria..." value="${esc(auditQuery)}"
+  oninput="auditQuery=this.value;renderApp();this.focus()"
+  style="padding:11px 14px;border:1px solid #cfdaea;border-radius:999px;width:100%;margin-bottom:14px">
+ <div class="card" style="padding:0;overflow:auto"><table>
+ <thead><tr><th>Data</th><th>Responsável</th><th>Ação</th></tr></thead><tbody>
+ ${list.map(a=>`<tr><td>${fmtDate(a.createdAt)}</td><td>${esc(a.actor)}</td><td>${esc(a.action)}</td></tr>`).join("")}
+ </tbody></table></div>`}
+/* login: bloqueio + aviso de novo aparelho */
+function login(e){e.preventDefault();const f=new FormData(e.target);
+ const email=String(f.get("email")).trim().toLowerCase();
+ const u=db.users.find(x=>x.email===email&&x.password===String(f.get("password")));
+ if(!u)return toast("Email ou senha incorretos.");
+ if(u.role==="client"&&u.status!=="approved")return toast("Seu cadastro ainda está em análise pela central.");
+ if(u.blocked)return toast("Sua conta está bloqueada. Fale com a central.");
+ const known=localStorage.getItem("nexoDevice-"+u.id);
+ if(!known){localStorage.setItem("nexoDevice-"+u.id,"1");
+  if(u.role==="client")notify(u.id,"Novo acesso à sua conta","Detectamos um acesso neste aparelho. Se não foi você, fale com a central.")}
+ session={userId:u.id};localStorage.setItem(SESSION_KEY,JSON.stringify(session));
+ saveDB(db);closeModal();enterApp();toast("Bem-vindo(a), "+u.name.split(" ")[0]+"!")}
+if(me())enterApp();
+</script>
+
 </body>
 </html>
