@@ -1,0 +1,313 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Nexo Bank — Um banco que te oferece a sua melhor linha de crédito</title>
+<meta name="description" content="Nexo Bank: conta digital e crédito pessoal de baixo valor, com análise humana e atendimento do Guga.">
+<style>
+:root{--blue:#0757d8;--blue2:#0a84ff;--ink:#10233f;--muted:#66758c;--line:#e3eaf4;--bg:#f6f9fd;--ok:#07865a;--warn:#b7791f;--bad:#c0392b;--radius:18px}
+*{box-sizing:border-box}body{margin:0;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;color:var(--ink);background:#fff}
+a{color:var(--blue);text-decoration:none}button,input,select,textarea{font:inherit}
+.btn{border:0;border-radius:999px;padding:12px 20px;background:var(--blue);color:#fff;font-weight:700;cursor:pointer}
+.btn:hover{background:#0649b5}.btn.secondary{background:#eef4ff;color:var(--blue)}.btn.ghost{background:#fff;color:var(--ink);border:1px solid var(--line)}
+.btn.danger{background:#fff1f0;color:var(--bad)}.btn.small{padding:8px 14px;font-size:.9rem}.btn:disabled{opacity:.5;cursor:not-allowed}
+.wrap{max-width:1180px;margin:auto;padding:0 20px}
+.top{position:sticky;top:0;background:rgba(255,255,255,.94);backdrop-filter:blur(10px);border-bottom:1px solid var(--line);z-index:20}
+.topin{display:flex;align-items:center;justify-content:space-between;height:68px}
+.logo{display:flex;gap:10px;align-items:center;font-weight:900;font-size:1.25rem;color:var(--ink)}
+.mark{width:38px;height:38px;border-radius:11px;background:linear-gradient(135deg,var(--blue),var(--blue2));color:#fff;display:grid;place-items:center;font-weight:900}
+.nav{display:flex;gap:10px;align-items:center}.testbar{background:#fff8e6;color:#7a5a00;text-align:center;padding:7px 12px;font-size:.85rem;border-bottom:1px solid #f3e2ae}
+.hero{padding:64px 0 46px;background:radial-gradient(700px 360px at 85% 10%,#dceaff,transparent),linear-gradient(#fff,#f6f9fd)}
+.herogrid{display:grid;grid-template-columns:1.1fr .9fr;gap:44px;align-items:center}
+h1{font-size:clamp(2.2rem,5vw,4rem);line-height:1.04;margin:.2em 0}h2{font-size:clamp(1.5rem,3vw,2.2rem)}h3{margin:.2em 0 .5em}
+.lead{font-size:1.15rem;color:var(--muted);line-height:1.6}.pill{display:inline-block;background:#eaf2ff;color:var(--blue);padding:6px 12px;border-radius:999px;font-weight:700;font-size:.85rem}
+.phone{background:#fff;border:1px solid var(--line);border-radius:30px;box-shadow:0 24px 60px rgba(16,35,63,.14);padding:24px;max-width:390px;margin:auto;width:100%}
+.balance{font-size:2rem;font-weight:900}.muted{color:var(--muted)}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.card{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:22px;box-shadow:0 8px 26px rgba(16,35,63,.05)}
+.section{padding:54px 0}.icon{font-size:1.7rem}.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+footer{border-top:1px solid var(--line);padding:28px 0;color:var(--muted);font-size:.9rem}
+.hidden{display:none!important}.layout{display:grid;grid-template-columns:250px 1fr;min-height:calc(100vh - 68px)}
+.side{border-right:1px solid var(--line);padding:22px;background:#fbfdff}.side button{display:block;width:100%;text-align:left;border:0;background:transparent;padding:12px 14px;border-radius:12px;cursor:pointer;font-weight:650;color:var(--ink)}
+.side button.active{background:#eaf2ff;color:var(--blue)}.main{padding:28px;background:var(--bg);min-width:0}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin:18px 0}.stat{background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px}
+.stat b{font-size:1.45rem;display:block;margin-top:6px}.badge{display:inline-block;padding:4px 10px;border-radius:999px;font-size:.8rem;font-weight:800;background:#eef4ff;color:var(--blue)}
+.badge.ok{background:#e7f7f0;color:var(--ok)}.badge.warn{background:#fff4d6;color:var(--warn)}.badge.bad{background:#ffe9e7;color:var(--bad)}
+table{width:100%;border-collapse:collapse;background:#fff}th,td{padding:12px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}th{color:var(--muted);font-size:.85rem}
+.field{margin:12px 0}.field label{display:block;font-weight:700;margin-bottom:6px}.field input,.field select,.field textarea{width:100%;padding:12px 14px;border:1px solid #cfdaea;border-radius:12px;background:#fff}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}.between{justify-content:space-between}.grow{flex:1}
+.modalback{position:fixed;inset:0;background:rgba(10,25,47,.45);display:grid;place-items:center;padding:18px;z-index:50}
+.modal{background:#fff;border-radius:22px;max-width:560px;width:100%;max-height:92vh;overflow:auto;padding:26px}
+.toast{position:fixed;right:18px;bottom:18px;background:var(--ink);color:#fff;padding:14px 18px;border-radius:14px;z-index:60;max-width:min(420px,90vw)}
+.chat{height:380px;overflow:auto;border:1px solid var(--line);border-radius:16px;padding:16px;background:#fff}
+.msg{max-width:82%;padding:11px 14px;border-radius:16px;margin:8px 0;line-height:1.45}.msg.me{margin-left:auto;background:var(--blue);color:#fff}.msg.guga{background:#eef4ff}
+.menuBtn{display:none}.notice{border-left:4px solid var(--blue);background:#eef4ff;padding:14px 16px;border-radius:10px}
+@media(max-width:860px){.herogrid,.grid,.steps{grid-template-columns:1fr}.stats{grid-template-columns:1fr 1fr}.layout{grid-template-columns:1fr}.side{display:none}.side.open{display:block;border-right:0;border-bottom:1px solid var(--line)}.menuBtn{display:inline-block}.main{padding:18px}.nav .hideMobile{display:none}table{font-size:.92rem}}
+</style>
+</head>
+<body>
+<div class="testbar">Ambiente de demonstração — nenhum dinheiro real é movimentado.</div>
+<header class="top"><div class="wrap topin">
+<a class="logo" href="#" onclick="showLanding();return false"><span class="mark">N</span> Nexo Bank</a>
+<nav class="nav" id="topNav">
+<button class="btn ghost hideMobile" onclick="scrollToId('como')">Como funciona</button>
+<button class="btn secondary" onclick="openAuth('login')">Entrar</button>
+<button class="btn" onclick="openAuth('register')">Cadastrar</button>
+</nav></div></header>
+
+<main id="landing">
+<section class="hero"><div class="wrap herogrid">
+<div>
+<span class="pill">Crédito pessoal de baixo valor</span>
+<h1>Um banco que te oferece a sua melhor linha de crédito.</h1>
+<p class="lead">Conta digital simples, limite pré-aprovado baixo e responsável, análise feita pela central e atendimento do Guga quando você precisar.</p>
+<div class="row"><button class="btn" onclick="openAuth('register')">Abrir minha conta</button><button class="btn secondary" onclick="openAuth('login')">Já sou cliente</button></div>
+<p class="muted">Sem cartão, sem complicação. Recebimento e saque somente por Pix na chave CPF do próprio cliente.</p>
+</div>
+<div class="phone" aria-label="Prévia da conta">
+<div class="row between"><strong>Sua conta Nexo</strong><span class="badge">Agência 1050</span></div>
+<p class="muted">Saldo disponível</p><div class="balance">R$ 1.250,00</div>
+<hr style="border:0;border-top:1px solid var(--line)">
+<p class="muted">Limite pré-aprovado</p><strong style="font-size:1.4rem">R$ 750,00</strong>
+<p class="muted">Você escolhe o valor e paga em 1x a 12x, depois da análise da central.</p>
+<button class="btn" style="width:100%" onclick="openAuth('register')">Solicitar análise</button>
+</div>
+</div></section>
+
+<section class="section"><div class="wrap">
+<h2>Feito para caber no seu bolso</h2>
+<div class="grid">
+<article class="card"><div class="icon">💳</div><h3>Crédito responsável</h3><p class="muted">Pré-aprovado individual e baixo, com teto de R$ 1.500. Acima do seu pré-aprovado, você envia uma proposta para análise.</p></article>
+<article class="card"><div class="icon">🛡️</div><h3>Análise humana</h3><p class="muted">Nada é liberado automaticamente. A central analisa cada cadastro e cada proposta antes de qualquer liberação.</p></article>
+<article class="card"><div class="icon">💬</div><h3>Atendimento do Guga</h3><p class="muted">Converse normalmente, tire dúvidas e peça ajuda com uma etapa. Se precisar, o atendimento é encaminhado à central.</p></article>
+</div></div></section>
+
+<section class="section" id="como" style="background:var(--bg)"><div class="wrap">
+<h2>Como funciona</h2>
+<div class="steps">
+<article class="card"><span class="badge">1</span><h3>Cadastre-se</h3><p class="muted">Informe seus dados e aceite os termos. Seu cadastro entra em análise.</p></article>
+<article class="card"><span class="badge">2</span><h3>Simule e solicite</h3><p class="muted">Digite o valor, escolha de 1x a 12x e veja parcela, total e custo antes de enviar.</p></article>
+<article class="card"><span class="badge">3</span><h3>Aguarde a central</h3><p class="muted">A proposta é analisada. Se aprovada e liberada, o valor entra no seu saldo Nexo.</p></article>
+</div>
+<div class="notice" style="margin-top:22px"><strong>Segurança:</strong> o Nexo Bank nunca pede senha, código ou pagamento antecipado por WhatsApp, email ou redes sociais. Confira sempre o endereço do site.</div>
+</div></section>
+</main>
+
+<section id="app" class="hidden">
+<div class="layout">
+<aside class="side" id="sideMenu"></aside>
+<div class="main">
+<div class="row between"><button class="btn ghost small menuBtn" onclick="document.getElementById('sideMenu').classList.toggle('open')">☰ Menu</button><span></span><button class="btn ghost small" onclick="logout()">Sair</button></div>
+<div id="view"></div>
+</div></div>
+</section>
+
+<footer><div class="wrap row between"><span>© <span id="year"></span> Nexo Bank — ambiente de demonstração.</span><span>Termos e privacidade disponíveis no cadastro.</span></div></footer>
+<div id="modalRoot"></div><div id="toastRoot"></div>
+
+<script>
+"use strict";
+const DB_KEY="nexo-bank-site-v1", SESSION_KEY="nexo-bank-session-v1";
+const money=v=>Number(v||0).toLocaleString("pt-BR",{style:"currency",currency:"BRL"});
+const today=()=>new Date().toISOString();
+const uid=p=>p+"-"+Math.random().toString(36).slice(2,9)+Date.now().toString(36).slice(-4);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function seed(){
+ const client={id:"cli-demo",role:"client",name:"Cliente Demonstração",email:"cliente@nexobank.com.br",password:"Cliente@123",cpf:"52998224725",phone:"11999990000",birth:"1995-05-10",income:2500,address:"Rua Exemplo, 100 — São Paulo/SP",account:"100001-1",agency:"1050",balance:1250,preapproved:750,status:"approved",createdAt:today()};
+ const manager={id:"central-1",role:"manager",name:"Central Nexo Bank",email:"central@nexobank.com.br",password:"Nexo@2027",cpf:"",phone:"",birth:"",income:0,address:"",account:"",agency:"1050",balance:0,preapproved:0,status:"approved",createdAt:today()};
+ return {users:[manager,client],
+ proposals:[{id:uid("prop"),clientId:client.id,amount:600,installments:6,rate:0.0399,installment:114.42,total:686.52,kind:"direct",description:"Solicitação dentro do pré-aprovado.",status:"pending",createdAt:today(),decisionNote:""}],
+ transactions:[{id:uid("tx"),clientId:client.id,type:"credit",amount:1250,reason:"Saldo inicial de demonstração",createdAt:today()}],
+ notifications:[{id:uid("nt"),clientId:client.id,title:"Conta aprovada",body:"Sua conta Nexo foi aprovada pela central.",createdAt:today(),read:false}],
+ audit:[{id:uid("aud"),actor:"Central Nexo Bank",action:"Ambiente de demonstração criado",createdAt:today()}],
+ chats:{}};
+}
+function loadDB(){try{const raw=localStorage.getItem(DB_KEY);if(raw)return JSON.parse(raw)}catch(e){}const db=seed();saveDB(db);return db}
+function saveDB(db){localStorage.setItem(DB_KEY,JSON.stringify(db))}
+let db=loadDB();
+let session=null;try{session=JSON.parse(localStorage.getItem(SESSION_KEY)||"null")}catch(e){}
+let currentView="home";
+const me=()=>db.users.find(u=>session&&u.id===session.userId)||null;
+function toast(msg){const t=document.createElement("div");t.className="toast";t.textContent=msg;document.getElementById("toastRoot").appendChild(t);setTimeout(()=>t.remove(),4200)}
+function closeModal(){document.getElementById("modalRoot").innerHTML=""}
+function modal(html){document.getElementById("modalRoot").innerHTML=`<div class="modalback" onclick="if(event.target===this)closeModal()"><div class="modal">${html}</div></div>`}
+function scrollToId(id){document.getElementById(id)?.scrollIntoView({behavior:"smooth"})}
+function showLanding(){document.getElementById("landing").classList.remove("hidden");document.getElementById("app").classList.add("hidden");window.scrollTo({top:0,behavior:"smooth"})}
+function notify(clientId,title,body){db.notifications.unshift({id:uid("nt"),clientId,title,body,createdAt:today(),read:false})}
+function audit(action){const u=me();db.audit.unshift({id:uid("aud"),actor:u?u.name:"Sistema",action,createdAt:today()})}
+function validCPF(cpf){cpf=String(cpf).replace(/\D/g,"");if(cpf.length!==11||/^(\d)\1+$/.test(cpf))return false;let s=0;for(let i=0;i<9;i++)s+=+cpf[i]*(10-i);let d=(s*10)%11;if(d===10)d=0;if(d!==+cpf[9])return false;s=0;for(let i=0;i<10;i++)s+=+cpf[i]*(11-i);d=(s*10)%11;if(d===10)d=0;return d===+cpf[10]}
+function age(birth){const b=new Date(birth),n=new Date();let a=n.getFullYear()-b.getFullYear();if(n<new Date(n.getFullYear(),b.getMonth(),b.getDate()))a--;return a}
+function price(amount,n,rate=0.0399){const p=amount*rate/(1-Math.pow(1+rate,-n));return{installment:Math.round(p*100)/100,total:Math.round(p*n*100)/100,rate}}
+function openAuth(mode){
+ if(mode==="login"){
+  modal(`<div class="row between"><h2>Entrar</h2><button class="btn ghost small" onclick="closeModal()">✕</button></div>
+  <form onsubmit="login(event)">
+   <div class="field"><label>Email</label><input name="email" type="email" required autocomplete="email"></div>
+   <div class="field"><label>Senha</label><input name="password" type="password" required autocomplete="current-password"></div>
+   <button class="btn" style="width:100%">Entrar</button>
+  </form>
+  <p class="muted">Ainda não tem conta? <a href="#" onclick="openAuth('register');return false">Cadastre-se</a></p>
+  <div class="notice"><strong>Demonstração:</strong><br>Cliente: cliente@nexobank.com.br / Cliente@123<br>Central: central@nexobank.com.br / Nexo@2027</div>`);
+ }else{
+  modal(`<div class="row between"><h2>Abrir conta</h2><button class="btn ghost small" onclick="closeModal()">✕</button></div>
+  <p class="muted">Seu cadastro será analisado pela central. Não use dados reais nesta demonstração.</p>
+  <form onsubmit="register(event)">
+   <div class="field"><label>Nome completo</label><input name="name" required></div>
+   <div class="field"><label>Email</label><input name="email" type="email" required></div>
+   <div class="field"><label>CPF</label><input name="cpf" required inputmode="numeric" placeholder="Somente números"></div>
+   <div class="field"><label>Telefone / WhatsApp</label><input name="phone" required inputmode="tel"></div>
+   <div class="field"><label>Data de nascimento</label><input name="birth" type="date" required></div>
+   <div class="field"><label>Renda mensal declarada (R$)</label><input name="income" type="number" min="0" step="0.01" required></div>
+   <div class="field"><label>Endereço</label><input name="address" required></div>
+   <div class="field"><label>Crie uma senha</label><input name="password" type="password" minlength="8" required></div>
+   <label class="row" style="align-items:flex-start"><input name="terms" type="checkbox" required style="margin-top:4px"><span>Li e aceito os Termos de Uso e a Política de Privacidade do Nexo Bank.</span></label>
+   <button class="btn" style="width:100%;margin-top:16px">Enviar cadastro para análise</button>
+  </form>`);
+ }
+}
+function login(e){e.preventDefault();const f=new FormData(e.target);const email=String(f.get("email")).trim().toLowerCase();const u=db.users.find(x=>x.email===email&&x.password===String(f.get("password")));
+ if(!u)return toast("Email ou senha incorretos.");
+ if(u.role==="client"&&u.status!=="approved")return toast("Seu cadastro ainda está em análise pela central.");
+ session={userId:u.id};localStorage.setItem(SESSION_KEY,JSON.stringify(session));closeModal();enterApp();toast("Bem-vindo(a), "+u.name.split(" ")[0]+"!")}
+function register(e){e.preventDefault();const f=new FormData(e.target);const email=String(f.get("email")).trim().toLowerCase();const cpf=String(f.get("cpf")).replace(/\D/g,"");
+ if(!validCPF(cpf))return toast("CPF inválido. Confira os números.");
+ if(age(String(f.get("birth")))<18)return toast("É preciso ter 18 anos ou mais.");
+ if(db.users.some(u=>u.email===email||u.cpf===cpf))return toast("Já existe cadastro com este email ou CPF.");
+ const income=Number(f.get("income")||0);
+ const pre=Math.min(1500,Math.max(100,Math.round((income*0.4*0.25)/50)*50));
+ const u={id:uid("cli"),role:"client",name:String(f.get("name")).trim(),email,password:String(f.get("password")),cpf,phone:String(f.get("phone")),birth:String(f.get("birth")),income,address:String(f.get("address")),account:String(100000+db.users.length)+"-"+Math.floor(Math.random()*9+1),agency:"1050",balance:0,preapproved:pre,status:"pending",createdAt:today()};
+ db.users.push(u);notify(u.id,"Cadastro em análise","Recebemos seu cadastro. A central fará a análise.");audit("Novo cadastro recebido: "+u.name);saveDB(db);closeModal();
+ modal(`<h2>Seu cadastro já está em análise</h2><p class="lead">Obrigado, ${esc(u.name.split(" ")[0])}. A central vai analisar seus dados e você poderá entrar depois da aprovação.</p><button class="btn" onclick="closeModal()">Entendi</button>`)}
+function logout(){session=null;localStorage.removeItem(SESSION_KEY);showLanding();toast("Você saiu da conta.")}
+function enterApp(){const u=me();if(!u)return showLanding();document.getElementById("landing").classList.add("hidden");document.getElementById("app").classList.remove("hidden");currentView=u.role==="manager"?"dashboard":"home";renderApp()}
+function menuItems(){const u=me();return u.role==="manager"
+ ?[["dashboard","🏠 Painel"],["proposals","📨 Propostas"],["clients","👥 Clientes"],["addBalance","➕ Adicionar saldo"],["audit","🧾 Auditoria"]]
+ :[["home","🏠 Início"],["loan","💳 Empréstimo"],["statement","🧾 Extrato"],["notifications","🔔 Notificações"],["guga","💬 Guga"],["profile","👤 Perfil"]]}
+function renderApp(){const u=me();if(!u)return showLanding();
+ document.getElementById("sideMenu").innerHTML=`<div class="logo" style="margin-bottom:18px"><span class="mark">N</span><span>Nexo Bank</span></div>
+ <p class="muted" style="margin:0 8px 14px">Olá, <strong>${esc(u.name)}</strong><br>${u.role==="manager"?"Central Nexo Bank":"Agência "+u.agency+" • Conta "+u.account}</p>`+
+ menuItems().map(([k,label])=>`<button class="${currentView===k?"active":""}" onclick="go('${k}')">${label}</button>`).join("");
+ const views={home:clientHome,loan:loanView,statement:statementView,notifications:notificationsView,guga:gugaView,profile:profileView,dashboard:managerDashboard,proposals:proposalsView,clients:clientsView,addBalance:addBalanceView,audit:auditView};
+ document.getElementById("view").innerHTML=(views[currentView]||clientHome)();
+ if(currentView==="loan")updateSimulation();
+ if(currentView==="addBalance")updateAddBalancePreview();
+ if(currentView==="guga")renderChat();
+}
+function go(v){currentView=v;document.getElementById("sideMenu").classList.remove("open");renderApp()}
+function greeting(){const h=new Date().getHours();return h<12?"Bom dia":h<18?"Boa tarde":"Boa noite"}
+function statusBadge(s){const map={pending:["Em análise","warn"],approved:["Aprovada","ok"],rejected:["Recusada","bad"],released:["Liberada","ok"]};const m=map[s]||[s,""];return `<span class="badge ${m[1]}">${m[0]}</span>`}
+function clientHome(){const u=me();const active=db.proposals.find(p=>p.clientId===u.id&&p.status==="released");
+ return `<h2>${greeting()}, ${esc(u.name.split(" ")[0])}</h2><p class="muted">Sua conta Nexo • Agência ${u.agency} • Conta ${u.account}</p>
+ <div class="stats">
+  <div class="stat"><span class="muted">Saldo</span><b>${money(u.balance)}</b></div>
+  <div class="stat"><span class="muted">Pré-aprovado</span><b>${money(u.preapproved)}</b></div>
+  <div class="stat"><span class="muted">Empréstimo ativo</span><b>${active?money(active.amount):"Nenhum"}</b></div>
+  <div class="stat"><span class="muted">Próxima parcela</span><b>${active?money(active.installment):"—"}</b></div>
+ </div>
+ <div class="grid">
+  <article class="card"><h3>Solicitar empréstimo</h3><p class="muted">Digite o valor e escolha de 1x a 12x. A central analisa antes de liberar.</p><button class="btn" onclick="go('loan')">Simular agora</button></article>
+  <article class="card"><h3>Sacar por Pix</h3><p class="muted">Somente para a sua chave Pix CPF cadastrada.</p><button class="btn secondary" onclick="openWithdraw()">Solicitar saque</button></article>
+  <article class="card"><h3>Falar com o Guga</h3><p class="muted">Tire dúvidas ou peça ajuda com uma etapa.</p><button class="btn secondary" onclick="go('guga')">Iniciar atendimento</button></article>
+ </div>`}
+function loanView(){const u=me();return `<h2>Empréstimo pessoal</h2><p class="muted">Seu pré-aprovado é <strong>${money(u.preapproved)}</strong>. Acima dele, até ${money(1500)}, sua solicitação vira proposta para análise da central.</p>
+ <div class="card"><form onsubmit="submitLoan(event)">
+  <div class="field"><label>Quanto você precisa? (R$)</label><input id="loanAmount" name="amount" type="number" min="50" max="1500" step="1" required oninput="updateSimulation()" placeholder="Ex.: 500"></div>
+  <div class="field"><label>Parcelas</label><select id="loanInstallments" name="installments" onchange="updateSimulation()">${Array.from({length:12},(_,i)=>`<option value="${i+1}">${i+1}x</option>`).join("")}</select></div>
+  <div id="simulation" class="notice"></div>
+  <div class="field"><label>Conte para a central (obrigatório acima do pré-aprovado)</label><textarea name="description" rows="3" placeholder="Para que você precisa do valor?"></textarea></div>
+  <button class="btn">Enviar para análise</button>
+ </form></div>
+ <h3 style="margin-top:26px">Suas solicitações</h3>${proposalTable(db.proposals.filter(p=>p.clientId===u.id),false)}`}
+function updateSimulation(){const a=Number(document.getElementById("loanAmount")?.value||0),n=Number(document.getElementById("loanInstallments")?.value||1),u=me(),box=document.getElementById("simulation");if(!box)return;
+ if(!a){box.innerHTML="Digite um valor para ver a simulação completa.";return}
+ const s=price(a,n);box.innerHTML=`<strong>${n}x de ${money(s.installment)}</strong><br>Total a pagar: ${money(s.total)} • Taxa demonstrativa: ${(s.rate*100).toFixed(2).replace(".",",")}% ao mês<br>${a<=u.preapproved?"Dentro do seu pré-aprovado. Ainda assim, a central confirma antes de liberar.":"<strong>Acima do pré-aprovado:</strong> será enviada como proposta para análise da central."}`}
+function submitLoan(e){e.preventDefault();const u=me(),f=new FormData(e.target),amount=Number(f.get("amount")),n=Number(f.get("installments")),desc=String(f.get("description")||"").trim();
+ if(amount<50||amount>1500)return toast("O valor deve ficar entre R$ 50 e R$ 1.500.");
+ if(amount>u.preapproved&&desc.length<10)return toast("Conte um pouco mais para a central analisar sua proposta.");
+ if(db.proposals.some(p=>p.clientId===u.id&&["pending","released"].includes(p.status)))return toast("Você já tem uma solicitação em análise ou empréstimo ativo.");
+ const s=price(amount,n);const p={id:uid("prop"),clientId:u.id,amount,installments:n,rate:s.rate,installment:s.installment,total:s.total,kind:amount<=u.preapproved?"direct":"proposal",description:desc||"Solicitação dentro do pré-aprovado.",status:"pending",createdAt:today(),decisionNote:""};
+ db.proposals.unshift(p);notify(u.id,"Solicitação recebida","Sua solicitação de "+money(amount)+" está em análise pela central.");audit("Solicitação de empréstimo recebida de "+u.name+": "+money(amount));saveDB(db);toast("Solicitação enviada para análise da central.");renderApp()}
+function proposalTable(list,manager){if(!list.length)return `<div class="card muted">Nenhuma solicitação por aqui.</div>`;
+ return `<div class="card" style="padding:0;overflow:auto"><table><thead><tr>${manager?"<th>Cliente</th>":""}<th>Valor</th><th>Parcelas</th><th>Tipo</th><th>Status</th>${manager?"<th>Ações</th>":""}</tr></thead><tbody>${list.map(p=>{const c=db.users.find(u=>u.id===p.clientId);return `<tr>${manager?`<td><strong>${esc(c?.name||"Cliente")}</strong><br><span class="muted">${esc(c?.email||"")}</span><br><span class="muted">${esc(p.description)}</span></td>`:""}<td>${money(p.amount)}<br><span class="muted">Total ${money(p.total)}</span></td><td>${p.installments}x de ${money(p.installment)}</td><td>${p.kind==="direct"?"Pré-aprovado":"Proposta"}</td><td>${statusBadge(p.status)}${p.decisionNote?`<br><span class="muted">${esc(p.decisionNote)}</span>`:""}</td>${manager?`<td>${p.status==="pending"?`<div class="row"><button class="btn small" onclick="decideProposal('${p.id}',true)">Aprovar e liberar</button><button class="btn small danger" onclick="decideProposal('${p.id}',false)">Recusar</button></div>`:"—"}</td>`:""}</tr>`}).join("")}</tbody></table></div>`}
+function openWithdraw(){const u=me();modal(`<div class="row between"><h2>Sacar por Pix</h2><button class="btn ghost small" onclick="closeModal()">✕</button></div>
+ <p class="muted">Por segurança, o saque vai somente para a sua chave Pix CPF cadastrada.</p>
+ <form onsubmit="submitWithdraw(event)"><div class="field"><label>Chave Pix CPF</label><input value="${esc(u.cpf)}" readonly></div>
+ <div class="field"><label>Valor (R$)</label><input name="amount" type="number" min="1" max="${u.balance}" step="0.01" required></div>
+ <button class="btn" style="width:100%">Solicitar saque</button></form>`)}
+function submitWithdraw(e){e.preventDefault();const u=me(),amount=Number(new FormData(e.target).get("amount"));if(amount<=0||amount>u.balance)return toast("Valor acima do saldo disponível.");
+ u.balance=Math.round((u.balance-amount)*100)/100;db.transactions.unshift({id:uid("tx"),clientId:u.id,type:"debit",amount,reason:"Saque Pix CPF solicitado",createdAt:today()});notify(u.id,"Saque solicitado","Seu saque de "+money(amount)+" foi registrado para a central.");audit("Saque Pix solicitado por "+u.name+": "+money(amount));saveDB(db);closeModal();toast("Saque solicitado. A central fará a conferência.");renderApp()}
+function statementView(){const u=me(),list=db.transactions.filter(t=>t.clientId===u.id);
+ return `<h2>Extrato</h2><p class="muted">Saldo atual: <strong>${money(u.balance)}</strong></p><div class="card" style="padding:0;overflow:auto"><table><thead><tr><th>Data</th><th>Descrição</th><th>Valor</th></tr></thead><tbody>${list.map(t=>`<tr><td>${new Date(t.createdAt).toLocaleString("pt-BR")}</td><td>${esc(t.reason)}</td><td style="color:${t.type==="credit"?"var(--ok)":"var(--bad)"};font-weight:800">${t.type==="credit"?"+":"−"} ${money(t.amount)}</td></tr>`).join("")||`<tr><td colspan="3" class="muted">Sem movimentações.</td></tr>`}</tbody></table></div>`}
+function notificationsView(){const u=me(),list=db.notifications.filter(n=>n.clientId===u.id);
+ return `<h2>Notificações</h2>${list.map(n=>`<article class="card" style="margin:12px 0"><div class="row between"><strong>${esc(n.title)}</strong><span class="muted">${new Date(n.createdAt).toLocaleString("pt-BR")}</span></div><p class="muted">${esc(n.body)}</p></article>`).join("")||`<div class="card muted">Nenhuma notificação.</div>`}`}
+function profileView(){const u=me();return `<h2>Perfil</h2><div class="card"><p><strong>Nome:</strong> ${esc(u.name)}</p><p><strong>Email:</strong> ${esc(u.email)}</p><p><strong>CPF:</strong> ${esc(u.cpf)}</p><p><strong>Telefone:</strong> ${esc(u.phone)}</p><p><strong>Endereço:</strong> ${esc(u.address)}</p><p><strong>Agência/conta:</strong> ${u.agency} / ${u.account}</p><p><strong>Chave Pix para receber:</strong> seu CPF cadastrado</p><div class="notice">Alterações de dados cadastrais precisam de aprovação da central.</div></div>`}
+function gugaView(){return `<h2>Atendimento do Guga</h2><p class="muted">Converse normalmente. Se eu não resolver, encaminho para a central.</p>
+<div class="card"><div class="chat" id="chatBox"></div>
+<form onsubmit="sendChat(event)" class="row" style="margin-top:14px"><input id="chatInput" class="grow" style="padding:12px 14px;border:1px solid #cfdaea;border-radius:999px" placeholder="Escreva sua mensagem..." autocomplete="off">
+<button class="btn">Enviar</button><button type="button" class="btn ghost" onclick="endChat()">Encerrar atendimento</button></form></div>`}
+function chatList(){const u=me();if(!db.chats[u.id])db.chats[u.id]=[{from:"guga",text:"Olá! Eu sou o Guga. Como posso ajudar você hoje?",createdAt:today()}];return db.chats[u.id]}
+function renderChat(){const box=document.getElementById("chatBox");if(!box)return;box.innerHTML=chatList().map(m=>`<div class="msg ${m.from==="me"?"me":"guga"}">${esc(m.text)}</div>`).join("");box.scrollTop=box.scrollHeight}
+function gugaReply(text){const t=text.toLowerCase(),u=me();
+ if(t.includes("empréstimo")||t.includes("emprestimo")||t.includes("limite"))return `Seu pré-aprovado atual é ${money(u.preapproved)}. Você pode simular de 1x a 12x na área Empréstimo. Acima do pré-aprovado, até R$ 1.500, a central analisa sua proposta.`;
+ if(t.includes("saldo"))return `Seu saldo atual é ${money(u.balance)}. Você também pode ver tudo no Extrato.`;
+ if(t.includes("pix")||t.includes("saque")||t.includes("sacar"))return "O saque é somente para a sua chave Pix CPF cadastrada, por segurança. Na tela inicial, toque em Solicitar saque.";
+ if(t.includes("proposta")||t.includes("análise")||t.includes("analise")){const p=db.proposals.find(x=>x.clientId===u.id);return p?`Sua solicitação mais recente, de ${money(p.amount)}, está com status: ${p.status==="pending"?"em análise pela central":p.status==="released"?"liberada":"recusada"}.`:"Você ainda não tem solicitação. Posso te mostrar o caminho: área Empréstimo, digite o valor e envie para análise."}
+ if(t.includes("humano")||t.includes("central")||t.includes("atendente"))return "Certo, vou encaminhar seu atendimento para a central com o protocolo "+uid("NX").toUpperCase()+". A central responde por aqui e pelo seu contato cadastrado.";
+ if(t.includes("senha"))return "Nunca compartilhe sua senha com ninguém, nem comigo. Se precisar trocar, peça aqui que eu te oriento com segurança.";
+ if(t.includes("oi")||t.includes("olá")||t.includes("ola"))return `Olá, ${u.name.split(" ")[0]}! Quer ajuda com empréstimo, saldo, Pix ou sua solicitação?`;
+ return "Entendi. Posso ajudar com empréstimo, limite, saldo, Pix CPF, extrato e andamento da sua solicitação. Se preferir, escreva “falar com a central”."}
+function sendChat(e){e.preventDefault();const input=document.getElementById("chatInput"),text=input.value.trim();if(!text)return;const list=chatList();list.push({from:"me",text,createdAt:today()});list.push({from:"guga",text:gugaReply(text),createdAt:today()});saveDB(db);input.value="";renderChat()}
+function endChat(){const list=chatList();list.push({from:"guga",text:"Atendimento encerrado. Quando precisar, é só chamar. 💙",createdAt:today()});saveDB(db);renderChat()}
+function managerDashboard(){const clients=db.users.filter(u=>u.role==="client");const pending=db.proposals.filter(p=>p.status==="pending");const pendingClients=clients.filter(u=>u.status==="pending");
+ return `<h2>${greeting()}, Central Nexo Bank</h2><p class="muted">Automação desligada: toda decisão passa pela central.</p>
+ <div class="stats"><div class="stat"><span class="muted">Clientes</span><b>${clients.length}</b></div>
+ <div class="stat"><span class="muted">Cadastros em análise</span><b>${pendingClients.length}</b></div>
+ <div class="stat"><span class="muted">Propostas pendentes</span><b>${pending.length}</b></div>
+ <div class="stat"><span class="muted">Saldo total clientes</span><b>${money(clients.reduce((s,u)=>s+u.balance,0))}</b></div></div>
+ <h3>Propostas aguardando decisão</h3>${proposalTable(pending,true)}`}
+function proposalsView(){return `<h2>Propostas</h2><p class="muted">Aprovar libera o valor no saldo do cliente e registra no extrato, notificação e auditoria.</p>${proposalTable(db.proposals,true)}`}
+function decideProposal(id,approve){const p=db.proposals.find(x=>x.id===id),c=db.users.find(u=>u.id===p?.clientId);if(!p||!c)return;
+ modal(`<h2>${approve?"Aprovar e liberar":"Recusar proposta"}</h2><p><strong>Cliente:</strong> ${esc(c.name)}<br><strong>Valor:</strong> ${money(p.amount)} em ${p.installments}x de ${money(p.installment)}<br><strong>Tipo:</strong> ${p.kind==="direct"?"Dentro do pré-aprovado":"Proposta acima do pré-aprovado"}</p>
+ <div class="notice">Simulação: ${approve?`o saldo de ${esc(c.name)} passará de ${money(c.balance)} para ${money(c.balance+p.amount)}.`:"nenhum valor será liberado e o cliente será notificado."}</div>
+ <form onsubmit="confirmDecision(event,'${id}',${approve})"><div class="field"><label>Observação para o cliente</label><input name="note" placeholder="Opcional"></div>
+ <div class="field"><label>Confirme com a senha da central</label><input name="password" type="password" required></div>
+ <div class="row"><button class="btn">${approve?"Confirmar liberação":"Confirmar recusa"}</button><button type="button" class="btn ghost" onclick="closeModal()">Cancelar</button></div></form>`)}
+function confirmDecision(e,id,approve){e.preventDefault();const f=new FormData(e.target);if(String(f.get("password"))!==me().password)return toast("Senha da central incorreta.");
+ const p=db.proposals.find(x=>x.id===id),c=db.users.find(u=>u.id===p.clientId);p.decisionNote=String(f.get("note")||"");
+ if(approve){p.status="released";c.balance=Math.round((c.balance+p.amount)*100)/100;db.transactions.unshift({id:uid("tx"),clientId:c.id,type:"credit",amount:p.amount,reason:"Empréstimo liberado pela central",createdAt:today()});notify(c.id,"Empréstimo liberado","O valor de "+money(p.amount)+" foi liberado no seu saldo Nexo.");audit("Proposta aprovada e liberada para "+c.name+": "+money(p.amount))}
+ else{p.status="rejected";notify(c.id,"Solicitação analisada","Neste momento, sua solicitação não foi aprovada pela central. "+p.decisionNote);audit("Proposta recusada para "+c.name+": "+money(p.amount))}
+ saveDB(db);closeModal();toast(approve?"Valor liberado para o cliente.":"Proposta recusada.");renderApp()}
+function clientsView(){const clients=db.users.filter(u=>u.role==="client");
+ return `<h2>Clientes</h2><div class="card" style="padding:0;overflow:auto"><table><thead><tr><th>Cliente</th><th>Conta</th><th>Saldo</th><th>Pré-aprovado</th><th>Status</th><th>Ações</th></tr></thead><tbody>
+ ${clients.map(u=>`<tr><td><strong>${esc(u.name)}</strong><br><span class="muted">${esc(u.email)}<br>CPF ${esc(u.cpf)} • Renda ${money(u.income)}</span></td><td>${u.agency} / ${u.account}</td><td>${money(u.balance)}</td><td>${money(u.preapproved)}</td><td>${statusBadge(u.status)}</td>
+ <td>${u.status==="pending"?`<div class="row"><button class="btn small" onclick="decideClient('${u.id}',true)">Aprovar</button><button class="btn small danger" onclick="decideClient('${u.id}',false)">Recusar</button></div>`:`<button class="btn small secondary" onclick="goAddBalance('${u.id}')">Adicionar saldo</button>`}</td></tr>`).join("")}
+ </tbody></table></div>`}
+function decideClient(id,approve){const u=db.users.find(x=>x.id===id);u.status=approve?"approved":"rejected";notify(u.id,approve?"Conta aprovada":"Cadastro analisado",approve?"Sua conta Nexo foi aprovada pela central.":"Neste momento, seu cadastro não foi aprovado.");audit((approve?"Cadastro aprovado: ":"Cadastro recusado: ")+u.name);saveDB(db);toast(approve?"Cliente aprovado.":"Cadastro recusado.");renderApp()}
+let addBalanceClientId="";
+function goAddBalance(id){addBalanceClientId=id;go("addBalance")}
+function addBalanceView(){const clients=db.users.filter(u=>u.role==="client"&&u.status==="approved");
+ return `<h2>Adicionar saldo</h2><p class="muted">Para reembolso, não processamento ou outro motivo descrito. Exige simulação e senha da central.</p>
+ <div class="card"><form onsubmit="submitAddBalance(event)">
+ <div class="field"><label>Cliente</label><select id="abClient" name="clientId" onchange="updateAddBalancePreview()">${clients.map(u=>`<option value="${u.id}" ${u.id===addBalanceClientId?"selected":""}>${esc(u.name)} — saldo ${money(u.balance)}</option>`).join("")}</select></div>
+ <div class="field"><label>Valor (R$)</label><input id="abAmount" name="amount" type="number" min="0.01" step="0.01" required oninput="updateAddBalancePreview()"></div>
+ <div class="field"><label>Motivo</label><select name="reason"><option>Reembolso</option><option>Não processamento</option><option>Outro</option></select></div>
+ <div class="field"><label>Descrição do motivo</label><input name="detail" placeholder="Ex.: valor não processado na solicitação anterior"></div>
+ <div id="abPreview" class="notice"></div>
+ <div class="field"><label>Senha da central</label><input name="password" type="password" required></div>
+ <button class="btn">Confirmar crédito</button></form></div>`}
+function updateAddBalancePreview(){const box=document.getElementById("abPreview");if(!box)return;const c=db.users.find(u=>u.id===document.getElementById("abClient")?.value);const a=Number(document.getElementById("abAmount")?.value||0);
+ box.innerHTML=c?`Simulação: saldo de <strong>${esc(c.name)}</strong> de ${money(c.balance)} para <strong>${money(c.balance+a)}</strong>.`:"Selecione um cliente aprovado."}
+function submitAddBalance(e){e.preventDefault();const f=new FormData(e.target);if(String(f.get("password"))!==me().password)return toast("Senha da central incorreta.");
+ const c=db.users.find(u=>u.id===String(f.get("clientId"))),amount=Number(f.get("amount")),reason=String(f.get("reason")),detail=String(f.get("detail")||"").trim();
+ if(!c||amount<=0)return toast("Confira cliente e valor.");
+ c.balance=Math.round((c.balance+amount)*100)/100;const label="Crédito da central — "+reason+(detail?": "+detail:"");
+ db.transactions.unshift({id:uid("tx"),clientId:c.id,type:"credit",amount,reason:label,createdAt:today()});
+ notify(c.id,"Saldo adicionado","A central adicionou "+money(amount)+" à sua conta. Motivo: "+reason+(detail?" — "+detail:"")+".");
+ audit("Saldo adicionado para "+c.name+": "+money(amount)+" ("+reason+")");saveDB(db);toast("Saldo adicionado com sucesso.");renderApp()}
+function auditView(){return `<h2>Auditoria</h2><div class="card" style="padding:0;overflow:auto"><table><thead><tr><th>Data</th><th>Responsável</th><th>Ação</th></tr></thead><tbody>${db.audit.map(a=>`<tr><td>${new Date(a.createdAt).toLocaleString("pt-BR")}</td><td>${esc(a.actor)}</td><td>${esc(a.action)}</td></tr>`).join("")}</tbody></table></div>`}
+document.getElementById("year").textContent=new Date().getFullYear();
+if(me())enterApp();
+
+</script>
+</body>
+</html>
