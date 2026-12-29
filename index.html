@@ -2,7 +2,15 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0757d8">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Nexo Bank">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/icons/icon-180.png">
 <title>Nexo Bank — Um banco que te oferece a sua melhor linha de crédito</title>
 <meta name="description" content="Nexo Bank: conta digital, crédito pessoal sob medida e atendimento próximo, com o Guga sempre por perto.">
 <style>
@@ -1288,5 +1296,22 @@ function login(e){e.preventDefault();const f=new FormData(e.target);
 if(me())enterApp();
 </script>
 
+
+<script>
+if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}))}
+let deferredInstall=null;
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredInstall=e;showInstall()});
+function showInstall(){
+  if(document.getElementById('installApp'))return;
+  const b=document.createElement('button');b.id='installApp';b.textContent='Instalar aplicativo';
+  b.style.cssText='position:fixed;left:16px;right:16px;bottom:16px;z-index:9999;border:0;border-radius:999px;padding:15px 20px;background:#0757d8;color:#fff;font-weight:800;font-size:1rem;box-shadow:0 12px 30px rgba(7,87,216,.35);cursor:pointer';
+  b.onclick=async()=>{if(deferredInstall){deferredInstall.prompt();await deferredInstall.userChoice;deferredInstall=null;b.remove()}else{alert('Para instalar: toque em Compartilhar e depois em Adicionar à Tela de Início.')}};
+  document.body.appendChild(b);
+}
+window.addEventListener('appinstalled',()=>{const b=document.getElementById('installApp');if(b)b.remove()});
+const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent);
+const standalone=window.matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+if(isIOS&&!standalone){window.addEventListener('load',()=>setTimeout(showInstall,1200))}
+</script>
 </body>
 </html>
