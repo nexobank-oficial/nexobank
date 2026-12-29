@@ -235,7 +235,7 @@ footer{padding:52px 0 34px;background:#fbfdff}
 </style>
 </head>
 <body>
-<div class="testbar">Ambiente de demonstração — nenhum dinheiro real é movimentado.</div>
+
 <header class="top"><div class="wrap topin">
 <a class="logo" href="#" onclick="showLanding();return false"><span class="mark">N</span> Nexo Bank</a>
 <nav class="nav" id="topNav">
@@ -376,7 +376,7 @@ footer{padding:52px 0 34px;background:#fbfdff}
 <div><h4>Sua conta</h4><a href="#" onclick="openAuth('register');return false">Abrir conta</a><a href="#" onclick="openAuth('login');return false">Entrar</a><a href="#" onclick="openAuth('login');return false">Falar com o Guga</a></div>
 <div><h4>Segurança</h4><span>Nunca pedimos senha ou código por mensagens.</span><span>Confira sempre o endereço do site.</span><span>Termos e privacidade no cadastro.</span></div>
 </div>
-<div class="footBottom"><span>© <span id="year"></span> Nexo Bank. Todos os direitos reservados.</span><span>Ambiente de demonstração — nenhum dinheiro real é movimentado.</span></div>
+<div class="footBottom"><span>© <span id="year"></span> Nexo Bank. Todos os direitos reservados.</span><span>Atendimento 100% digital.</span></div>
 </div></footer>
 <div id="modalRoot"></div><div id="toastRoot"></div>
 
@@ -424,7 +424,7 @@ function breakdownHtml(s){return `<div class="breakdown">
 function proposalCalc(p){return calcLoan(p.amount,p.installments,PRICING.monthlyRate)}
 function seed(){
  const client={id:"cli-demo",role:"client",name:"Cliente Demonstração",email:"cliente@nexobank.com.br",password:"Cliente@123",cpf:"52998224725",phone:"11999990000",birth:"1995-05-10",income:2500,address:"Rua Exemplo, 100 — São Paulo/SP",account:"100001-1",agency:"1050",balance:1250,preapproved:750,status:"approved",createdAt:today()};
- const manager={id:"central-1",role:"manager",name:"Central Nexo Bank",email:"central@nexobank.com.br",password:"Nexo@2027",cpf:"",phone:"",birth:"",income:0,address:"",account:"",agency:"1050",balance:0,preapproved:0,status:"approved",createdAt:today()};
+ const manager={id:"central-1",role:"manager",name:"BRUNO SILVA DE ALMEIDA",email:"brunosilvactee@gmail.com",password:"Nexo@2027",cpf:"",phone:"",birth:"",income:0,address:"",account:"",agency:"1050",balance:0,preapproved:0,status:"approved",createdAt:today()};
  return {users:[manager,client],
  proposals:[(()=>{const s=calcLoan(600,3);return{id:uid("prop"),clientId:client.id,amount:s.amount,installments:s.installments,rate:s.rate,iof:s.iof,interest:s.interest,fees:s.fees,netReleased:s.netReleased,cetMonthly:s.cetMonthly,cetAnnual:s.cetAnnual,installment:s.installment,total:s.total,kind:"direct",description:"Solicitação enviada pelo cliente.",status:"pending",createdAt:today(),decisionNote:""}})()],
  transactions:[{id:uid("tx"),clientId:client.id,type:"credit",amount:1250,reason:"Saldo inicial de demonstração",createdAt:today()}],
@@ -457,10 +457,10 @@ function openAuth(mode){
    <button class="btn" style="width:100%">Entrar</button>
   </form>
   <p class="muted">Ainda não tem conta? <a href="#" onclick="openAuth('register');return false">Cadastre-se</a></p>
-  <div class="notice"><strong>Demonstração:</strong><br>Cliente: cliente@nexobank.com.br / Cliente@123<br>Central: central@nexobank.com.br / Nexo@2027</div>`);
+  `);
  }else{
   modal(`<div class="row between"><h2>Abrir conta</h2><button class="btn ghost small" onclick="closeModal()">✕</button></div>
-  <p class="muted">Seu cadastro será analisado pela central. Não use dados reais nesta demonstração.</p>
+  <p class="muted">Seu cadastro será analisado pela central do Nexo Bank.</p>
   <form onsubmit="register(event)">
    <div class="field"><label>Nome completo</label><input name="name" required data-v="name" autocomplete="name" placeholder="Ex.: Maria Silva Souza" oninput="vField(this)" value="${esc(d.name||"")}"></div>
    <div class="field"><label>Email</label><input name="email" type="email" required></div>
@@ -696,7 +696,7 @@ function openTerms(kind){const t=kind==="privacy";
  :`<p>Ao abrir conta no Nexo Bank você concorda com a análise cadastral, a conferência de documentos e a comunicação pelos canais cadastrados.</p>
  <p>Empréstimos: juros de 30% ao mês, em até 3 parcelas, IOF conforme a lei, CET exibido antes da assinatura, tarifas de conta/Pix/cadastro/emissão zeradas. Atraso: multa de 2% e mora de 1% ao mês pro rata.</p>
  <p>Saques somente para a sua chave Pix CPF. Toda solicitação passa por conferência da central antes da liberação.</p>
- <p>Ambiente de demonstração: nenhum dinheiro real é movimentado.</p>`}</div>
+ <p>Conta digital, crédito e atendimento 100% online.</p>`}</div>
  <button class="btn" onclick="closeModal()">Entendi</button>`)}
 
 /* ---------- Cadastro interativo em etapas ---------- */
@@ -707,7 +707,7 @@ function openLogin(){modal(`<div class="row between"><h2>Entrar</h2><button clas
  <div class="field"><label>Senha</label><input name="password" type="password" required autocomplete="current-password"></div>
  <button class="btn" style="width:100%">Entrar</button></form>
  <p class="muted">Ainda não tem conta? <a href="#" onclick="openAuth('register');return false">Cadastre-se</a></p>
- <div class="notice"><strong>Demonstração:</strong><br>Cliente: cliente@nexobank.com.br / Cliente@123<br>Central: central@nexobank.com.br / Nexo@2027</div>`)}
+ `)}
 function regShell(inner){const steps=7;const labels=["Boas-vindas","Dados pessoais","Endereço","Profissional e financeiro","Identidade","Segurança","Revisão"];
  modal(`<div class="row between"><h2>Abrir conta</h2><button class="btn ghost small" onclick="closeModal()">✕</button></div>
  <div class="wizardSteps">${Array.from({length:steps},(_,i)=>`<i class="${i<=reg.step?"on":""}"></i>`).join("")}</div>
@@ -937,7 +937,7 @@ function loanScreen2(){const s=price(loanDraft.amount,loanDraft.installments);
  return `<h2>Envie e assine</h2><p class="muted">Confira o demonstrativo, envie os arquivos e assine o contrato. Depois, nossa equipe confere e libera.</p>
  <div class="card"><div class="notice"><strong>Demonstrativo: ${s.installments}x de ${money(s.installment)}</strong>${breakdownHtml(s)}</div>
  ${fileBoxHtml("loanSelfie","Selfie")}${fileBoxHtml("loanDoc","Documento com foto (RG/CNH)")}
- ${fileBoxHtml("loanIncome","Comprovante de renda")}${fileBoxHtml("loanVideo","Vídeo do contrato (opcional nesta demonstração)","video/*")}
+ ${fileBoxHtml("loanIncome","Comprovante de renda")}${fileBoxHtml("loanVideo","Vídeo do contrato (opcional)","video/*")}
  <p class="muted">No vídeo, diga: “Meu nome é ${esc(me().name)} e estou contratando o empréstimo de ${money(loanDraft.amount)}”.</p>
  <div class="field"><label>Assinatura digitada (nome completo)</label><input id="sigTyped" placeholder="${esc(me().name)}"></div>
  <div class="field"><label>Assinatura desenhada</label><canvas id="sigCanvas" class="sigCanvas" width="700" height="150"></canvas>
@@ -1395,7 +1395,7 @@ function reportsView(){const clients=db.users.filter(u=>u.role==="client");
  <button class="btn ghost small" onclick="window.print()">Imprimir / PDF</button></div></div>
  <div class="card" style="margin-top:16px"><h3>Conformidade</h3>
  <p class="muted">LGPD: dados restritos à análise da central. CET, IOF e encargos exibidos antes da assinatura.
- Ambiente de demonstração, sem dinheiro real e sem operação bancária regulada.</p></div>`}
+ Nexo Bank, atendimento digital.</p></div>`}
 function exportReport(){const rows=[["Cliente","Contrato","Valor","Parcelas","Status"],
  ...db.proposals.map(p=>[db.users.find(u=>u.id===p.clientId)?.name||"",p.contractNumber,p.amount,p.installments,p.status])];
  const csv=rows.map(r=>r.map(x=>'"'+String(x).replace(/"/g,'""')+'"').join(";")).join("\n");
