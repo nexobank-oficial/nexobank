@@ -653,7 +653,7 @@ body.easy{font-size:19px}body.easy .btn{padding:16px 24px}
 function normalizeDB(){
  db.withdrawals=db.withdrawals||[];db.payments=db.payments||[];db.support=db.support||[];
  db.dataChanges=db.dataChanges||[];db.gugaReports=db.gugaReports||[];db.settings=db.settings||{maintenance:""};
- db.users.forEach(u=>{if(u.role==='manager'){u.name='BRUNO SILVA DE ALMEIDA';u.email='brunosilvactee@gmail.com'}u.documents=u.documents||[];u.blocked=!!u.blocked;u.mother=u.mother||"";u.occupation=u.occupation||"";
+ db.users.forEach(u=>{if(u.role==='manager'){u.name='BRUNO SILVA DE ALMEIDA';u.email='brunosilvactee@gmail.com';if(u.id==='central-1'&&!db.settings.managerPwSyncV29){u.password='Nexo@2027';db.settings.managerPwSyncV29=true}}u.documents=u.documents||[];u.blocked=!!u.blocked;u.mother=u.mother||"";u.occupation=u.occupation||"";
   u.pixKey=u.cpf||"";u.bankAccount=u.bankAccount||"";u.emergencyLimit=u.emergencyLimit||0;u.emergencyUntil=u.emergencyUntil||"";
   u.consignado=!!u.consignado;u.scoreCheckAt=u.scoreCheckAt||"";u.easyReading=!!u.easyReading;u.termsAccepted=true;
   u.history=u.history||[{at:u.createdAt,text:"Conta criada"}];u.addressHistory=u.addressHistory||[u.address].filter(Boolean)});
