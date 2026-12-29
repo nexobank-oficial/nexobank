@@ -173,7 +173,7 @@ footer{padding:52px 0 34px;background:#fbfdff}
 /* Cadastro tela cheia, leitura sem zoom, Guga com aparência */
 .modalback{padding:0!important}
 .modal{max-width:none!important;width:100vw!important;height:100dvh!important;max-height:100dvh!important;border-radius:0!important;padding:26px clamp(20px,6vw,64px)!important}
-.modal .field input,.modal input,.modal select,.modal textarea{font-size:18px!important;padding:16px 18px!important;border-radius:16px}
+.modal .field input,.modal input:not([type=password]){text-transform:uppercase}.modal input,.modal select,.modal textarea{font-size:18px!important;padding:16px 18px!important;border-radius:16px}
 .modal label{font-size:1.08rem}
 .modal h2{font-size:2rem}.modal h3{font-size:1.5rem}
 .gugaFace{background:none!important;box-shadow:none!important;overflow:visible}
@@ -465,7 +465,7 @@ function openAuth(mode){
    <div class="field"><label>Nome completo</label><input name="name" required data-v="name" autocomplete="name" placeholder="Ex.: Maria Silva Souza" oninput="vField(this)" value="${esc(d.name||"")}"></div>
    <div class="field"><label>Email</label><input name="email" type="email" required></div>
    <div class="field"><label>CPF</label><input name="cpf" required inputmode="numeric" data-v="cpf" placeholder="000.000.000-00" oninput="maskCPF(this);vField(this)" placeholder="Somente números"></div>
-   <div class="field"><label>Telefone / WhatsApp</label><input name="phone" required data-v="phone" inputmode="tel" autocomplete="tel" placeholder="+55 34 99999-9999" oninput="maskPhone(this);vField(this)" value="${esc(d.phone||"")}"></div>
+   <div class="field"><label>Telefone / WhatsApp</label><input name="phone" required data-v="phone" inputmode="tel" autocomplete="tel" placeholder="+55 (00) 00000-0000" oninput="maskPhone(this);vField(this)" value="${esc(d.phone||"")}"></div>
    <div class="field"><label>Data de nascimento</label><input name="birth" type="date" required data-v="birth" onchange="vField(this)" value="${esc(d.birth||"")}"></div>
    <div class="field"><label>Renda mensal declarada (R$)</label><input name="income" type="number" min="0" step="0.01" required data-v="income" placeholder="Ex.: 2500" oninput="vField(this)"></div>
    <div class="field"><label>Endereço</label><input name="address" required></div>
@@ -728,8 +728,8 @@ function renderReg(){const d=reg.data;setTimeout(()=>{document.querySelectorAll(
   <div class="field"><label>CPF</label><input name="cpf" required inputmode="numeric" data-v="cpf" placeholder="000.000.000-00" oninput="maskCPF(this);vField(this)" value="${esc(d.cpf||"")}"></div>
   <div class="field"><label>Data de nascimento</label><input name="birth" type="date" required data-v="birth" onchange="vField(this)" value="${esc(d.birth||"")}"></div>
   <div class="field"><label>E-mail</label><input name="email" type="email" required data-v="email" autocomplete="email" placeholder="voce@email.com" oninput="vField(this)" value="${esc(d.email||"")}"></div>
-  <div class="field"><label>Telefone / WhatsApp</label><input name="phone" required data-v="phone" inputmode="tel" autocomplete="tel" placeholder="+55 34 99999-9999" oninput="maskPhone(this);vField(this)" value="${esc(d.phone||"")}"></div>
-  <div class="field"><label>Nome da mãe</label><input name="mother" required data-v="name" placeholder="Nome completo da mãe" oninput="vField(this)" value="${esc(d.mother||"")}" ></div>
+  <div class="field"><label>Telefone / WhatsApp</label><input name="phone" required data-v="phone" inputmode="tel" autocomplete="tel" placeholder="+55 (00) 00000-0000" oninput="maskPhone(this);vField(this)" value="${esc(d.phone||"")}"></div>
+  <div class="field"><label>Nome da mãe</label><input name="mother" required data-v="name" placeholder="Nome completo da mãe" oninput="vField(this)" value="${esc(d.mother||"")}" ><button type="button" class="mini" onclick="motherNone(this)">Não consta</button></div>
   ${regNav()}</form>`);
  if(reg.step===2)return regShell(`<form onsubmit="regNext(event,['cep','address','number','complement','district','city','uf'])">
   <div class="field"><label>CEP</label><input name="cep" id="regCep" required inputmode="numeric" data-v="cep" placeholder="00000-000" value="${esc(d.cep||"")}" oninput="maskCEP(this);vField(this);autoCep(this)"></div>
@@ -780,11 +780,11 @@ function captureFace(){const v=document.getElementById('faceVideo');if(!v||!v.vi
 function setHint(inp,ok,msg){const f=inp.closest('.field');if(!f)return;f.classList.toggle('ok',ok===true);f.classList.toggle('bad',ok===false);let h=f.querySelector('.hint');if(!h){h=document.createElement('span');h.className='hint';f.appendChild(h)}let ic=f.querySelector('.vicon');if(!ic){ic=document.createElement('span');ic.className='vicon';f.appendChild(ic)}h.textContent=msg||'';ic.textContent=ok===true?'✓':ok===false?'!':'';if(typeof regGate==='function')regGate()}
 function maskCPF(i){let v=onlyDigits(i.value).slice(0,11);i.value=v.replace(/(\d{3})(\d)/,'$1.$2').replace(/(\d{3})(\d)/,'$1.$2').replace(/(\d{3})(\d{1,2})$/,'$1-$2')}
 function maskCEP(i){let v=onlyDigits(i.value).slice(0,8);i.value=v.length>5?v.slice(0,5)+'-'+v.slice(5):v}
-function maskPhone(i){let v=onlyDigits(i.value);if(v.startsWith('55')&&v.length>11)v=v.slice(2);v=v.slice(0,11);i.value=v?'+55 '+v.slice(0,2)+(v.length>2?' '+v.slice(2,7):'')+(v.length>7?'-'+v.slice(7):''):''}
+function maskPhone(i){let v=onlyDigits(i.value);if(v.startsWith('55')&&v.length>11)v=v.slice(2);v=v.slice(0,11);i.value=v?'+55 ('+v.slice(0,2)+(v.length>=2?') ':'')+(v.length>2?v.slice(2,7):'')+(v.length>7?'-'+v.slice(7):''):''}
 let cepTimer=null;
 function autoCep(i){clearTimeout(cepTimer);if(onlyDigits(i.value).length===8){setHint(i,null,'Buscando seu endereço...');cepTimer=setTimeout(fillCep,350)}}
 function vField(inp){const t=inp.dataset.v,v=inp.value.trim();if(!v)return setHint(inp,null,''),false;
- if(t==='name'){const ok=/^[A-Za-zÀ-ÿ']+( [A-Za-zÀ-ÿ']+)+$/.test(v);setHint(inp,ok,ok?'Nome conferido ✓':'Digite nome e sobrenome, só letras');return ok}
+ if(t==='name'){const ok=v==='Não consta'||/^[A-Za-zÀ-ÿ']+( [A-Za-zÀ-ÿ']+)+$/.test(v);setHint(inp,ok,ok?'Nome conferido ✓':'Digite nome e sobrenome, só letras');return ok}
  if(t==='text'){const ok=v.length>=3;setHint(inp,ok,ok?'Conferido ✓':'Complete este campo');return ok}
  if(t==='email'){const ok=/^[^\s@]+@[^\s@]+\.[A-Za-z]{2,}$/.test(v);setHint(inp,ok,ok?'Email válido ✓':'Email inválido, confira o @ e o domínio');return ok}
  if(t==='phone'){let d=onlyDigits(v);if(d.startsWith('55')&&d.length===13)d=d.slice(2);const ok=d.length===11&&d[2]==='9';setHint(inp,ok,ok?'WhatsApp conferido ✓':'Digite +55, DDD e o número com 9');return ok}
@@ -797,7 +797,8 @@ function vField(inp){const t=inp.dataset.v,v=inp.value.trim();if(!v)return setHi
  if(t==='password'){let score=0;if(v.length>=8)score++;if(/[A-Za-z]/.test(v)&&/\d/.test(v))score++;if(/[^A-Za-z0-9]/.test(v))score++;const bars=inp.closest('.field').querySelectorAll('.pwBars i');bars.forEach((b,i)=>b.className=i<score?'on'+score:'');const ok=score===3;setHint(inp,ok,ok?'Senha forte ✓':'Use 8+ caracteres, letra, número e símbolo (!@#...)');return ok}
  if(t==='password2'){const p=document.querySelector('input[name=password]');const ok=p&&v===p.value&&v.length>=8;setHint(inp,ok,ok?'Senhas conferem ✓':'As senhas não conferem');return ok}
  return true}
-setInterval(()=>{document.querySelectorAll('.modal [data-v]').forEach(i=>{try{if(i.value&&i.closest('.field')&&!i.closest('.field').classList.contains('ok')){if(i.dataset.v==='phone')maskPhone(i);if(i.dataset.v==='cpf')maskCPF(i);if(i.dataset.v==='cep')maskCEP(i);vField(i)}}catch(e){}})},600);
+setInterval(()=>{document.querySelectorAll('.modal input[type=text],.modal input:not([type])').forEach(i=>{if(i.value&&i.value!==i.value.toUpperCase())i.value=i.value.toUpperCase()});document.querySelectorAll('.modal [data-v]').forEach(i=>{try{if(i.value&&i.closest('.field')&&!i.closest('.field').classList.contains('ok')){if(i.dataset.v==='phone')maskPhone(i);if(i.dataset.v==='cpf')maskCPF(i);if(i.dataset.v==='cep')maskCEP(i);vField(i)}}catch(e){}})},600);
+function motherNone(b){const i=b.closest('.field').querySelector('input');i.value='Não consta';setHint(i,true,'Não consta registrado ✓');regGate()}
 function regGate(){const b=document.getElementById('regContinue');if(!b)return;const inputs=[...document.querySelectorAll('.regAnim [data-v]')];b.disabled=false;b.style.opacity=inputs.length&&inputs.every(i=>i.closest('.field')&&i.closest('.field').classList.contains('ok'))?'1':'.75'}
 function regNav(){return `<div class="row between" style="margin-top:16px">
  <button type="button" class="btn ghost" onclick="reg.step--;renderReg()">Voltar</button><button class="btn" id="regContinue">Continuar</button></div>`}
