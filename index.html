@@ -138,6 +138,16 @@ footer{padding:52px 0 34px;background:#fbfdff}
 .field.ok .vicon{color:var(--green)}.field.bad .vicon{color:var(--bad)}
 .pwBars{display:flex;gap:5px;margin-top:7px}.pwBars i{height:6px;flex:1;border-radius:99px;background:var(--line);transition:all .3s}
 .pwBars i.on1{background:var(--bad)}.pwBars i.on2{background:#e8a13a}.pwBars i.on3{background:var(--green)}
+
+/* Erro bem visível */
+@keyframes shake{10%,90%{transform:translateX(-2px)}20%,80%{transform:translateX(4px)}30%,50%,70%{transform:translateX(-7px)}40%,60%{transform:translateX(7px)}}
+@keyframes errIn{from{opacity:0;transform:translateY(-14px) scale(.97)}to{opacity:1;transform:none}}
+.field.bad input{animation:shake .45s ease;border-width:2px}
+.field.bad .hint{font-weight:800;font-size:.92rem;background:#fff1f0;border:1px solid #f3c2bd;border-radius:10px;padding:7px 10px}
+.field.bad label{color:var(--bad)}
+.toast{animation:errIn .3s ease both;font-weight:700;box-shadow:0 16px 40px rgba(0,0,0,.28)}
+.toast.err{background:#c0392b;border:2px solid #ffb3ab;font-size:1.02rem;left:16px;right:16px;bottom:16px;max-width:none;text-align:center;padding:17px}
+.regError{display:flex;gap:10px;align-items:flex-start;background:#fff1f0;border:2px solid #e88a80;color:#8f1d12;border-radius:14px;padding:13px 15px;font-weight:800;margin:0 0 14px;animation:errIn .3s ease both,shake .45s ease}
 </style>
 </head>
 <body>
@@ -328,7 +338,7 @@ let db=loadDB();
 let session=null;try{session=JSON.parse(localStorage.getItem(SESSION_KEY)||"null")}catch(e){}
 let currentView="home";
 const me=()=>db.users.find(u=>session&&u.id===session.userId)||null;
-function toast(msg){const t=document.createElement("div");t.className="toast";t.textContent=msg;document.getElementById("toastRoot").appendChild(t);setTimeout(()=>t.remove(),4200)}
+function toast(msg){const t=document.createElement("div");const err=/inválid|confer|preciso|erro|não|falha|marcad|envie|existe|recus|bloquead|insuficiente/i.test(msg);t.className="toast"+(err?" err":"");t.textContent=(err?"⚠️ ":"")+msg;document.getElementById("toastRoot").appendChild(t);if(navigator.vibrate&&err)navigator.vibrate(120);setTimeout(()=>t.remove(),err?6000:4200)}
 function closeModal(){document.getElementById("modalRoot").innerHTML=""}
 function modal(html){document.getElementById("modalRoot").innerHTML=`<div class="modalback" onclick="if(event.target===this)closeModal()"><div class="modal">${html}</div></div>`}
 function scrollToId(id){document.getElementById(id)?.scrollIntoView({behavior:"smooth"})}
@@ -671,9 +681,11 @@ function vField(inp){const t=inp.dataset.v,v=inp.value.trim();
   const ok=score===3;setHint(inp,ok,ok?'Senha forte ✓':'Use 8+ caracteres, letra, número e símbolo (!@#...)');return ok}
  if(t==='password2'){const p=document.querySelector('input[name=password]');const ok=p&&v===p.value&&v.length>=8;setHint(inp,ok,ok?'Senhas conferem ✓':'As senhas não conferem');return ok}
  return true}
+
+function regErrorBanner(msg){let b=document.querySelector('.regError');if(!b){b=document.createElement('div');b.className='regError';const host=document.querySelector('.regAnim');if(host)host.prepend(b)}b.innerHTML='<span style="font-size:1.3rem">⚠️</span><span>'+msg+'</span>';b.scrollIntoView({behavior:'smooth',block:'center'})}
 function regNav(){return `<div class="row between" style="margin-top:16px">
  <button type="button" class="btn ghost" onclick="reg.step--;renderReg()">Voltar</button><button class="btn">Continuar</button></div>`}
-function regNext(e,fields){e.preventDefault();const inputs=[...e.target.querySelectorAll('[data-v]')];if(!inputs.map(vField).every(Boolean))return toast('Confira os campos marcados antes de continuar.');const f=new FormData(e.target);
+function regNext(e,fields){e.preventDefault();const inputs=[...e.target.querySelectorAll('[data-v]')];if(!inputs.map(vField).every(Boolean))regErrorBanner('Confira os campos em vermelho antes de continuar.');const bad=e.target.querySelector('.field.bad input');if(bad)bad.focus();return toast('Confira os campos marcados antes de continuar.');const f=new FormData(e.target);
  fields.forEach(k=>reg.data[k]=String(f.get(k)||"").trim());
  if(reg.step===1&&age(reg.data.birth)<18)return toast("É preciso ter 18 anos ou mais.");
  if(reg.step===2&&!validCPF(reg.data.cpf))return toast("CPF inválido. Confira os números.");
@@ -685,7 +697,7 @@ async function fillCep(){const cep=onlyDigits(document.getElementById("regCep").
 function regFiles(ids,required){for(const id of ids){const m=getFileMeta(id);
   if(required&&!m)return toast("Envie os arquivos para continuar.");reg.files[id]=m}
  reg.step++;renderReg()}
-function finishRegister(e){e.preventDefault();const inputs=[...e.target.querySelectorAll('[data-v]')];if(!inputs.map(vField).every(Boolean))return toast('Confira a senha antes de enviar.');const f=new FormData(e.target),d=reg.data;
+function finishRegister(e){e.preventDefault();const inputs=[...e.target.querySelectorAll('[data-v]')];if(!inputs.map(vField).every(Boolean))regErrorBanner('Confira a senha: precisa de letra, número e símbolo, e as duas iguais.');return toast('Confira a senha antes de enviar.');const f=new FormData(e.target),d=reg.data;
  if(f.get("password")!==f.get("password2"))return toast("As senhas não conferem.");
  const email=d.email.toLowerCase(),cpf=onlyDigits(d.cpf);
  if(db.users.some(u=>u.email===email||u.cpf===cpf))return toast("Já existe cadastro com este email ou CPF.");
