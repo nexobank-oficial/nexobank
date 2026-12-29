@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Nexo Bank — Um banco que te oferece a sua melhor linha de crédito</title>
-<meta name="description" content="Nexo Bank: conta digital e crédito pessoal de baixo valor, com análise humana e atendimento do Guga.">
+<meta name="description" content="Nexo Bank: conta digital, crédito pessoal sob medida e atendimento próximo, com o Guga sempre por perto.">
 <style>
 :root{--blue:#0757d8;--blue2:#0a84ff;--ink:#10233f;--muted:#66758c;--line:#e3eaf4;--bg:#f6f9fd;--ok:#07865a;--warn:#b7791f;--bad:#c0392b;--radius:18px}
 *{box-sizing:border-box}body{margin:0;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;color:var(--ink);background:#fff}
@@ -43,6 +43,72 @@ table{width:100%;border-collapse:collapse;background:#fff}th,td{padding:12px;bor
 .msg{max-width:82%;padding:11px 14px;border-radius:16px;margin:8px 0;line-height:1.45}.msg.me{margin-left:auto;background:var(--blue);color:#fff}.msg.guga{background:#eef4ff}
 .menuBtn{display:none}.notice{border-left:4px solid var(--blue);background:#eef4ff;padding:14px 16px;border-radius:10px}
 @media(max-width:860px){.herogrid,.grid,.steps{grid-template-columns:1fr}.stats{grid-template-columns:1fr 1fr}.layout{grid-template-columns:1fr}.side{display:none}.side.open{display:block;border-right:0;border-bottom:1px solid var(--line)}.menuBtn{display:inline-block}.main{padding:18px}.nav .hideMobile{display:none}table{font-size:.92rem}}
+
+/* Landing premium */
+body{font-feature-settings:"ss01" on}
+.top{box-shadow:0 1px 0 rgba(16,35,63,.04)}
+.hero{padding:84px 0 72px;background:
+ radial-gradient(820px 420px at 88% -5%,rgba(10,132,255,.20),transparent 62%),
+ radial-gradient(640px 380px at -8% 18%,rgba(7,87,216,.12),transparent 60%),
+ linear-gradient(180deg,#ffffff 0%,#f4f8ff 100%);overflow:hidden;position:relative}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;background:#fff;border:1px solid var(--line);color:var(--blue);padding:8px 14px;border-radius:999px;font-weight:800;font-size:.85rem;box-shadow:0 8px 24px rgba(16,35,63,.06)}
+.eyebrow i{width:8px;height:8px;border-radius:50%;background:#12b76a;display:inline-block}
+.hero h1{letter-spacing:-.035em;max-width:12ch}
+.hero h1 .grad{background:linear-gradient(92deg,var(--blue),var(--blue2) 55%,#12b76a);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero .lead{max-width:34rem;font-size:1.22rem}
+.heroCtas{margin:28px 0 18px}.heroCtas .btn{padding:15px 26px;font-size:1.02rem;box-shadow:0 14px 30px rgba(7,87,216,.22)}
+.heroCtas .btn.secondary{box-shadow:none}
+.trustRow{display:flex;gap:22px;flex-wrap:wrap;margin-top:26px;color:var(--muted);font-size:.94rem}
+.trustRow span{display:flex;align-items:center;gap:8px}.trustRow b{color:var(--ink)}
+.check{width:22px;height:22px;border-radius:50%;background:#e7f7f0;color:var(--ok);display:grid;place-items:center;font-size:.78rem;font-weight:900;flex:none}
+.phoneWrap{position:relative;max-width:410px;margin:auto;width:100%}
+.phoneGlow{position:absolute;inset:8% -6% -4%;background:radial-gradient(closest-side,rgba(10,132,255,.28),transparent);filter:blur(28px);z-index:0}
+.phone{position:relative;z-index:1;border-radius:36px;padding:26px;box-shadow:0 34px 80px rgba(16,35,63,.18)}
+.phoneTop{display:flex;justify-content:space-between;align-items:center;margin-bottom:22px}
+.avatar{width:42px;height:42px;border-radius:50%;background:linear-gradient(135deg,var(--blue),#12b76a);color:#fff;display:grid;place-items:center;font-weight:900}
+.balanceCard{background:linear-gradient(135deg,#0757d8,#0a84ff 60%,#12a5c4);color:#fff;border-radius:24px;padding:22px;margin-bottom:16px}
+.balanceCard .muted{color:rgba(255,255,255,.78)}
+.balanceCard .balance{color:#fff}
+.offerCard{border:1px solid var(--line);border-radius:22px;padding:18px;background:#fbfdff}
+.miniActions{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:16px 0}
+.miniActions div{background:#f4f8ff;border-radius:16px;padding:14px 8px;text-align:center;font-size:.82rem;font-weight:750;color:var(--ink)}
+.miniActions b{display:block;font-size:1.15rem;margin-bottom:5px;color:var(--blue)}
+.floatCard{position:absolute;z-index:2;background:#fff;border:1px solid var(--line);border-radius:18px;box-shadow:0 20px 45px rgba(16,35,63,.16);padding:13px 16px;font-size:.9rem}
+.floatCard b{display:block}.floatA{left:-54px;bottom:86px}.floatB{right:-42px;top:54px}
+.sectionHead{max-width:720px;margin-bottom:30px}.sectionHead p{color:var(--muted);font-size:1.08rem;line-height:1.65}
+.kicker{color:var(--blue);font-weight:900;letter-spacing:.12em;text-transform:uppercase;font-size:.78rem}
+.benefit{padding:28px;border-radius:24px;transition:transform .2s ease,box-shadow .2s ease}
+.benefit:hover{transform:translateY(-4px);box-shadow:0 20px 44px rgba(16,35,63,.10)}
+.benefit .icon{width:52px;height:52px;border-radius:16px;background:#eaf2ff;display:grid;place-items:center;font-size:1.45rem;margin-bottom:16px}
+.benefit p{color:var(--muted);line-height:1.65;margin:0}
+.simSection{background:linear-gradient(180deg,#f6f9fd,#fff)}
+.simGrid{display:grid;grid-template-columns:1.05fr .95fr;gap:26px;align-items:stretch}
+.simCard{border-radius:28px;padding:32px;box-shadow:0 24px 60px rgba(16,35,63,.10)}
+.simCard input[type=range]{width:100%;accent-color:var(--blue);height:36px}
+.simValue{font-size:clamp(2rem,4vw,3rem);font-weight:950;letter-spacing:-.03em}
+.seg{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin:14px 0}
+.seg button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:11px 6px;font-weight:800;cursor:pointer;color:var(--ink)}
+.seg button.active{background:var(--blue);border-color:var(--blue);color:#fff}
+.simResult{background:linear-gradient(135deg,#10233f,#0757d8);color:#fff;border-radius:28px;padding:32px;display:flex;flex-direction:column;justify-content:space-between;gap:24px}
+.simResult .muted{color:rgba(255,255,255,.75)}
+.simResult .big{font-size:clamp(2.1rem,4vw,3.2rem);font-weight:950;letter-spacing:-.03em;line-height:1.05}
+.simLines{border-top:1px solid rgba(255,255,255,.22);padding-top:18px;display:grid;gap:10px}
+.simLines div{display:flex;justify-content:space-between;gap:16px}
+.steps .card{border-radius:24px;padding:28px}
+.stepNum{width:42px;height:42px;border-radius:50%;background:var(--blue);color:#fff;display:grid;place-items:center;font-weight:950;margin-bottom:16px;box-shadow:0 12px 26px rgba(7,87,216,.28)}
+.security{display:grid;grid-template-columns:1fr 1fr;gap:26px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:28px;padding:34px;box-shadow:0 18px 48px rgba(16,35,63,.07)}
+.security ul{margin:0;padding:0;list-style:none;display:grid;gap:14px;color:var(--muted);line-height:1.55}
+.security li{display:flex;gap:11px}
+.ctaBand{background:linear-gradient(120deg,#0757d8,#0a84ff 58%,#12a5c4);color:#fff;border-radius:32px;padding:44px;display:flex;justify-content:space-between;align-items:center;gap:28px;box-shadow:0 28px 64px rgba(7,87,216,.28)}
+.ctaBand h2{margin:.15em 0}.ctaBand p{color:rgba(255,255,255,.84);line-height:1.6;max-width:36rem}
+.ctaBand .btn{background:#fff;color:var(--blue);padding:15px 26px;white-space:nowrap}
+footer{padding:52px 0 34px;background:#fbfdff}
+.footGrid{display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr;gap:30px;margin-bottom:34px}
+.footGrid h4{margin:.2em 0 14px;color:var(--ink)}
+.footGrid a,.footGrid span{display:block;margin:9px 0;color:var(--muted)}
+.footBottom{border-top:1px solid var(--line);padding-top:22px;display:flex;justify-content:space-between;gap:18px;flex-wrap:wrap}
+@media(max-width:980px){.floatA{left:-8px}.floatB{right:-8px}.simGrid,.security{grid-template-columns:1fr}.footGrid{grid-template-columns:1fr 1fr}}
+@media(max-width:860px){.hero{padding:52px 0 54px}.ctaBand{flex-direction:column;align-items:flex-start;padding:32px}.floatCard{display:none}.seg{grid-template-columns:repeat(3,1fr)}}
 </style>
 </head>
 <body>
@@ -50,7 +116,7 @@ table{width:100%;border-collapse:collapse;background:#fff}th,td{padding:12px;bor
 <header class="top"><div class="wrap topin">
 <a class="logo" href="#" onclick="showLanding();return false"><span class="mark">N</span> Nexo Bank</a>
 <nav class="nav" id="topNav">
-<button class="btn ghost hideMobile" onclick="scrollToId('como')">Como funciona</button>
+<button class="btn ghost hideMobile" onclick="scrollToId('beneficios')">Benefícios</button><button class="btn ghost hideMobile" onclick="scrollToId('simulador')">Simulador</button><button class="btn ghost hideMobile" onclick="scrollToId('como')">Como funciona</button>
 <button class="btn secondary" onclick="openAuth('login')">Entrar</button>
 <button class="btn" onclick="openAuth('register')">Cadastrar</button>
 </nav></div></header>
@@ -58,38 +124,95 @@ table{width:100%;border-collapse:collapse;background:#fff}th,td{padding:12px;bor
 <main id="landing">
 <section class="hero"><div class="wrap herogrid">
 <div>
-<span class="pill">Crédito pessoal de baixo valor</span>
-<h1>Um banco que te oferece a sua melhor linha de crédito.</h1>
-<p class="lead">Conta digital simples, limite pré-aprovado baixo e responsável, análise feita pela central e atendimento do Guga quando você precisar.</p>
-<div class="row"><button class="btn" onclick="openAuth('register')">Abrir minha conta</button><button class="btn secondary" onclick="openAuth('login')">Já sou cliente</button></div>
-<p class="muted">Sem cartão, sem complicação. Recebimento e saque somente por Pix na chave CPF do próprio cliente.</p>
+<span class="eyebrow"><i></i> Conta digital Nexo Bank</span>
+<h1>Crédito sob medida, <span class="grad">sem complicação.</span></h1>
+<p class="lead">Uma conta digital simples, uma oferta feita para o seu momento e atendimento próximo sempre que você precisar. Você simula, escolhe as parcelas e acompanha tudo em um só lugar.</p>
+<div class="row heroCtas"><button class="btn" onclick="openAuth('register')">Abrir minha conta</button><button class="btn secondary" onclick="scrollToId('simulador')">Simular crédito</button></div>
+<p class="muted">Cadastro online, acompanhamento pelo app e recebimento por Pix na sua chave CPF.</p>
+<div class="trustRow">
+<span><span class="check">✓</span><span><b>Atendimento humano</b><br>quando você precisar</span></span>
+<span><span class="check">✓</span><span><b>Transparência</b><br>parcela e total antes de enviar</span></span>
+<span><span class="check">✓</span><span><b>Guga por perto</b><br>para tirar suas dúvidas</span></span>
 </div>
-<div class="phone" aria-label="Prévia da conta">
-<div class="row between"><strong>Sua conta Nexo</strong><span class="badge">Agência 1050</span></div>
-<p class="muted">Saldo disponível</p><div class="balance">R$ 1.250,00</div>
-<hr style="border:0;border-top:1px solid var(--line)">
-<p class="muted">Limite pré-aprovado</p><strong style="font-size:1.4rem">R$ 750,00</strong>
-<p class="muted">Você escolhe o valor e paga em 1x a 12x, depois da análise da central.</p>
-<button class="btn" style="width:100%" onclick="openAuth('register')">Solicitar análise</button>
+</div>
+<div class="phoneWrap">
+<div class="phoneGlow"></div>
+<div class="floatCard floatA"><b>Pix recebido</b><span class="muted">na sua chave CPF</span></div>
+<div class="floatCard floatB"><b>Simulação pronta</b><span class="muted">você escolhe as parcelas</span></div>
+<div class="phone" aria-label="Prévia da conta Nexo">
+<div class="phoneTop"><div class="row"><span class="avatar">N</span><span><strong>Olá!</strong><br><span class="muted">Sua conta Nexo</span></span></div><span class="badge">Agência 1050</span></div>
+<div class="balanceCard"><p class="muted" style="margin:0">Saldo disponível</p><div class="balance">R$ 1.250,00</div><p class="muted" style="margin-bottom:0">Conta digital • Pix CPF</p></div>
+<div class="miniActions"><div><b>◆</b>Pix</div><div><b>▦</b>Extrato</div><div><b>●</b>Guga</div></div>
+<div class="offerCard">
+<div class="row between"><strong>Uma oferta para você</strong><span class="badge ok">Personalizada</span></div>
+<p class="muted">Simule o valor que faz sentido para o seu momento e veja as parcelas com clareza, antes de qualquer decisão.</p>
+<button class="btn" style="width:100%" onclick="scrollToId('simulador')">Fazer uma simulação</button>
+</div>
+</div>
 </div>
 </div></section>
 
-<section class="section"><div class="wrap">
-<h2>Feito para caber no seu bolso</h2>
+<section class="section" id="beneficios"><div class="wrap">
+<div class="sectionHead"><span class="kicker">Benefícios</span><h2>Feito para caber na sua vida</h2><p>Sem filas, sem papelada e sem letras miúdas escondidas. O Nexo Bank foi pensado para você entender cada passo e decidir com calma.</p></div>
 <div class="grid">
-<article class="card"><div class="icon">💳</div><h3>Crédito responsável</h3><p class="muted">Pré-aprovado individual e baixo, com teto de R$ 1.500. Acima do seu pré-aprovado, você envia uma proposta para análise.</p></article>
-<article class="card"><div class="icon">🛡️</div><h3>Análise humana</h3><p class="muted">Nada é liberado automaticamente. A central analisa cada cadastro e cada proposta antes de qualquer liberação.</p></article>
-<article class="card"><div class="icon">💬</div><h3>Atendimento do Guga</h3><p class="muted">Converse normalmente, tire dúvidas e peça ajuda com uma etapa. Se precisar, o atendimento é encaminhado à central.</p></article>
+<article class="card benefit"><div class="icon">💳</div><h3>Crédito sob medida</h3><p>Uma oferta pensada para o seu perfil e para o seu momento. Você escolhe o valor e o número de parcelas que cabem no seu mês.</p></article>
+<article class="card benefit"><div class="icon">🧾</div><h3>Tudo às claras</h3><p>Antes de enviar qualquer solicitação, você vê o valor de cada parcela e o total. Nada de surpresa depois.</p></article>
+<article class="card benefit"><div class="icon">💬</div><h3>Atendimento do Guga</h3><p>Converse normalmente, tire dúvidas e peça ajuda com uma etapa. E, quando precisar, nossa equipe continua o atendimento com você.</p></article>
+<article class="card benefit"><div class="icon">⚡</div><h3>Pix na sua chave CPF</h3><p>Receba e movimente pelo Pix usando a sua própria chave CPF, com praticidade e segurança.</p></article>
+<article class="card benefit"><div class="icon">📱</div><h3>Tudo em um só lugar</h3><p>Saldo, extrato, notificações e andamento da sua solicitação acompanhados em tempo real, direto do celular.</p></article>
+<article class="card benefit"><div class="icon">🛡️</div><h3>Cuidado em cada etapa</h3><p>Seus dados são tratados com sigilo e cada solicitação passa por uma conferência cuidadosa da nossa equipe.</p></article>
 </div></div></section>
 
-<section class="section" id="como" style="background:var(--bg)"><div class="wrap">
-<h2>Como funciona</h2>
-<div class="steps">
-<article class="card"><span class="badge">1</span><h3>Cadastre-se</h3><p class="muted">Informe seus dados e aceite os termos. Seu cadastro entra em análise.</p></article>
-<article class="card"><span class="badge">2</span><h3>Simule e solicite</h3><p class="muted">Digite o valor, escolha de 1x a 12x e veja parcela, total e custo antes de enviar.</p></article>
-<article class="card"><span class="badge">3</span><h3>Aguarde a central</h3><p class="muted">A proposta é analisada. Se aprovada e liberada, o valor entra no seu saldo Nexo.</p></article>
+<section class="section simSection" id="simulador"><div class="wrap">
+<div class="sectionHead"><span class="kicker">Simulador</span><h2>Veja como ficaria para você</h2><p>Arraste, escolha as parcelas e confira o resultado na hora. É só uma simulação: você decide se quer seguir, sem compromisso.</p></div>
+<div class="simGrid">
+<div class="card simCard">
+<label for="simRange"><strong>Quanto você quer simular?</strong></label>
+<div class="simValue" id="simAmountLabel">R$ 600,00</div>
+<input id="simRange" type="range" min="100" max="3000" step="50" value="600" oninput="updateLandingSimulation()">
+<div class="row between muted"><span>R$ 100</span><span>R$ 3.000</span></div>
+<p style="margin:22px 0 6px"><strong>Em quantas parcelas?</strong></p>
+<div class="seg" id="simInstallments">
+<button type="button" onclick="setLandingInstallments(1,this)">1x</button>
+<button type="button" onclick="setLandingInstallments(3,this)">3x</button>
+<button type="button" class="active" onclick="setLandingInstallments(6,this)">6x</button>
+<button type="button" onclick="setLandingInstallments(12,this)">12x</button>
 </div>
-<div class="notice" style="margin-top:22px"><strong>Segurança:</strong> o Nexo Bank nunca pede senha, código ou pagamento antecipado por WhatsApp, email ou redes sociais. Confira sempre o endereço do site.</div>
+<p class="muted" style="line-height:1.6">Os valores são uma estimativa para você se planejar. As condições da sua oferta são apresentadas com clareza antes da confirmação.</p>
+</div>
+<div class="simResult">
+<div><p class="muted" style="margin-top:0">Você pagaria</p><div class="big" id="simInstallmentLabel">6x de R$ 114,42</div></div>
+<div class="simLines">
+<div><span class="muted">Valor simulado</span><strong id="simPrincipalLabel">R$ 600,00</strong></div>
+<div><span class="muted">Total estimado</span><strong id="simTotalLabel">R$ 686,52</strong></div>
+</div>
+<button class="btn" style="background:#fff;color:var(--blue);padding:15px 24px" onclick="openAuth('register')">Quero abrir minha conta</button>
+</div>
+</div>
+</div></section>
+
+<section class="section" id="como"><div class="wrap">
+<div class="sectionHead"><span class="kicker">Como funciona</span><h2>Em poucos passos, sem sair de casa</h2></div>
+<div class="steps">
+<article class="card"><div class="stepNum">1</div><h3>Abra sua conta</h3><p class="muted">Faça seu cadastro online em poucos minutos e acompanhe a análise pelo próprio site.</p></article>
+<article class="card"><div class="stepNum">2</div><h3>Simule e solicite</h3><p class="muted">Escolha o valor e as parcelas, confira tudo com calma e envie quando estiver seguro.</p></article>
+<article class="card"><div class="stepNum">3</div><h3>Acompanhe e receba</h3><p class="muted">Você recebe as atualizações na sua conta e, com a solicitação aprovada, o valor entra no seu saldo Nexo.</p></article>
+</div>
+
+<div class="security" style="margin-top:28px">
+<div><span class="kicker">Segurança</span><h2>Seu dinheiro e seus dados, protegidos</h2><p class="muted" style="line-height:1.65">Levamos a sua segurança a sério em cada etapa, do cadastro ao recebimento.</p></div>
+<ul>
+<li><span class="check">✓</span><span>O Nexo Bank <strong>nunca</strong> pede senha, código ou pagamento antecipado por WhatsApp, email ou redes sociais.</span></li>
+<li><span class="check">✓</span><span>Confira sempre o endereço do site antes de informar qualquer dado.</span></li>
+<li><span class="check">✓</span><span>Movimentações somente para a sua chave Pix CPF cadastrada.</span></li>
+<li><span class="check">✓</span><span>Em caso de dúvida, fale com o Guga ou com a nossa equipe pelos canais oficiais.</span></li>
+</ul>
+</div>
+
+<div class="ctaBand" style="margin-top:28px">
+<div><h2>Pronto para começar?</h2><p>Abra sua conta Nexo Bank, faça uma simulação e descubra uma oferta feita para o seu momento.</p></div>
+<button class="btn" onclick="openAuth('register')">Abrir minha conta</button>
+</div>
 </div></section>
 </main>
 
@@ -102,7 +225,16 @@ table{width:100%;border-collapse:collapse;background:#fff}th,td{padding:12px;bor
 </div></div>
 </section>
 
-<footer><div class="wrap row between"><span>© <span id="year"></span> Nexo Bank — ambiente de demonstração.</span><span>Termos e privacidade disponíveis no cadastro.</span></div></footer>
+<footer><div class="wrap">
+<div class="footGrid">
+<div><a class="logo" href="#" onclick="showLanding();return false"><span class="mark">N</span> Nexo Bank</a>
+<p class="muted" style="line-height:1.65;max-width:20rem">Conta digital e crédito sob medida, com atendimento próximo e transparência em cada etapa.</p></div>
+<div><h4>Para você</h4><a href="#" onclick="scrollToId('beneficios');return false">Benefícios</a><a href="#" onclick="scrollToId('simulador');return false">Simulador</a><a href="#" onclick="scrollToId('como');return false">Como funciona</a></div>
+<div><h4>Sua conta</h4><a href="#" onclick="openAuth('register');return false">Abrir conta</a><a href="#" onclick="openAuth('login');return false">Entrar</a><a href="#" onclick="openAuth('login');return false">Falar com o Guga</a></div>
+<div><h4>Segurança</h4><span>Nunca pedimos senha ou código por mensagens.</span><span>Confira sempre o endereço do site.</span><span>Termos e privacidade no cadastro.</span></div>
+</div>
+<div class="footBottom"><span>© <span id="year"></span> Nexo Bank. Todos os direitos reservados.</span><span>Ambiente de demonstração — nenhum dinheiro real é movimentado.</span></div>
+</div></footer>
 <div id="modalRoot"></div><div id="toastRoot"></div>
 
 <script>
@@ -116,7 +248,7 @@ function seed(){
  const client={id:"cli-demo",role:"client",name:"Cliente Demonstração",email:"cliente@nexobank.com.br",password:"Cliente@123",cpf:"52998224725",phone:"11999990000",birth:"1995-05-10",income:2500,address:"Rua Exemplo, 100 — São Paulo/SP",account:"100001-1",agency:"1050",balance:1250,preapproved:750,status:"approved",createdAt:today()};
  const manager={id:"central-1",role:"manager",name:"Central Nexo Bank",email:"central@nexobank.com.br",password:"Nexo@2027",cpf:"",phone:"",birth:"",income:0,address:"",account:"",agency:"1050",balance:0,preapproved:0,status:"approved",createdAt:today()};
  return {users:[manager,client],
- proposals:[{id:uid("prop"),clientId:client.id,amount:600,installments:6,rate:0.0399,installment:114.42,total:686.52,kind:"direct",description:"Solicitação dentro do pré-aprovado.",status:"pending",createdAt:today(),decisionNote:""}],
+ proposals:[{id:uid("prop"),clientId:client.id,amount:600,installments:6,rate:0.0399,installment:114.42,total:686.52,kind:"direct",description:"Solicitação enviada pelo cliente.",status:"pending",createdAt:today(),decisionNote:""}],
  transactions:[{id:uid("tx"),clientId:client.id,type:"credit",amount:1250,reason:"Saldo inicial de demonstração",createdAt:today()}],
  notifications:[{id:uid("nt"),clientId:client.id,title:"Conta aprovada",body:"Sua conta Nexo foi aprovada pela central.",createdAt:today(),read:false}],
  audit:[{id:uid("aud"),actor:"Central Nexo Bank",action:"Ambiente de demonstração criado",createdAt:today()}],
@@ -200,35 +332,35 @@ function clientHome(){const u=me();const active=db.proposals.find(p=>p.clientId=
  return `<h2>${greeting()}, ${esc(u.name.split(" ")[0])}</h2><p class="muted">Sua conta Nexo • Agência ${u.agency} • Conta ${u.account}</p>
  <div class="stats">
   <div class="stat"><span class="muted">Saldo</span><b>${money(u.balance)}</b></div>
-  <div class="stat"><span class="muted">Pré-aprovado</span><b>${money(u.preapproved)}</b></div>
+  <div class="stat"><span class="muted">Oferta para você</span><b>${money(u.preapproved)}</b></div>
   <div class="stat"><span class="muted">Empréstimo ativo</span><b>${active?money(active.amount):"Nenhum"}</b></div>
   <div class="stat"><span class="muted">Próxima parcela</span><b>${active?money(active.installment):"—"}</b></div>
  </div>
  <div class="grid">
-  <article class="card"><h3>Solicitar empréstimo</h3><p class="muted">Digite o valor e escolha de 1x a 12x. A central analisa antes de liberar.</p><button class="btn" onclick="go('loan')">Simular agora</button></article>
+  <article class="card"><h3>Solicitar empréstimo</h3><p class="muted">Digite o valor e escolha de 1x a 12x, com parcela e total às claras.</p><button class="btn" onclick="go('loan')">Simular agora</button></article>
   <article class="card"><h3>Sacar por Pix</h3><p class="muted">Somente para a sua chave Pix CPF cadastrada.</p><button class="btn secondary" onclick="openWithdraw()">Solicitar saque</button></article>
   <article class="card"><h3>Falar com o Guga</h3><p class="muted">Tire dúvidas ou peça ajuda com uma etapa.</p><button class="btn secondary" onclick="go('guga')">Iniciar atendimento</button></article>
  </div>`}
-function loanView(){const u=me();return `<h2>Empréstimo pessoal</h2><p class="muted">Seu pré-aprovado é <strong>${money(u.preapproved)}</strong>. Acima dele, até ${money(1500)}, sua solicitação vira proposta para análise da central.</p>
+function loanView(){const u=me();return `<h2>Empréstimo pessoal</h2><p class="muted">Você tem uma oferta de <strong>${money(u.preapproved)}</strong> disponível. Simule o valor que faz sentido para você e confira parcela e total antes de enviar.</p>
  <div class="card"><form onsubmit="submitLoan(event)">
-  <div class="field"><label>Quanto você precisa? (R$)</label><input id="loanAmount" name="amount" type="number" min="50" max="1500" step="1" required oninput="updateSimulation()" placeholder="Ex.: 500"></div>
+  <div class="field"><label>Quanto você precisa? (R$)</label><input id="loanAmount" name="amount" type="number" min="1" step="1" required oninput="updateSimulation()" placeholder="Ex.: 500"></div>
   <div class="field"><label>Parcelas</label><select id="loanInstallments" name="installments" onchange="updateSimulation()">${Array.from({length:12},(_,i)=>`<option value="${i+1}">${i+1}x</option>`).join("")}</select></div>
   <div id="simulation" class="notice"></div>
-  <div class="field"><label>Conte para a central (obrigatório acima do pré-aprovado)</label><textarea name="description" rows="3" placeholder="Para que você precisa do valor?"></textarea></div>
-  <button class="btn">Enviar para análise</button>
+  <div class="field"><label>Quer contar um pouco mais? (opcional)</label><textarea name="description" rows="3" placeholder="Para que você pretende usar o valor?"></textarea></div>
+  <button class="btn">Enviar solicitação</button>
  </form></div>
  <h3 style="margin-top:26px">Suas solicitações</h3>${proposalTable(db.proposals.filter(p=>p.clientId===u.id),false)}`}
 function updateSimulation(){const a=Number(document.getElementById("loanAmount")?.value||0),n=Number(document.getElementById("loanInstallments")?.value||1),u=me(),box=document.getElementById("simulation");if(!box)return;
  if(!a){box.innerHTML="Digite um valor para ver a simulação completa.";return}
- const s=price(a,n);box.innerHTML=`<strong>${n}x de ${money(s.installment)}</strong><br>Total a pagar: ${money(s.total)} • Taxa demonstrativa: ${(s.rate*100).toFixed(2).replace(".",",")}% ao mês<br>${a<=u.preapproved?"Dentro do seu pré-aprovado. Ainda assim, a central confirma antes de liberar.":"<strong>Acima do pré-aprovado:</strong> será enviada como proposta para análise da central."}`}
+ const s=price(a,n);box.innerHTML=`<strong>${n}x de ${money(s.installment)}</strong><br>Total a pagar: ${money(s.total)}<br><span class="muted">Confira os valores com calma. Ao enviar, nossa equipe confere sua solicitação e você acompanha o andamento por aqui.</span>`}
 function submitLoan(e){e.preventDefault();const u=me(),f=new FormData(e.target),amount=Number(f.get("amount")),n=Number(f.get("installments")),desc=String(f.get("description")||"").trim();
- if(amount<50||amount>1500)return toast("O valor deve ficar entre R$ 50 e R$ 1.500.");
- if(amount>u.preapproved&&desc.length<10)return toast("Conte um pouco mais para a central analisar sua proposta.");
+ if(amount<50||amount>1500)return toast("Confira o valor informado e tente novamente.");
+ if(amount>u.preapproved&&desc.length<10)return toast("Para esse valor, conte um pouquinho mais no campo abaixo para nossa equipe te atender melhor.");
  if(db.proposals.some(p=>p.clientId===u.id&&["pending","released"].includes(p.status)))return toast("Você já tem uma solicitação em análise ou empréstimo ativo.");
- const s=price(amount,n);const p={id:uid("prop"),clientId:u.id,amount,installments:n,rate:s.rate,installment:s.installment,total:s.total,kind:amount<=u.preapproved?"direct":"proposal",description:desc||"Solicitação dentro do pré-aprovado.",status:"pending",createdAt:today(),decisionNote:""};
- db.proposals.unshift(p);notify(u.id,"Solicitação recebida","Sua solicitação de "+money(amount)+" está em análise pela central.");audit("Solicitação de empréstimo recebida de "+u.name+": "+money(amount));saveDB(db);toast("Solicitação enviada para análise da central.");renderApp()}
+ const s=price(amount,n);const p={id:uid("prop"),clientId:u.id,amount,installments:n,rate:s.rate,installment:s.installment,total:s.total,kind:amount<=u.preapproved?"direct":"proposal",description:desc||"Solicitação enviada pelo cliente.",status:"pending",createdAt:today(),decisionNote:""};
+ db.proposals.unshift(p);notify(u.id,"Solicitação recebida","Recebemos sua solicitação de "+money(amount)+". Você acompanha o andamento por aqui.");audit("Solicitação de empréstimo recebida de "+u.name+": "+money(amount));saveDB(db);toast("Solicitação enviada. Você acompanha o andamento por aqui.");renderApp()}
 function proposalTable(list,manager){if(!list.length)return `<div class="card muted">Nenhuma solicitação por aqui.</div>`;
- return `<div class="card" style="padding:0;overflow:auto"><table><thead><tr>${manager?"<th>Cliente</th>":""}<th>Valor</th><th>Parcelas</th><th>Tipo</th><th>Status</th>${manager?"<th>Ações</th>":""}</tr></thead><tbody>${list.map(p=>{const c=db.users.find(u=>u.id===p.clientId);return `<tr>${manager?`<td><strong>${esc(c?.name||"Cliente")}</strong><br><span class="muted">${esc(c?.email||"")}</span><br><span class="muted">${esc(p.description)}</span></td>`:""}<td>${money(p.amount)}<br><span class="muted">Total ${money(p.total)}</span></td><td>${p.installments}x de ${money(p.installment)}</td><td>${p.kind==="direct"?"Pré-aprovado":"Proposta"}</td><td>${statusBadge(p.status)}${p.decisionNote?`<br><span class="muted">${esc(p.decisionNote)}</span>`:""}</td>${manager?`<td>${p.status==="pending"?`<div class="row"><button class="btn small" onclick="decideProposal('${p.id}',true)">Aprovar e liberar</button><button class="btn small danger" onclick="decideProposal('${p.id}',false)">Recusar</button></div>`:"—"}</td>`:""}</tr>`}).join("")}</tbody></table></div>`}
+ return `<div class="card" style="padding:0;overflow:auto"><table><thead><tr>${manager?"<th>Cliente</th>":""}<th>Valor</th><th>Parcelas</th>${manager?"<th>Tipo</th>":""}<th>Status</th>${manager?"<th>Ações</th>":""}</tr></thead><tbody>${list.map(p=>{const c=db.users.find(u=>u.id===p.clientId);return `<tr>${manager?`<td><strong>${esc(c?.name||"Cliente")}</strong><br><span class="muted">${esc(c?.email||"")}</span><br><span class="muted">${esc(p.description)}</span></td>`:""}<td>${money(p.amount)}<br><span class="muted">Total ${money(p.total)}</span></td><td>${p.installments}x de ${money(p.installment)}</td>${manager?`<td>${p.kind==="direct"?"Oferta":"Solicitação"}</td>`:""}<td>${statusBadge(p.status)}${p.decisionNote?`<br><span class="muted">${esc(p.decisionNote)}</span>`:""}</td>${manager?`<td>${p.status==="pending"?`<div class="row"><button class="btn small" onclick="decideProposal('${p.id}',true)">Aprovar e liberar</button><button class="btn small danger" onclick="decideProposal('${p.id}',false)">Recusar</button></div>`:"—"}</td>`:""}</tr>`}).join("")}</tbody></table></div>`}
 function openWithdraw(){const u=me();modal(`<div class="row between"><h2>Sacar por Pix</h2><button class="btn ghost small" onclick="closeModal()">✕</button></div>
  <p class="muted">Por segurança, o saque vai somente para a sua chave Pix CPF cadastrada.</p>
  <form onsubmit="submitWithdraw(event)"><div class="field"><label>Chave Pix CPF</label><input value="${esc(u.cpf)}" readonly></div>
@@ -248,18 +380,18 @@ function gugaView(){return `<h2>Atendimento do Guga</h2><p class="muted">Convers
 function chatList(){const u=me();if(!db.chats[u.id])db.chats[u.id]=[{from:"guga",text:"Olá! Eu sou o Guga. Como posso ajudar você hoje?",createdAt:today()}];return db.chats[u.id]}
 function renderChat(){const box=document.getElementById("chatBox");if(!box)return;box.innerHTML=chatList().map(m=>`<div class="msg ${m.from==="me"?"me":"guga"}">${esc(m.text)}</div>`).join("");box.scrollTop=box.scrollHeight}
 function gugaReply(text){const t=text.toLowerCase(),u=me();
- if(t.includes("empréstimo")||t.includes("emprestimo")||t.includes("limite"))return `Seu pré-aprovado atual é ${money(u.preapproved)}. Você pode simular de 1x a 12x na área Empréstimo. Acima do pré-aprovado, até R$ 1.500, a central analisa sua proposta.`;
+ if(t.includes("empréstimo")||t.includes("emprestimo")||t.includes("limite")||t.includes("oferta"))return `Você tem uma oferta de ${money(u.preapproved)} disponível. Na área Empréstimo você simula o valor e as parcelas, confere o total e envia quando estiver seguro.`;
  if(t.includes("saldo"))return `Seu saldo atual é ${money(u.balance)}. Você também pode ver tudo no Extrato.`;
  if(t.includes("pix")||t.includes("saque")||t.includes("sacar"))return "O saque é somente para a sua chave Pix CPF cadastrada, por segurança. Na tela inicial, toque em Solicitar saque.";
- if(t.includes("proposta")||t.includes("análise")||t.includes("analise")){const p=db.proposals.find(x=>x.clientId===u.id);return p?`Sua solicitação mais recente, de ${money(p.amount)}, está com status: ${p.status==="pending"?"em análise pela central":p.status==="released"?"liberada":"recusada"}.`:"Você ainda não tem solicitação. Posso te mostrar o caminho: área Empréstimo, digite o valor e envie para análise."}
+ if(t.includes("proposta")||t.includes("análise")||t.includes("analise")){const p=db.proposals.find(x=>x.clientId===u.id);return p?`Sua solicitação mais recente, de ${money(p.amount)}, está com status: ${p.status==="pending"?"em análise":p.status==="released"?"liberada":"recusada"}.`:"Você ainda não tem solicitação. Posso te mostrar o caminho: área Empréstimo, digite o valor e envie para análise."}
  if(t.includes("humano")||t.includes("central")||t.includes("atendente"))return "Certo, vou encaminhar seu atendimento para a central com o protocolo "+uid("NX").toUpperCase()+". A central responde por aqui e pelo seu contato cadastrado.";
  if(t.includes("senha"))return "Nunca compartilhe sua senha com ninguém, nem comigo. Se precisar trocar, peça aqui que eu te oriento com segurança.";
  if(t.includes("oi")||t.includes("olá")||t.includes("ola"))return `Olá, ${u.name.split(" ")[0]}! Quer ajuda com empréstimo, saldo, Pix ou sua solicitação?`;
- return "Entendi. Posso ajudar com empréstimo, limite, saldo, Pix CPF, extrato e andamento da sua solicitação. Se preferir, escreva “falar com a central”."}
+ return "Entendi. Posso ajudar com empréstimo, saldo, Pix CPF, extrato e andamento da sua solicitação. Se preferir, escreva “falar com a central”."}
 function sendChat(e){e.preventDefault();const input=document.getElementById("chatInput"),text=input.value.trim();if(!text)return;const list=chatList();list.push({from:"me",text,createdAt:today()});list.push({from:"guga",text:gugaReply(text),createdAt:today()});saveDB(db);input.value="";renderChat()}
 function endChat(){const list=chatList();list.push({from:"guga",text:"Atendimento encerrado. Quando precisar, é só chamar. 💙",createdAt:today()});saveDB(db);renderChat()}
 function managerDashboard(){const clients=db.users.filter(u=>u.role==="client");const pending=db.proposals.filter(p=>p.status==="pending");const pendingClients=clients.filter(u=>u.status==="pending");
- return `<h2>${greeting()}, Central Nexo Bank</h2><p class="muted">Automação desligada: toda decisão passa pela central.</p>
+ return `<h2>${greeting()}, Central Nexo Bank</h2><p class="muted">Acompanhe cadastros, solicitações e liberações em um só lugar.</p>
  <div class="stats"><div class="stat"><span class="muted">Clientes</span><b>${clients.length}</b></div>
  <div class="stat"><span class="muted">Cadastros em análise</span><b>${pendingClients.length}</b></div>
  <div class="stat"><span class="muted">Propostas pendentes</span><b>${pending.length}</b></div>
@@ -267,7 +399,7 @@ function managerDashboard(){const clients=db.users.filter(u=>u.role==="client");
  <h3>Propostas aguardando decisão</h3>${proposalTable(pending,true)}`}
 function proposalsView(){return `<h2>Propostas</h2><p class="muted">Aprovar libera o valor no saldo do cliente e registra no extrato, notificação e auditoria.</p>${proposalTable(db.proposals,true)}`}
 function decideProposal(id,approve){const p=db.proposals.find(x=>x.id===id),c=db.users.find(u=>u.id===p?.clientId);if(!p||!c)return;
- modal(`<h2>${approve?"Aprovar e liberar":"Recusar proposta"}</h2><p><strong>Cliente:</strong> ${esc(c.name)}<br><strong>Valor:</strong> ${money(p.amount)} em ${p.installments}x de ${money(p.installment)}<br><strong>Tipo:</strong> ${p.kind==="direct"?"Dentro do pré-aprovado":"Proposta acima do pré-aprovado"}</p>
+ modal(`<h2>${approve?"Aprovar e liberar":"Recusar proposta"}</h2><p><strong>Cliente:</strong> ${esc(c.name)}<br><strong>Valor:</strong> ${money(p.amount)} em ${p.installments}x de ${money(p.installment)}<br><strong>Tipo:</strong> ${p.kind==="direct"?"Oferta do cliente":"Solicitação do cliente"}</p>
  <div class="notice">Simulação: ${approve?`o saldo de ${esc(c.name)} passará de ${money(c.balance)} para ${money(c.balance+p.amount)}.`:"nenhum valor será liberado e o cliente será notificado."}</div>
  <form onsubmit="confirmDecision(event,'${id}',${approve})"><div class="field"><label>Observação para o cliente</label><input name="note" placeholder="Opcional"></div>
  <div class="field"><label>Confirme com a senha da central</label><input name="password" type="password" required></div>
@@ -278,7 +410,7 @@ function confirmDecision(e,id,approve){e.preventDefault();const f=new FormData(e
  else{p.status="rejected";notify(c.id,"Solicitação analisada","Neste momento, sua solicitação não foi aprovada pela central. "+p.decisionNote);audit("Proposta recusada para "+c.name+": "+money(p.amount))}
  saveDB(db);closeModal();toast(approve?"Valor liberado para o cliente.":"Proposta recusada.");renderApp()}
 function clientsView(){const clients=db.users.filter(u=>u.role==="client");
- return `<h2>Clientes</h2><div class="card" style="padding:0;overflow:auto"><table><thead><tr><th>Cliente</th><th>Conta</th><th>Saldo</th><th>Pré-aprovado</th><th>Status</th><th>Ações</th></tr></thead><tbody>
+ return `<h2>Clientes</h2><div class="card" style="padding:0;overflow:auto"><table><thead><tr><th>Cliente</th><th>Conta</th><th>Saldo</th><th>Oferta</th><th>Status</th><th>Ações</th></tr></thead><tbody>
  ${clients.map(u=>`<tr><td><strong>${esc(u.name)}</strong><br><span class="muted">${esc(u.email)}<br>CPF ${esc(u.cpf)} • Renda ${money(u.income)}</span></td><td>${u.agency} / ${u.account}</td><td>${money(u.balance)}</td><td>${money(u.preapproved)}</td><td>${statusBadge(u.status)}</td>
  <td>${u.status==="pending"?`<div class="row"><button class="btn small" onclick="decideClient('${u.id}',true)">Aprovar</button><button class="btn small danger" onclick="decideClient('${u.id}',false)">Recusar</button></div>`:`<button class="btn small secondary" onclick="goAddBalance('${u.id}')">Adicionar saldo</button>`}</td></tr>`).join("")}
  </tbody></table></div>`}
@@ -305,6 +437,15 @@ function submitAddBalance(e){e.preventDefault();const f=new FormData(e.target);i
  notify(c.id,"Saldo adicionado","A central adicionou "+money(amount)+" à sua conta. Motivo: "+reason+(detail?" — "+detail:"")+".");
  audit("Saldo adicionado para "+c.name+": "+money(amount)+" ("+reason+")");saveDB(db);toast("Saldo adicionado com sucesso.");renderApp()}
 function auditView(){return `<h2>Auditoria</h2><div class="card" style="padding:0;overflow:auto"><table><thead><tr><th>Data</th><th>Responsável</th><th>Ação</th></tr></thead><tbody>${db.audit.map(a=>`<tr><td>${new Date(a.createdAt).toLocaleString("pt-BR")}</td><td>${esc(a.actor)}</td><td>${esc(a.action)}</td></tr>`).join("")}</tbody></table></div>`}
+
+let landingInstallments=6;
+function setLandingInstallments(n,btn){landingInstallments=n;document.querySelectorAll("#simInstallments button").forEach(b=>b.classList.toggle("active",b===btn));updateLandingSimulation()}
+function updateLandingSimulation(){const range=document.getElementById("simRange");if(!range)return;const a=Number(range.value||0),n=landingInstallments,s=price(a,n);
+ document.getElementById("simAmountLabel").textContent=money(a);
+ document.getElementById("simInstallmentLabel").textContent=n+"x de "+money(s.installment);
+ document.getElementById("simPrincipalLabel").textContent=money(a);
+ document.getElementById("simTotalLabel").textContent=money(s.total)}
+updateLandingSimulation();
 document.getElementById("year").textContent=new Date().getFullYear();
 if(me())enterApp();
 
