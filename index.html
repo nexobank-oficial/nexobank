@@ -780,7 +780,7 @@ function captureFace(){const v=document.getElementById('faceVideo');if(!v||!v.vi
 function setHint(inp,ok,msg){const f=inp.closest('.field');if(!f)return;f.classList.toggle('ok',ok===true);f.classList.toggle('bad',ok===false);let h=f.querySelector('.hint');if(!h){h=document.createElement('span');h.className='hint';f.appendChild(h)}let ic=f.querySelector('.vicon');if(!ic){ic=document.createElement('span');ic.className='vicon';f.appendChild(ic)}h.textContent=msg||'';ic.textContent=ok===true?'✓':ok===false?'!':'';if(typeof regGate==='function')regGate()}
 function maskCPF(i){let v=onlyDigits(i.value).slice(0,11);i.value=v.replace(/(\d{3})(\d)/,'$1.$2').replace(/(\d{3})(\d)/,'$1.$2').replace(/(\d{3})(\d{1,2})$/,'$1-$2')}
 function maskCEP(i){let v=onlyDigits(i.value).slice(0,8);i.value=v.length>5?v.slice(0,5)+'-'+v.slice(5):v}
-function maskPhone(i){let v=onlyDigits(i.value);if(v.startsWith('55')&&v.length>11)v=v.slice(2);v=v.slice(0,11);i.value=v?'+55 ('+v.slice(0,2)+(v.length>=2?') ':'')+(v.length>2?v.slice(2,7):'')+(v.length>7?'-'+v.slice(7):''):''}
+function maskPhone(i){let v=onlyDigits(i.value);if(i.value.trim().startsWith('+55'))v=v.slice(2);else if(v.startsWith('55')&&v.length>11)v=v.slice(2);v=v.slice(0,11);i.value=v?'+55 ('+v.slice(0,2)+(v.length>=2?') ':'')+(v.length>2?v.slice(2,7):'')+(v.length>7?'-'+v.slice(7):''):''}
 let cepTimer=null;
 function autoCep(i){clearTimeout(cepTimer);if(onlyDigits(i.value).length===8){setHint(i,null,'Buscando seu endereço...');cepTimer=setTimeout(fillCep,350)}}
 function vField(inp){const t=inp.dataset.v,v=inp.value.trim();if(!v)return setHint(inp,null,''),false;
