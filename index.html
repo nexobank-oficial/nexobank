@@ -674,9 +674,10 @@ function renderReg(){const d=reg.data;setTimeout(()=>{document.querySelectorAll(
   <div class="field"><label>Profissão / ocupação</label><input name="occupation" required data-v="text" placeholder="Ex.: vendedor, motorista..." oninput="vField(this)" value="${esc(d.occupation||"")}"></div>
   <div class="field"><label>Renda mensal declarada (R$)</label><input name="income" type="number" min="0" step="0.01" required value="${esc(d.income||"")}"></div>
   ${regNav()}</form>`);
- if(reg.step===4)return regShell(`<form onsubmit="regNext(event,['cep','address','city','uf'])">
+ if(reg.step===4)return regShell(`<form onsubmit="regNext(event,['cep','address','number','city','uf'])">
   <div class="field"><label>CEP</label><input name="cep" id="regCep" required inputmode="numeric" data-v="cep" placeholder="00000-000" value="${esc(d.cep||"")}" oninput="maskCEP(this);vField(this);autoCep(this)"></div>
-  <div class="field"><label>Endereço e número</label><input name="address" id="regAddress" required data-v="text" placeholder="Rua, número e bairro" oninput="vField(this)" value="${esc(d.address||"")}"></div>
+  <div class="field"><label>Endereço</label><input name="address" id="regAddress" required data-v="text" placeholder="Rua e bairro" oninput="vField(this)" value="${esc(d.address||"")}"></div>
+  <div class="field"><label>Número da casa</label><input name="number" id="regNumber" required data-v="number" inputmode="numeric" placeholder="Ex.: 264" oninput="vField(this)" value="${esc(d.number||"")}"></div>
   <div class="row"><div class="field grow"><label>Cidade</label><input name="city" id="regCity" required data-v="name" oninput="vField(this)" value="${esc(d.city||"")}"></div>
   <div class="field" style="width:90px"><label>UF</label><input name="uf" id="regUf" maxlength="2" required data-v="uf" placeholder="SP" style="text-transform:uppercase" oninput="this.value=this.value.toUpperCase().replace(/[^A-Z]/g,'');vField(this)" value="${esc(d.uf||"")}"></div></div>
   ${regNav()}</form>`);
@@ -716,6 +717,7 @@ function vField(inp){const t=inp.dataset.v,v=inp.value.trim();
  if(t==='phone'){let d=onlyDigits(v);if(d.startsWith('55')&&d.length===13)d=d.slice(2);const ok=d.length===11&&d[2]==='9';setHint(inp,ok,ok?'WhatsApp conferido ✓':'Digite +55, DDD e o número com 9');return ok}
  if(t==='birth'){const a=age(v),ok=a>=18&&a<120;setHint(inp,ok,ok?'Você tem '+a+' anos ✓':'É preciso ter 18 anos ou mais');return ok}
  if(t==='cpf'){const ok=validCPF(v);setHint(inp,ok,onlyDigits(v).length<11?'Digite os 11 números do CPF':ok?'CPF válido ✓':'CPF inválido, confira os números');return ok}
+ if(t==='number'){const ok=/^\d+[A-Za-z]?$/.test(v);setHint(inp,ok,ok?'Número conferido ✓':'Digite o número da casa');return ok}
  if(t==='income'){const ok=Number(v)>0;setHint(inp,ok,ok?'Renda registrada ✓':'Informe sua renda mensal');return ok}
  if(t==='cep'){const ok=onlyDigits(v).length===8;if(!ok)setHint(inp,false,'Digite os 8 números do CEP');return ok}
  if(t==='uf'){const ok=/^[A-Z]{2}$/.test(v);setHint(inp,ok,ok?'UF conferida ✓':'Digite a sigla do estado, ex.: SP');return ok}
@@ -730,7 +732,7 @@ function regErrorBanner(msg){let b=document.querySelector('.regError');if(!b){b=
 function regGate(){const b=document.getElementById('regContinue');if(!b)return;const inputs=[...document.querySelectorAll('.regAnim [data-v]')];b.disabled=!inputs.length||!inputs.every(i=>i.closest('.field')&&i.closest('.field').classList.contains('ok'))}
 function regNav(){return `<div class="row between" style="margin-top:16px">
  <button type="button" class="btn ghost" onclick="reg.step--;renderReg()">Voltar</button><button class="btn" id="regContinue" disabled>Continuar</button></div>`}
-function regNext(e,fields){e.preventDefault();const inputs=[...e.target.querySelectorAll('[data-v]')];if(!inputs.map(i=>vField(i)).every(Boolean)){regErrorBanner('Confira os campos em vermelho antes de continuar.');const bad=e.target.querySelector('.field.bad input');if(bad)bad.focus();return toast('Confira os campos marcados antes de continuar.')}const f=new FormData(e.target);
+function regNext(e,fields){e.preventDefault();const inputs=[...e.target.querySelectorAll('[data-v]')];inputs.forEach(i=>{if(i.dataset.v==='phone')maskPhone(i);if(i.dataset.v==='cpf')maskCPF(i);if(i.dataset.v==='cep')maskCEP(i)});if(!inputs.map(i=>vField(i)).every(Boolean)){regErrorBanner('Confira os campos em vermelho antes de continuar.');const bad=e.target.querySelector('.field.bad input');if(bad)bad.focus();return toast('Confira os campos marcados antes de continuar.')}const f=new FormData(e.target);
  fields.forEach(k=>reg.data[k]=String(f.get(k)||"").trim());
  if(reg.step===2&&age(reg.data.birth)<18)return toast("É preciso ter 18 anos ou mais.");
  if(reg.step===3&&!validCPF(reg.data.cpf))return toast("CPF inválido. Confira os números.");
@@ -738,7 +740,7 @@ function regNext(e,fields){e.preventDefault();const inputs=[...e.target.querySel
 async function fillCep(){const cep=onlyDigits(document.getElementById("regCep").value);if(cep.length!==8)return;
  try{const r=await fetch("https://viacep.com.br/ws/"+cep+"/json/");const j=await r.json();const ci=document.getElementById("regCep");if(j.erro){setHint(ci,false,"CEP não encontrado, confira");return}setHint(ci,true,"Endereço encontrado ✓");
   document.getElementById("regAddress").value=(j.logradouro||"")+(j.bairro?", "+j.bairro:"");
-  document.getElementById("regCity").value=j.localidade||"";document.getElementById("regUf").value=j.uf||""}catch(e){}}
+  document.getElementById("regCity").value=j.localidade||"";document.getElementById("regUf").value=j.uf||"";["regAddress","regCity","regUf"].forEach(id=>{const el=document.getElementById(id);if(el&&el.value)vField(el)});regGate();const num=document.getElementById("regNumber");if(num&&!num.value)num.focus()}catch(e){}}
 function regFiles(ids,required){for(const id of ids){const m=getFileMeta(id);
   if(required&&!m)return toast("Envie os arquivos para continuar.");reg.files[id]=m}
  reg.step++;renderReg()}
@@ -751,11 +753,11 @@ function finishRegister(e){e.preventDefault();const inputs=[...e.target.querySel
  const docs=[["Documento",reg.files.regDoc],["Selfie",reg.files.regSelfie],["Comprovante de renda",reg.files.regIncome]]
   .filter(x=>x[1]).map(x=>({kind:x[0],...x[1]}));
  const u={id:uid("cli"),role:"client",name:d.name,email,password:String(f.get("password")),cpf,phone:d.phone,birth:d.birth,
-  mother:d.mother,occupation:d.occupation,income,address:d.address+" — "+d.city+"/"+d.uf,cep:d.cep,
+  mother:d.mother,occupation:d.occupation,income,address:d.address+", "+(d.number||"s/n")+" — "+d.city+"/"+d.uf,cep:d.cep,
   account:String(100000+db.users.length)+"-"+Math.floor(Math.random()*9+1),agency:"1050",balance:0,preapproved:pre,
   status:"pending",createdAt:today(),documents:docs,blocked:false,pixKey:cpf,bankAccount:"",emergencyLimit:0,
   emergencyUntil:"",consignado:false,scoreCheckAt:"",easyReading:false,termsAccepted:true,
-  history:[{at:today(),text:"Cadastro enviado para análise"}],addressHistory:[d.address+" — "+d.city+"/"+d.uf],
+  history:[{at:today(),text:"Cadastro enviado para análise"}],addressHistory:[d.address+", "+(d.number||"s/n")+" — "+d.city+"/"+d.uf],
   analysis:["Documento recebido","Selfie recebida","Dados conferidos","Comprovante de renda "+(reg.files.regIncome?"recebido":"não enviado")]};
  db.users.push(u);notify(u.id,"Cadastro em análise","Recebemos seu cadastro. A central fará a análise.");
  audit("Novo cadastro recebido: "+u.name);saveDB(db);
