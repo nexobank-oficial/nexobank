@@ -184,6 +184,29 @@ footer{padding:52px 0 34px;background:#fbfdff}
 .gugaEye{transform-origin:center;animation:gugaBlink 3.4s infinite}
 @keyframes gugaWave{from{transform:rotate(0)}to{transform:rotate(-28deg)}}
 .gugaArm{transform-origin:62px 44px;animation:gugaWave .6s ease-in-out infinite alternate}
+
+/* Landing verde igual referencia */
+.hero{display:none!important}
+.top{background:#fff}.top .mark{background:#0a6b3a!important}
+.top .btn{background:#0a5c33!important}.top .btn.secondary{background:#fff!important;color:#0a6b3a!important;border:2px solid #0a6b3a}
+.nexoHome{background:linear-gradient(180deg,#fff 0%,#eaf7ef 100%);overflow:hidden}
+.nhWrap{max-width:1180px;margin:auto;padding:44px 22px 0}
+.nhGrid{display:grid;grid-template-columns:1.05fr .95fr;gap:28px;align-items:center}
+.nhGrid h1{font-size:clamp(2.4rem,6vw,4.4rem);line-height:1.05;color:#10233f;margin:0 0 18px}
+.nhGrid h1 span{color:#12a150}
+.nhGrid p{font-size:1.22rem;line-height:1.55;color:#41546b}
+.nhCta{background:#0a5c33;color:#fff;border:0;border-radius:999px;padding:18px 30px;font-size:1.12rem;font-weight:800;cursor:pointer;box-shadow:0 16px 32px rgba(10,92,51,.3)}
+.nhPhoto{width:100%;border-radius:36px;box-shadow:0 28px 60px rgba(10,92,51,.25);animation:floaty 5s ease-in-out infinite}
+.nhCards{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:34px 0 18px}
+.nhCard{background:#fff;border-radius:24px;padding:24px;box-shadow:0 14px 34px rgba(16,35,63,.09);text-align:left;border:0;cursor:pointer;font:inherit}
+.nhCard .ic{font-size:2rem}.nhCard strong{display:block;font-size:1.2rem;margin:10px 0 5px;color:#10233f}.nhCard span{color:#5a6d82;line-height:1.45}
+.nhSafe{display:flex;gap:18px;align-items:center;background:#dff3e6;border-radius:24px;padding:24px;margin-bottom:34px}
+.nhSafe .shield{font-size:2.6rem}.nhSafe strong{font-size:1.25rem;color:#0a5c33}.nhSafe p{margin:4px 0 0;color:#41546b}
+.nhFoot{background:#06402a;color:#fff;border-radius:34px 34px 0 0;padding:38px 22px;text-align:center}
+.nhFoot .mark{background:#12a150}.nhFoot p{opacity:.9}
+.nhLinks{display:flex;gap:22px;justify-content:center;flex-wrap:wrap;padding:20px;background:#fff}
+.nhLinks a{color:#0a6b3a;font-weight:700;text-decoration:none}
+@media(max-width:820px){.nhGrid{grid-template-columns:1fr}.nhCards{grid-template-columns:1fr}.nhWrap{padding-top:28px}}
 </style>
 </head>
 <body>
@@ -196,7 +219,23 @@ footer{padding:52px 0 34px;background:#fbfdff}
 <button class="btn" onclick="openAuth('register')">Cadastrar</button>
 </nav></div></header>
 
-<main id="landing">
+<main id="landing"><section class="nexoHome"><div class="nhWrap">
+<div class="nhGrid"><div>
+<h1>Realize seus planos com o <span>Nexo Bank</span></h1>
+<p>Conta digital, crédito e muito mais, de forma simples, segura e 100% online.</p>
+<button class="nhCta" onclick="openAuth('register')">Abrir minha conta →</button>
+</div><img class="nhPhoto" src="assets/familia.webp" alt="Família sorrindo com cartão Nexo Bank"></div>
+<div class="nhCards">
+<button class="nhCard" onclick="openAuth('register')"><span class="ic">💳</span><strong>Conta Digital</strong><span>Gratuita e completa.</span></button>
+<button class="nhCard" onclick="openAuth('register')"><span class="ic">％</span><strong>Crédito Pessoal</strong><span>Realize seus planos com as melhores condições.</span></button>
+<button class="nhCard" onclick="openAuth('login')"><span class="ic">📱</span><strong>App Moderno</strong><span>Controle tudo na palma da mão.</span></button>
+</div>
+<div class="nhSafe"><span class="shield">🛡️</span><div><strong>Segurança que você confia</strong><p>Seus dados protegidos com tecnologia de ponta e o respaldo de um banco sólido.</p></div></div>
+</div>
+<div class="nhFoot"><span class="mark">N</span> <strong style="font-size:1.4rem">Nexo Bank</strong><p>Juntos por uma vida financeira melhor.</p></div>
+<nav class="nhLinks"><a href="#" onclick="openTerms('terms');return false">Sobre nós</a><a href="#" onclick="openAuth('login');return false">Ajuda</a><a href="#" onclick="openTerms('terms');return false">Termos de uso</a><a href="#" onclick="openTerms('privacy');return false">Privacidade</a></nav>
+</section>
+
 <section class="hero"><div class="wrap herogrid">
 <div>
 <span class="eyebrow"><i></i> Conta digital Nexo Bank</span>
