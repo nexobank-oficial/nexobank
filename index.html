@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#0757d8">
+<meta name="theme-color" content="#075c33">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -233,30 +233,94 @@ footer{padding:52px 0 34px;background:#fbfdff}
 .reviewBox b{color:#0a5c33}
 .faceCam{width:100%;max-height:340px;object-fit:cover;border-radius:22px;background:#10233f}
 .splash{position:fixed;inset:0;background:linear-gradient(160deg,#fff,#e6f7ee);z-index:200;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;transition:opacity .5s}.splash.hide{opacity:0;pointer-events:none}.loadbar{width:180px;height:6px;background:#d9efe2;border-radius:99px;overflow:hidden}.loadbar i{display:block;height:100%;width:40%;background:#0a7a43;border-radius:99px;animation:load 1.2s ease-in-out infinite alternate}@keyframes load{from{transform:translateX(0)}to{transform:translateX(150%)}}.bottomNav{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid #e3eee7;display:flex;justify-content:space-around;padding:10px 4px calc(10px + env(safe-area-inset-bottom));z-index:60}.bottomNav button{background:none;border:0;font-weight:800;color:#0a7a43;font-size:.85rem}</style>
-<style>.nexoHome{max-width:480px;margin:auto}.nhHero{display:block!important}.nhHero h1{font-size:44px;line-height:1.05;color:#0b3d2e}.nhHero h1 span{color:#12b76a;text-decoration:underline #8be04e 4px}.nhPhoto{width:100%;border-radius:24px}.nhCards{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}.nhSec{background:linear-gradient(90deg,#0b6b3a,#12b76a);color:#fff;border-radius:18px;padding:16px}.nhFoot{background:#0b3d2e;color:#fff;border-radius:24px 24px 0 0;text-align:center;padding:22px}.nhLinks{display:flex;justify-content:space-around}</style></head>
+<style>
+/* Tela inicial igual a imagem de referencia (29/12) */
+body{background:#f4faf6}
+.top{position:sticky;top:0;z-index:30;background:rgba(255,255,255,.96);border-bottom:0;box-shadow:none}
+.nxTop{max-width:480px;margin:auto;display:flex;align-items:center;gap:8px;padding:14px 16px 10px}
+.nxLogo{display:flex;align-items:center;gap:7px;font-weight:900;font-size:21px;color:#073d2b;letter-spacing:-.02em;margin-right:auto;white-space:nowrap}
+.nxMark{width:34px;height:34px;flex:none}
+.nxBtn{border-radius:999px;padding:9px 17px;font-weight:800;font-size:14px;cursor:pointer;white-space:nowrap}
+.nxBtn.out{background:#fff;color:#0a7a43;border:1.5px solid #59b984}
+.nxBtn.solid{background:#0a9b4d;color:#fff;border:1.5px solid #0a9b4d;box-shadow:0 8px 18px rgba(10,155,77,.25)}
+.nxBurger{background:none;border:0;cursor:pointer;padding:6px 2px;display:grid;gap:5px}
+.nxBurger i{display:block;width:22px;height:2.5px;border-radius:99px;background:#0a7a43}
+.nxMenu{max-width:480px;margin:auto;padding:0 16px}
+.nxMenu div{background:#fff;border:1px solid #dcefe2;border-radius:18px;padding:8px;box-shadow:0 18px 40px rgba(7,61,43,.14);display:grid}
+.nxMenu button{background:none;border:0;text-align:left;padding:12px 14px;font-weight:750;color:#073d2b;border-radius:12px;cursor:pointer}
+.nxMenu button:active{background:#eaf7ef}
+.nexoHome{max-width:480px;margin:auto;background:
+ radial-gradient(340px 240px at 108% 34%,rgba(140,224,170,.45),transparent 70%),
+ radial-gradient(300px 220px at -18% 62%,rgba(170,232,190,.35),transparent 70%),
+ linear-gradient(180deg,#ffffff 0%,#f7fcf8 55%,#eef8f1 100%);overflow:hidden}
+.nhWrap{padding:18px 18px 0!important}
+.nxHero h1{font-size:clamp(40px,11.5vw,52px);line-height:1.04;letter-spacing:-.035em;color:#073d2b;margin:6px 0 14px;font-weight:900}
+.nxHero h1 .nxGreen{color:#0a9b4d;position:relative;display:inline-block}
+.nxHero h1 .nxGreen svg{position:absolute;left:0;bottom:-9px;width:100%;height:10px}
+.nxLead{font-size:16.5px;line-height:1.45;color:#43584d;margin:0 0 20px;max-width:340px}
+.nxCtas{display:flex;gap:12px;align-items:center;margin-bottom:24px;flex-wrap:nowrap}
+.nxCta{border:0;cursor:pointer;border-radius:999px;font-weight:850;font-size:15.5px;padding:13px 18px;display:inline-flex;align-items:center;gap:10px;white-space:nowrap}
+.nxCta.main{background:linear-gradient(90deg,#0a8a44,#0aa653);color:#fff;box-shadow:0 14px 28px rgba(10,155,77,.32);padding-right:12px}
+.nxCta.main .arr{width:26px;height:26px;border-radius:50%;background:rgba(255,255,255,.22);display:grid;place-items:center;font-size:15px}
+.nxCta.more{background:#fff;color:#073d2b;box-shadow:0 10px 26px rgba(7,61,43,.14)}
+.nxCta.more .play{width:26px;height:26px;border-radius:50%;background:#0a9b4d;color:#fff;display:grid;place-items:center;font-size:11px;padding-left:2px}
+.nxPhotoWrap{position:relative}
+.nxPhoto{width:100%;aspect-ratio:1.32;object-fit:cover;object-position:center 28%;border-radius:28px;display:block;box-shadow:0 24px 48px rgba(7,61,43,.18)}
+.nxBadge{position:absolute;left:14px;bottom:16px;background:rgba(255,255,255,.97);border-radius:16px;padding:11px 16px 11px 12px;display:flex;gap:10px;align-items:center;box-shadow:0 14px 30px rgba(7,61,43,.18);font-size:13.5px;line-height:1.3;color:#234034}
+.nxBadge b{color:#073d2b}
+.nxBadge .ok{width:32px;height:32px;flex:none;border-radius:50%;background:#d9f4e2;color:#0a9b4d;display:grid;place-items:center;font-weight:900;font-size:17px}
+.nhCards{display:grid!important;grid-template-columns:1fr 1fr 1fr!important;gap:10px!important;margin:16px 0 14px!important}
+.nhCard{background:linear-gradient(180deg,#f2faf4,#e9f6ed)!important;border:0!important;border-radius:20px!important;padding:16px 13px 14px!important;box-shadow:none!important;text-align:left;cursor:pointer;font:inherit}
+.nhCard .ic{width:38px;height:38px;border-radius:12px;background:#d7f0df;display:grid;place-items:center;margin-bottom:12px}
+.nhCard .ic svg{width:22px;height:22px;stroke:#0a7a43;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.nhCard strong{display:block;font-size:14.5px;color:#073d2b;margin-bottom:5px;letter-spacing:-.01em}
+.nhCard span{display:block;font-size:12px;line-height:1.4;color:#4c6355}
+.nhCard .go{display:block;margin-top:12px;color:#0a9b4d;font-size:17px;font-weight:800}
+.nxSafe{background:linear-gradient(100deg,#075c33,#0a9b4d 78%,#25b96a);color:#fff;border-radius:20px;padding:17px 16px;display:flex;gap:12px;align-items:center;margin-bottom:16px;box-shadow:0 18px 36px rgba(7,92,51,.28)}
+.nxSafe .shield{flex:none}
+.nxSafe h3{margin:0 0 4px;font-size:15.5px;letter-spacing:-.01em}
+.nxSafe p{margin:0;font-size:11.5px;line-height:1.45;opacity:.92;max-width:170px}
+.nxSafe .mini{margin-left:auto;display:flex;flex:none}
+.nxSafe .mini div{text-align:center;font-size:9.5px;line-height:1.25;padding:0 8px;border-left:1px solid rgba(255,255,255,.35);display:grid;justify-items:center;gap:5px}
+.nxSafe .mini svg{width:19px;height:19px;stroke:#fff;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.nhFoot{background:linear-gradient(180deg,#06402a,#053524)!important;color:#fff;border-radius:28px 28px 0 0!important;text-align:center;padding:26px 16px 30px!important}
+.nxFootLogo{display:flex;justify-content:center;align-items:center;gap:8px;font-size:25px;font-weight:900;letter-spacing:-.02em}
+.nhFoot p{margin:8px 0 0;font-size:14.5px;opacity:.95}
+.nxFootLine{width:74px;height:2.5px;border-radius:99px;background:#7ed957;margin:16px auto 4px}
+.nhLinks{display:flex!important;justify-content:space-between!important;padding:14px 6px 0!important;background:transparent!important}
+.nhLinks a{color:#fff!important;font-size:13px;font-weight:650;text-decoration:none;white-space:nowrap}
+@media(max-width:380px){.nxLogo{font-size:18px}.nxBtn{padding:8px 12px;font-size:13px}.nxCta{font-size:14px;padding:12px 14px}.nhCard strong{font-size:13px}.nxSafe p{max-width:130px}}
+</style></head>
 <body><div class="splash" id="splash"><div style="font-size:1.6rem;font-weight:900;color:#0a7a43">NEXO BANK</div><div id="splashGuga"></div><h2 style="margin:0">Olá, eu sou o Guga!</h2><p class="muted" id="splashMsg">Estamos preparando sua experiência.</p><div class="loadbar"><i></i></div><p class="muted" style="letter-spacing:.15em;font-size:.75rem">SEU DINHEIRO. SUAS CONEXÕES.</p></div>
 
-<header class="top"><div class="wrap topin">
-<a class="logo" href="#" onclick="showLanding();return false"><span class="mark">N</span> Nexo Bank</a>
-<nav class="nav" id="topNav">
-<button class="btn ghost hideMobile" onclick="scrollToId('beneficios')">Benefícios</button><button class="btn ghost hideMobile" onclick="scrollToId('simulador')">Simulador</button><button class="btn ghost hideMobile" onclick="scrollToId('como')">Como funciona</button>
-<button class="btn secondary" onclick="openAuth('login')">Entrar</button>
-<button class="btn" onclick="openAuth('register')">Cadastrar</button>
-</nav></div></header>
+<header class="top"><div class="nxTop">
+<a class="nxLogo" href="#" onclick="showLanding();return false"><svg class="nxMark" viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="nxg" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#8be04e"/><stop offset=".55" stop-color="#0a9b4d"/><stop offset="1" stop-color="#075c33"/></linearGradient></defs><path fill="url(#nxg)" d="M8 40V8h7.2L32 29.6V8h8v32h-7.2L16 18.4V40z"/></svg>Nexo Bank</a>
+<button class="nxBtn out" onclick="openAuth('login')">Entrar</button>
+<button class="nxBtn solid" onclick="openAuth('register')">Cadastrar</button>
+<button class="nxBurger" aria-label="Menu" onclick="document.getElementById('nxMenu').classList.toggle('hidden')"><i></i><i></i><i></i></button>
+</div><div class="nxMenu hidden" id="nxMenu"><div>
+<button onclick="openInfo('sobre')">Sobre nós</button>
+<button onclick="openInfo('ajuda')">Ajuda</button>
+<button onclick="openTerms('terms')">Termos de uso</button>
+<button onclick="openTerms('privacy')">Privacidade</button>
+</div></div></header>
 
 <main id="landing"><section class="nexoHome"><div class="nhWrap">
-<h1>Realize seus<br>planos com o<br><span>Nexo Bank</span></h1>
-<p>Conta digital, crédito e um app completo<br>para você viver sem complicação.</p>
-<button class="nhCta" onclick="openAuth('register')">Abrir minha conta →</button> <button class="nhCta" style="background:#fff;color:#0b6b3a" onclick="openInfo('sobre')">▶ Saiba mais</button>
-<div style="position:relative"><img class="nhPhoto" src="assets/familia.webp" alt="Família"><div style="position:absolute;left:14px;bottom:14px;background:#fff;border-radius:14px;padding:10px 14px">✓ Conta aberta em<br><strong>poucos minutos</strong></div></div>
+<div class="nxHero">
+<h1>Realize seus<br>planos com o<br><span class="nxGreen">Nexo Bank<svg viewBox="0 0 300 12" preserveAspectRatio="none"><path d="M3 9 C 90 2, 210 2, 297 7" stroke="#7ed957" stroke-width="5" fill="none" stroke-linecap="round"/></svg></span></h1>
+<p class="nxLead">Conta digital, crédito e um app completo para você viver sem complicação.</p>
+<div class="nxCtas"><button class="nxCta main" onclick="openAuth('register')">Abrir minha conta <span class="arr">→</span></button><button class="nxCta more" onclick="openInfo('sobre')"><span class="play">▶</span> Saiba mais</button></div>
+</div>
+<div class="nxPhotoWrap"><img class="nxPhoto" src="assets/familia.webp" alt="Família sorrindo com cartão Nexo Bank"><div class="nxBadge"><span class="ok">✓</span><span>Conta aberta em<br><b>poucos minutos</b></span></div></div>
 <div class="nhCards">
-<button class="nhCard" onclick="openAuth('register')"><strong>Conta Digital</strong><span>Gratuita e sem burocracia →</span></button>
-<button class="nhCard" onclick="openAuth('register')"><strong>Crédito Pessoal</strong><span>Até R$ 20 mil para você →</span></button>
-<button class="nhCard" onclick="openAuth('login')"><strong>App Moderno</strong><span>Simples, rápido e seguro →</span></button>
+<button class="nhCard" onclick="openAuth('register')"><span class="ic"><svg viewBox="0 0 24 24"><path d="M4 7a2 2 0 0 1 2-2h12v3"/><path d="M4 7v10a2 2 0 0 0 2 2h14a1 1 0 0 0 1-1v-7a1 1 0 0 0-1-1H6a2 2 0 0 1-2-2z"/><circle cx="16.5" cy="14.5" r=".6" fill="#0a7a43"/></svg></span><strong>Conta Digital</strong><span>Gratuita e sem burocracia</span><span class="go">→</span></button>
+<button class="nhCard" onclick="openAuth('register')"><span class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="7" r="3.2"/><path d="M12 4.8v4.4M13.4 6.1c-.4-.5-2.4-.6-2.4.6 0 1.5 2.8.8 2.8 2 0 1.2-2.2 1.1-2.8.4"/><path d="M3 17.5c3-1.8 6-2.2 9-.8l4.5 2c1.6.7 3.4-.2 4-1.7"/></svg></span><strong>Crédito Pessoal</strong><span>Até R$ 20 mil para você</span><span class="go">→</span></button>
+<button class="nhCard" onclick="openAuth('login')"><span class="ic"><svg viewBox="0 0 24 24"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M10.5 18.8h3"/></svg></span><strong>App Moderno</strong><span>Simples, rápido e seguro</span><span class="go">→</span></button>
 </div>
-<div class="nhSafe"><div><strong>🛡️ Segurança em primeiro lugar</strong><p>Seus dados protegidos com criptografia de ponta a ponta.</p></div><div>🔒 Dados protegidos · Biometria · Compra segura</div></div>
+<div class="nxSafe"><svg class="shield" width="34" height="38" viewBox="0 0 24 27"><path d="M12 2l8 3v7c0 6-3.4 10.4-8 13C7.4 22.4 4 18 4 12V5z" fill="none" stroke="#fff" stroke-width="1.8"/><path d="M8.5 12.5l2.4 2.4 4.6-5" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg><div><h3>Segurança em primeiro lugar</h3><p>Seus dados protegidos com criptografia de ponta a ponta.</p></div>
+<div class="mini"><div><svg viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>Dados<br>protegidos</div><div><svg viewBox="0 0 24 24"><path d="M6 10a6 6 0 0 1 12 0v4a8 8 0 0 1-1.5 4.7M9 10a3 3 0 0 1 6 0v5a6 6 0 0 1-1 3.4M12 10v6"/></svg>Biometria</div><div><svg viewBox="0 0 24 24"><path d="M12 3l7 2.6V12c0 5-2.9 8.6-7 10.6C7.9 20.6 5 17 5 12V5.6z"/><path d="M9 12l2 2 4-4.4"/></svg>Compra<br>segura</div></div></div>
 </div>
-<div class="nhFoot"><strong style="font-size:1.6rem">N Nexo Bank</strong><p>Juntos por uma vida financeira melhor</p>
+<div class="nhFoot"><div class="nxFootLogo"><svg class="nxMark" viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="nxg" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#8be04e"/><stop offset=".55" stop-color="#0a9b4d"/><stop offset="1" stop-color="#075c33"/></linearGradient></defs><path fill="url(#nxg)" d="M8 40V8h7.2L32 29.6V8h8v32h-7.2L16 18.4V40z"/></svg>Nexo Bank</div><p>Juntos por uma vida financeira melhor</p><div class="nxFootLine"></div>
 <nav class="nhLinks"><a href="#" onclick="openInfo('sobre');return false">Sobre nós</a><a href="#" onclick="openInfo('ajuda');return false">Ajuda</a><a href="#" onclick="openTerms('terms');return false">Termos de uso</a><a href="#" onclick="openTerms('privacy');return false">Privacidade</a></nav></div>
 </section>
 
@@ -1479,7 +1543,7 @@ if(me())enterApp();
 
 
 <script>
-if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}))}
+if('serviceWorker' in navigator){window.addEventListener('load',()=>{navigator.serviceWorker.register('/sw.js').then(r=>r.update()).catch(()=>{});navigator.serviceWorker.addEventListener('controllerchange',()=>{if(sessionStorage.getItem('nxReload'))return;sessionStorage.setItem('nxReload','1');location.reload()})})}
 let deferredInstall=null;
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredInstall=e;showInstall()});
 function showInstall(){
@@ -1494,5 +1558,5 @@ const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent);
 const standalone=window.matchMedia('(display-mode: standalone)').matches||navigator.standalone;
 if(isIOS&&!standalone){window.addEventListener('load',()=>setTimeout(showInstall,1200))}
 </script>
-<script>setTimeout(function(){var sp=document.getElementById("splash");if(sp){sp.classList.add("hide");setTimeout(function(){sp.remove()},600)}},10000);document.getElementById("splash").addEventListener("click",function(){this.classList.add("hide")});</script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script>window.NEXO_SUPABASE=window.supabase?window.supabase.createClient("https://yjrrqtclotnebhhvoejy.supabase.co","sb_publishable_uNZJcoAvWut6FaVzyVlUHQ_7P9EGh7q"):null;if(window.NEXO_SUPABASE){window.NEXO_SUPABASE.auth.getSession().then(function(r){console.log("Nexo Supabase conectado",!!r.data.session)})}</script><script>window.nexoCnpj=function(cnpj){return fetch("https://brasilapi.com.br/api/cnpj/v1/"+cnpj.replace(/\D/g,"")).then(function(r){return r.json()})}</script><script>window.nexoCidades=function(uf){return fetch("https://servicodados.ibge.gov.br/api/v1/localidades/estados/"+uf+"/municipios").then(function(r){return r.json()})};window.nexoFeriados=function(ano){return fetch("https://brasilapi.com.br/api/feriados/v1/"+ano).then(function(r){return r.json()})}</script><script>window.nexoBancos=function(){return fetch("https://brasilapi.com.br/api/banks/v1").then(function(r){return r.json()})}</script><script>function openInfo(k){const T={sobre:['Sobre nós','O Nexo Bank nasceu para ser o banco de quem precisa de crédito de verdade, sem burocracia e sem letra miúda escondida. Aqui você abre sua conta pelo celular, confirma seu e-mail com código, envia seus documentos com segurança e acompanha tudo em tempo real. Nosso crédito é pensado para a sua realidade: análise justa, proposta clara, contrato digital e atendimento humano da central em cada etapa. Juntos por uma vida financeira melhor.'],ajuda:['Ajuda','Precisa de ajuda? O Guga te atende dentro do app a qualquer hora e, quando precisar, chama a central para você. Você também pode falar pelo e-mail nexobankoficial@gmail.com. Nunca pedimos sua senha ou código por e-mail, telefone ou WhatsApp. Se alguém pedir, não passe e avise a central imediatamente.'],termos:['Termos de uso','Ao usar o Nexo Bank, você concorda com as regras da conta digital e do crédito pessoal: cadastro com dados verdadeiros, confirmação por código, análise de crédito, contrato digital assinado, parcelas com vencimento definido, juros e encargos mostrados antes da contratação e pagamento somente pelos canais oficiais do app. A liberação do valor é feita pela central após conferência do contrato.'],priv:['Privacidade','Seus dados são protegidos conforme a LGPD e usados somente para cadastro, análise de crédito, segurança e comunicações do seu empréstimo, como avisos de vencimento e pagamento. Não vendemos seus dados. Você pode pedir acesso, correção ou exclusão dos seus dados pela central a qualquer momento.']};const t=T[k];showModal('<h2>'+t[0]+'</h2><p style="line-height:1.7">'+t[1]+'</p><button class="btn" onclick="closeModal()">Entendi</button>')}</script></body>
+<script>setTimeout(function(){var sp=document.getElementById("splash");if(sp){sp.classList.add("hide");setTimeout(function(){sp.remove()},600)}},900);document.getElementById("splash").addEventListener("click",function(){this.classList.add("hide")});</script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script>window.NEXO_SUPABASE=window.supabase?window.supabase.createClient("https://yjrrqtclotnebhhvoejy.supabase.co","sb_publishable_uNZJcoAvWut6FaVzyVlUHQ_7P9EGh7q"):null;if(window.NEXO_SUPABASE){window.NEXO_SUPABASE.auth.getSession().then(function(r){console.log("Nexo Supabase conectado",!!r.data.session)})}</script><script>window.nexoCnpj=function(cnpj){return fetch("https://brasilapi.com.br/api/cnpj/v1/"+cnpj.replace(/\D/g,"")).then(function(r){return r.json()})}</script><script>window.nexoCidades=function(uf){return fetch("https://servicodados.ibge.gov.br/api/v1/localidades/estados/"+uf+"/municipios").then(function(r){return r.json()})};window.nexoFeriados=function(ano){return fetch("https://brasilapi.com.br/api/feriados/v1/"+ano).then(function(r){return r.json()})}</script><script>window.nexoBancos=function(){return fetch("https://brasilapi.com.br/api/banks/v1").then(function(r){return r.json()})}</script><script>function openInfo(k){const T={sobre:['Sobre nós','O Nexo Bank nasceu para ser o banco de quem precisa de crédito de verdade, sem burocracia e sem letra miúda escondida. Aqui você abre sua conta pelo celular, confirma seu e-mail com código, envia seus documentos com segurança e acompanha tudo em tempo real. Nosso crédito é pensado para a sua realidade: análise justa, proposta clara, contrato digital e atendimento humano da central em cada etapa. Juntos por uma vida financeira melhor.'],ajuda:['Ajuda','Precisa de ajuda? O Guga te atende dentro do app a qualquer hora e, quando precisar, chama a central para você. Você também pode falar pelo e-mail nexobankoficial@gmail.com. Nunca pedimos sua senha ou código por e-mail, telefone ou WhatsApp. Se alguém pedir, não passe e avise a central imediatamente.'],termos:['Termos de uso','Ao usar o Nexo Bank, você concorda com as regras da conta digital e do crédito pessoal: cadastro com dados verdadeiros, confirmação por código, análise de crédito, contrato digital assinado, parcelas com vencimento definido, juros e encargos mostrados antes da contratação e pagamento somente pelos canais oficiais do app. A liberação do valor é feita pela central após conferência do contrato.'],priv:['Privacidade','Seus dados são protegidos conforme a LGPD e usados somente para cadastro, análise de crédito, segurança e comunicações do seu empréstimo, como avisos de vencimento e pagamento. Não vendemos seus dados. Você pode pedir acesso, correção ou exclusão dos seus dados pela central a qualquer momento.']};const t=T[k];showModal('<h2>'+t[0]+'</h2><p style="line-height:1.7">'+t[1]+'</p><button class="btn" onclick="closeModal()">Entendi</button>')}</script></body>
 </html>
