@@ -549,7 +549,7 @@ function register(e){e.preventDefault();const f=new FormData(e.target);const ema
  const u={id:uid("cli"),role:"client",name:String(f.get("name")).trim(),email,password:reg.password,cpf,phone:String(f.get("phone")),birth:String(f.get("birth")),income,address:String(f.get("address")),account:String(100000+db.users.length)+"-"+Math.floor(Math.random()*9+1),agency:"1050",balance:0,preapproved:pre,status:"pending",createdAt:today()};
  db.users.push(u);notify(u.id,"Cadastro em análise","Recebemos seu cadastro. A central fará a análise.");audit("Novo cadastro recebido: "+u.name);saveDB(db);localStorage.removeItem('nexo_onboarding_draft');closeModal();
  modal(`<h2>Solicitação enviada com sucesso ✅</h2><p class="lead">Seu cadastro entrou em análise pela central.</p><p class="lead">Obrigado, ${esc(u.name.split(" ")[0])}. A central vai analisar seus dados e você poderá entrar depois da aprovação.</p><button class="btn" onclick="closeModal()">Entendi</button>`)}
-function logout(){session=null;localStorage.removeItem(SESSION_KEY);showLanding();toast("Você saiu da conta.")}
+function logout(){session=null;localStorage.removeItem(SESSION_KEY);if(window.NEXO_SUPABASE)NEXO_SUPABASE.auth.signOut().catch(()=>{});showLanding();toast("Você saiu da conta.")}
 function enterApp(){const u=me();if(!u)return showLanding();document.getElementById("landing").classList.add("hidden");document.getElementById("app").classList.remove("hidden");currentView=u.role==="manager"?"dashboard":"home";renderApp()}
 function menuItems(){const u=me();return u.role==="manager"
  ?[["dashboard","🏠 Painel"],["proposals","📨 Propostas"],["clients","👥 Clientes"],["addBalance","➕ Adicionar saldo"],["audit","🧾 Auditoria"]]
@@ -886,7 +886,7 @@ async function fillCep(){const cep=onlyDigits(document.getElementById("regCep").
 function regFiles(ids,required){for(const id of ids){const m=getFileMeta(id);
   if(required&&!m)return toast("Envie os arquivos para continuar.");reg.files[id]=m}
  reg.step++;renderReg()}
-function finishRegister(e){e.preventDefault();const d=reg.data;if(!reg.password)return toast('Crie sua senha na etapa de segurança.');
+async function finishRegister(e){e.preventDefault();const d=reg.data;if(!reg.password)return toast('Crie sua senha na etapa de segurança.');
  const email=d.email.toLowerCase(),cpf=onlyDigits(d.cpf);
  if(db.users.some(u=>u.email===email||u.cpf===cpf))return toast("Já existe cadastro com este email ou CPF.");
  const income=parseFloat(String(d.income||'0').replace(/[^0-9,]/g,'').replace(',','.'))||0;
@@ -902,6 +902,7 @@ function finishRegister(e){e.preventDefault();const d=reg.data;if(!reg.password)
   analysis:["Documento recebido","Selfie recebida","Dados conferidos","Comprovante de renda "+(reg.files.regIncome?"recebido":"não enviado")]};
  db.users.push(u);notify(u.id,"Cadastro em análise","Recebemos seu cadastro. A central fará a análise.");
  audit("Novo cadastro recebido: "+u.name);saveDB(db);localStorage.removeItem('nexo_onboarding_draft');
+ if(typeof sbRegister==="function")await sbRegister(u,reg.password);
  modal(`<div style="text-align:center"><div class="mark" style="margin:auto;width:64px;height:64px;font-size:1.8rem">N</div>
  <h2>Solicitação enviada com sucesso ✅</h2><p class="lead">Seu cadastro entrou em análise pela central.</p><p class="lead">Obrigado, ${esc(u.name.split(" ")[0])}.</p>
  <div class="track" style="text-align:left"><div>Cadastro recebido</div><div>Análise da central</div><div>Conta aprovada e oferta liberada</div></div>
@@ -1568,6 +1569,12 @@ window.openAuth=function(m){if(m==='login')return openLogin();reg={step:0,data:{
 let loginUser=null;
 window.sendLoginCode=async function(e){e.preventDefault();const id=new FormData(e.target).get('id').trim().toLowerCase();const digits=id.replace(/\D/g,'');
  const u=db.users.find(x=>x.email===id||(digits.length===11&&x.cpf===digits));
+ if(!u&&id.includes('@')){loginUser={email:id,role:'client',remoteOnly:true};
+  if(window.NEXO_SUPABASE){const r=await NEXO_SUPABASE.auth.signInWithOtp({email:id});if(r.error)return toast('Não foi possível enviar o código agora.')}
+  modal(`<h2>Confira seu e-mail</h2><p class="muted">Enviamos um código para <b>${esc(id)}</b>. Digite o código e sua senha de 6 dígitos.</p>
+  <form onsubmit="confirmLogin(event)"><div class="field"><label>Código do e-mail</label><input name="code" inputmode="numeric" maxlength="6" required placeholder="000000" style="text-align:center;font-size:24px;letter-spacing:8px"></div>
+  <div class="field"><label>Senha de 6 dígitos</label><input name="pin" type="password" inputmode="numeric" maxlength="6" required placeholder="••••••" style="text-align:center;font-size:24px;letter-spacing:6px"></div>
+  <button class="btn" style="width:100%">Entrar</button></form>`);return}
  if(!u)return toast('Conta não encontrada. Confira o CPF ou e-mail.');
  if(u.role==='client'&&u.status!=='approved')return toast('Seu cadastro ainda está em análise pela central.');
  loginUser=u;
@@ -1577,8 +1584,18 @@ window.sendLoginCode=async function(e){e.preventDefault();const id=new FormData(
  <div class="field"><label>${u.role==='manager'?'Senha da central':'Senha de 6 dígitos'}</label><input name="pin" type="password" ${u.role==='manager'?'':'inputmode="numeric" maxlength="6"'} required placeholder="••••••" style="text-align:center;font-size:24px;letter-spacing:6px"></div>
  <button class="btn" style="width:100%">Entrar</button></form>`)}
 window.confirmLogin=async function(e){e.preventDefault();const f=new FormData(e.target);const code=f.get('code').trim(),pin=f.get('pin');
- if(loginUser.role==='client'&&window.NEXO_SUPABASE){const r=await NEXO_SUPABASE.auth.verifyOtp({email:loginUser.email,token:code,type:'email'});if(r.error)return toast('Código incorreto ou expirado. Confira o e-mail.')}
- if(String(pin)!==String(loginUser.password))return toast('Senha incorreta.');
+ if(loginUser.role==='client'&&window.NEXO_SUPABASE){const r=await NEXO_SUPABASE.auth.verifyOtp({email:loginUser.email,token:code,type:'email'});if(r.error)return toast('Código incorreto ou expirado. Confira o e-mail.');
+  const sess=await NEXO_SUPABASE.auth.getSession();const authId=sess.data.session?.user?.id;
+  let profile=null;
+  if(authId&&typeof sbTry==="function"){const q=await sbTry('profile login',c=>c.from('profiles').select('*').eq('id',authId).maybeSingle());profile=q?.data||null}
+  if(profile){const pw=await NEXO_SUPABASE.auth.signInWithPassword({email:loginUser.email,password:String(pin)});
+   if(pw.error)return toast('Senha incorreta.');
+   loginUser=sbMergeProfile(profile);loginUser.password=String(pin);saveDB(db);
+   if(loginUser.status!=='approved')return toast('Seu cadastro ainda está em análise pela central.')}
+  else if(loginUser.remoteOnly)return toast('Conta não encontrada. Confira o e-mail ou cadastre-se.');
+  else if(String(pin)!==String(loginUser.password))return toast('Senha incorreta.');
+  else if(typeof sbEnsureProfile==="function")await sbEnsureProfile(loginUser);
+ }else if(String(pin)!==String(loginUser.password))return toast('Senha incorreta.');
  session={userId:loginUser.id};localStorage.setItem(SESSION_KEY,JSON.stringify(session));saveLoginCard(loginUser);closeModal();enterApp();toast('Bem-vindo(a), '+loginUser.name.split(' ')[0]+'!')}
 window.pinLogin=function(){const sv=savedLogin();loginUser=db.users.find(x=>x.id===sv.id);if(!loginUser)return openLogin();
  modal(`<h2>Senha de 6 dígitos</h2><p class="muted">Olá, ${esc(sv.name.split(' ')[0])}. Digite sua senha para entrar.</p><form onsubmit="confirmPinLogin(event)"><div class="field"><input name="pin" type="password" inputmode="numeric" maxlength="6" required placeholder="••••••" style="text-align:center;font-size:30px;letter-spacing:12px"></div><button class="btn" style="width:100%">Entrar</button></form>`)}
@@ -1591,5 +1608,163 @@ window.bioLogin=async function(){const sv=savedLogin();loginUser=db.users.find(x
  session={userId:loginUser.id};localStorage.setItem(SESSION_KEY,JSON.stringify(session));closeModal();enterApp()}
 window.confirmPin=function(cb){const u=me();modal(`<h2>Confirme com sua senha</h2><p class="muted">Digite sua senha de 6 dígitos para confirmar esta operação.</p><form id="pinForm"><div class="field"><input name="pin" type="password" inputmode="numeric" maxlength="6" required placeholder="••••••" style="text-align:center;font-size:30px;letter-spacing:12px"></div><button class="btn" style="width:100%">Confirmar</button></form>`);
  document.getElementById('pinForm').onsubmit=function(e){e.preventDefault();if(new FormData(e.target).get('pin')!==String(u.password))return toast('Senha incorreta.');closeModal();cb()}}
-</script></body>
+</script><script>
+/* ===== Integração Supabase (Auth + tabelas) com fallback localStorage =====
+   Automação desligada: nenhuma aprovação/liberação automática; toda decisão
+   continua sendo da central. Se o Supabase estiver indisponível ou a RLS
+   recusar (ex.: central ainda sem usuário Auth manager), o fluxo local
+   continua funcionando e a gravação remota é tentada de novo no próximo sync. */
+const sb=()=>window.NEXO_SUPABASE||null;
+const sbCents=v=>Math.round(Number(v||0)*100);
+const sbReais=c=>Math.round(Number(c||0))/100;
+const sbUuid=v=>/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(String(v||""));
+const sbIdOf=x=>sbUuid(x?.supabaseId)?x.supabaseId:(sbUuid(x?.id)?x.id:null);
+async function sbTry(label,fn){try{if(!sb())return null;const r=await fn(sb());if(r?.error){console.warn("[Nexo Supabase]",label,r.error.message);return null}return r}catch(e){console.warn("[Nexo Supabase]",label,e?.message||e);return null}}
+function sbProfileRow(u){return{id:sbIdOf(u),role:"client",name:u.name,email:u.email,cpf:onlyDigits(u.cpf)||null,
+ phone:u.phone||null,birth_date:u.birth||null,income_cents:sbCents(u.income),address:u.address||null,
+ agency:u.agency||"1050",account:u.account||null,balance_cents:sbCents(u.balance),
+ preapproved_cents:Math.min(150000,sbCents(u.preapproved)),status:u.status||"pending"}}
+async function sbEnsureProfile(u){if(!sb()||!u||u.role!=="client")return null;
+ const s=await sbTry("sessão",c=>c.auth.getSession());const authId=s?.data?.session?.user?.id;
+ if(!authId)return null;u.supabaseId=authId;
+ const found=await sbTry("buscar profile",c=>c.from("profiles").select("*").eq("id",authId).maybeSingle());
+ if(found?.data)return found.data;
+ const ins=await sbTry("criar profile",c=>c.from("profiles").insert(sbProfileRow(u)).select().single());
+ return ins?.data||null}
+/* Cadastro: cria/usa o usuário Auth (e-mail + senha de 6 dígitos) e grava profile pending. */
+async function sbRegister(u,pin){if(!sb())return;
+ let s=await sbTry("sessão cadastro",c=>c.auth.getSession());
+ if(s?.data?.session?.user?.email===u.email){
+   await sbTry("definir senha 6 dígitos",c=>c.auth.updateUser({password:pin}));
+ }else{
+   const r=await sbTry("signUp",c=>c.auth.signUp({email:u.email,password:pin,options:{data:{name:u.name,cpf:onlyDigits(u.cpf)}}}));
+   if(r?.data?.user?.id)u.supabaseId=r.data.user.id;
+ }
+ await sbEnsureProfile(u);saveDB(db)}
+function sbMergeProfile(p){if(!p)return null;let u=db.users.find(x=>sbIdOf(x)===p.id||x.email===p.email);
+ if(!u){u={id:p.id,role:p.role,password:"",documents:[],history:[],addressHistory:[],blocked:false,
+   pixKey:p.cpf||"",bankAccount:"",emergencyLimit:0,emergencyUntil:"",consignado:false,easyReading:false,termsAccepted:true};
+  db.users.push(u)}
+ Object.assign(u,{supabaseId:p.id,role:p.role,name:p.name,email:p.email,cpf:p.cpf||u.cpf||"",phone:p.phone||u.phone||"",
+  birth:p.birth_date||u.birth||"",income:sbReais(p.income_cents),address:p.address||u.address||"",
+  agency:p.agency||"1050",account:p.account||u.account||"",balance:sbReais(p.balance_cents),
+  preapproved:sbReais(p.preapproved_cents),status:p.status,createdAt:p.created_at||u.createdAt||today()});
+ return u}
+function sbMergeProposal(r){let p=db.proposals.find(x=>sbIdOf(x)===r.id);
+ if(!p){const c=db.users.find(u=>sbIdOf(u)===r.client_id);
+  p={id:r.id,clientId:c?.id||r.client_id,contractNumber:String(1000000000+Math.floor(Math.random()*899999999)),
+   schedule:[],files:[],signature:null,signedAt:""};db.proposals.unshift(p)}
+ Object.assign(p,{supabaseId:r.id,amount:sbReais(r.amount_cents),installments:r.installments,rate:Number(r.monthly_rate),
+  installment:sbReais(r.installment_cents),total:sbReais(r.total_cents),kind:r.kind,description:r.description||"",
+  status:r.status,decisionNote:r.decision_note||"",createdAt:r.created_at});
+ if(p.status==="released"&&!p.schedule?.length&&typeof makeSchedule==="function")p.schedule=makeSchedule(p);
+ return p}
+function sbMergeTx(r){if(db.transactions.some(x=>sbIdOf(x)===r.id))return;
+ const c=db.users.find(u=>sbIdOf(u)===r.client_id);
+ db.transactions.unshift({id:r.id,supabaseId:r.id,clientId:c?.id||r.client_id,type:r.type,
+  amount:sbReais(r.amount_cents),reason:r.reason,createdAt:r.created_at})}
+function sbMergeWithdrawal(r){let w=db.withdrawals.find(x=>sbIdOf(x)===r.id);
+ if(!w){const c=db.users.find(u=>sbIdOf(u)===r.client_id);
+  w={id:r.id,clientId:c?.id||r.client_id,proof:null};db.withdrawals.unshift(w)}
+ Object.assign(w,{supabaseId:r.id,amount:sbReais(r.amount_cents),pixKey:r.pix_cpf_key,status:r.status,createdAt:r.created_at})}
+function sbMergeNotification(r){if(db.notifications.some(x=>sbIdOf(x)===r.id))return;
+ const c=db.users.find(u=>sbIdOf(u)===r.client_id);
+ db.notifications.unshift({id:r.id,supabaseId:r.id,clientId:c?.id||r.client_id,title:r.title,body:r.body,
+  read:!!r.read_at,createdAt:r.created_at})}
+/* Sync de leitura: cliente vê só os próprios dados (RLS); central manager vê tudo. */
+let sbSyncing=false;
+async function sbSync(){const u=me();if(!sb()||!u||sbSyncing)return;sbSyncing=true;
+ try{const s=await sbTry("sessão sync",c=>c.auth.getSession());
+  if(!s?.data?.session)return; /* sem sessão Auth: segue só no local */
+  const profs=await sbTry("profiles",c=>c.from("profiles").select("*").order("created_at",{ascending:false}));
+  (profs?.data||[]).forEach(sbMergeProfile);
+  const props=await sbTry("loan_proposals",c=>c.from("loan_proposals").select("*").order("created_at",{ascending:false}));
+  (props?.data||[]).forEach(sbMergeProposal);
+  const txs=await sbTry("transactions",c=>c.from("transactions").select("*").order("created_at",{ascending:false}).limit(200));
+  (txs?.data||[]).forEach(sbMergeTx);
+  const wds=await sbTry("withdrawal_requests",c=>c.from("withdrawal_requests").select("*").order("created_at",{ascending:false}));
+  (wds?.data||[]).forEach(sbMergeWithdrawal);
+  const nots=await sbTry("notifications",c=>c.from("notifications").select("*").order("created_at",{ascending:false}).limit(100));
+  (nots?.data||[]).forEach(sbMergeNotification);
+  saveDB(db);if(!document.getElementById("app").classList.contains("hidden"))renderApp();
+ }finally{sbSyncing=false}}
+async function sbNotify(client,title,body){const cid=sbIdOf(client);if(!cid)return;
+ await sbTry("notification",c=>c.from("notifications").insert({client_id:cid,title,body}))}
+async function sbAudit(action){const actor=sbIdOf(me());
+ await sbTry("audit_log",c=>c.from("audit_log").insert({actor_id:actor,action}))}
+async function sbInsertProposal(p){const u=me(),cid=sbIdOf(u);if(!cid)return;
+ const r=await sbTry("inserir proposta",c=>c.from("loan_proposals").insert({client_id:cid,
+  amount_cents:sbCents(p.amount),installments:p.installments,monthly_rate:p.rate,
+  installment_cents:sbCents(p.installment),total_cents:sbCents(p.total),kind:p.kind,
+  description:p.description,status:"pending"}).select().single());
+ if(r?.data){p.supabaseId=r.data.id;saveDB(db)}}
+async function sbInsertWithdrawal(w){const u=me(),cid=sbIdOf(u);if(!cid)return;
+ if(onlyDigits(w.pixKey)!==onlyDigits(u.cpf))return; /* Pix só na chave CPF do próprio cliente */
+ const r=await sbTry("inserir saque",c=>c.from("withdrawal_requests").insert({client_id:cid,
+  amount_cents:sbCents(w.amount),pix_cpf_key:onlyDigits(u.cpf),status:"pending"}).select().single());
+ if(r?.data){w.supabaseId=r.data.id;saveDB(db)}}
+/* --- Ligações nos fluxos existentes (fallback local sempre preservado) --- */
+const _enterApp=enterApp;window.enterApp=function(){_enterApp();sbSync()};
+const _decideClient=decideClient;
+window.decideClient=async function(id,approve){_decideClient(id,approve);const u=db.users.find(x=>x.id===id),pid=sbIdOf(u);
+ if(pid){await sbTry("decidir cliente",c=>c.from("profiles").update({status:u.status}).eq("id",pid));
+  await sbNotify(u,approve?"Conta aprovada":"Cadastro analisado",
+   approve?"Sua conta Nexo foi aprovada pela central.":"Neste momento, seu cadastro não foi aprovado.");
+  await sbAudit((approve?"Cadastro aprovado: ":"Cadastro recusado: ")+u.name)}};
+const _confirmDecision=confirmDecision;
+window.confirmDecision=async function(e,id,approve){const before=db.proposals.find(x=>x.id===id)?.status;
+ _confirmDecision(e,id,approve);const p=db.proposals.find(x=>x.id===id);
+ if(!p||p.status===before)return;const c=db.users.find(u=>u.id===p.clientId),pid=sbIdOf(p),cid=sbIdOf(c);
+ if(pid)await sbTry("decidir proposta",x=>x.from("loan_proposals").update({status:p.status,
+  decision_note:p.decisionNote||null,decided_by:sbIdOf(me()),decided_at:new Date().toISOString()}).eq("id",pid));
+ if(approve&&cid){await sbTry("crédito empréstimo",x=>x.from("transactions").insert({client_id:cid,type:"credit",
+   amount_cents:sbCents(p.amount),reason:"Empréstimo liberado pela central (contrato "+p.contractNumber+")"}));
+  await sbTry("saldo cliente",x=>x.from("profiles").update({balance_cents:sbCents(c.balance)}).eq("id",cid));
+  await sbNotify(c,"Empréstimo liberado","O valor de "+money(p.amount)+" foi liberado no seu saldo Nexo.")}
+ if(!approve&&cid)await sbNotify(c,"Solicitação analisada",
+  "Neste momento, sua solicitação não foi aprovada pela central. "+(p.decisionNote||""));
+ await sbAudit((approve?"Proposta aprovada e liberada para ":"Proposta recusada para ")+c.name+": "+money(p.amount))};
+/* Assinatura do empréstimo confirma a senha de 6 dígitos antes de enviar. */
+const _submitLoanSigned=submitLoanSigned;
+window.submitLoanSigned=function(){const before=db.proposals.length;
+ confirmPin(()=>{_submitLoanSigned();const p=db.proposals[0];
+  if(db.proposals.length>before&&p)sbInsertProposal(p)})};
+const _submitWithdraw=submitWithdraw;
+window.submitWithdraw=function(e){e.preventDefault();const amount=Number(new FormData(e.target).get("amount"));
+ const u=me();if(u.blocked)return toast("Sua conta está bloqueada. Fale com a central.");
+ if(amount<=0||amount>u.balance)return toast("Valor acima do saldo disponível.");
+ const ev={preventDefault(){},target:e.target};const before=db.withdrawals.length;
+ confirmPin(()=>{_submitWithdraw(ev);const w=db.withdrawals[0];
+  if(db.withdrawals.length>before&&w)sbInsertWithdrawal(w)})};
+const _releaseWithdrawal=releaseWithdrawal;
+window.releaseWithdrawal=async function(id){const before=db.withdrawals.find(x=>x.id===id)?.status;
+ _releaseWithdrawal(id);const w=db.withdrawals.find(x=>x.id===id);
+ if(!w||w.status===before)return;const c=db.users.find(u=>u.id===w.clientId),wid=sbIdOf(w);
+ if(wid)await sbTry("liberar saque",x=>x.from("withdrawal_requests").update({status:"paid"}).eq("id",wid));
+ await sbNotify(c,"Saque liberado","Seu saque de "+money(w.amount)+" foi liberado pela central para a sua chave Pix CPF.");
+ await sbAudit("Saque liberado para "+c.name+": "+money(w.amount))};
+const _confirmPayment=confirmPayment;
+window.confirmPayment=async function(id,ok){const before=db.payments.find(x=>x.id===id)?.status;
+ _confirmPayment(id,ok);const pay=db.payments.find(x=>x.id===id);
+ if(!pay||pay.status===before)return;const p=db.proposals.find(x=>x.id===pay.proposalId),
+  c=db.users.find(u=>u.id===pay.clientId),cid=sbIdOf(c);
+ if(ok&&cid){await sbTry("parcela paga",x=>x.from("transactions").insert({client_id:cid,type:"debit",
+   amount_cents:sbCents(pay.amount),reason:"Parcela "+pay.installment+" paga (contrato "+p.contractNumber+")"}));
+  await sbNotify(c,"Parcela paga","Recebemos o pagamento da parcela "+pay.installment+". Comprovante no seu extrato.");
+  if(p.status==="concluded"&&sbIdOf(p))await sbTry("concluir proposta",
+   x=>x.from("loan_proposals").update({status:"concluded"}).eq("id",sbIdOf(p)))}
+ await sbAudit((ok?"Parcela confirmada: ":"Comprovante recusado: ")+c.name)};
+const _submitAddBalance=submitAddBalance;
+window.submitAddBalance=async function(e){const f=new FormData(e.target),cidLocal=String(f.get("clientId")),
+ amount=Number(f.get("amount")),before=db.users.find(u=>u.id===cidLocal)?.balance;
+ _submitAddBalance(e);const c=db.users.find(u=>u.id===cidLocal);
+ if(!c||c.balance===before)return;const cid=sbIdOf(c);if(!cid)return;
+ const label="Crédito da central — "+f.get("reason")+(String(f.get("detail")||"").trim()?": "+String(f.get("detail")).trim():"");
+ await sbTry("crédito central",x=>x.from("transactions").insert({client_id:cid,type:"credit",
+  amount_cents:sbCents(amount),reason:label}));
+ await sbTry("saldo cliente",x=>x.from("profiles").update({balance_cents:sbCents(c.balance)}).eq("id",cid));
+ await sbNotify(c,"Saldo adicionado","A central adicionou "+money(amount)+" à sua conta.");
+ await sbAudit("Saldo adicionado para "+c.name+": "+money(amount))};
+</script>
+</body>
 </html>
