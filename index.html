@@ -525,7 +525,7 @@ function openAuth(mode){
   <form onsubmit="register(event)">
    <div class="field"><label>Nome completo</label><input name="name" required data-v="name" autocomplete="name" placeholder="Ex.: Maria Silva Souza" oninput="vField(this)" value="${esc(d.name||"")}"></div>
    <div class="field"><label>Email</label><input name="email" type="email" required></div>
-   <div class="field"><label>CPF</label><input name="cpf" required inputmode="numeric" data-v="cpf" placeholder="000.000.000-00" oninput="maskCPF(this);vField(this)" placeholder="Somente números"></div>
+   <div class="field"><label>CPF</label><input name="cpf" required inputmode="numeric" data-v="cpf" placeholder="000.000.000-00" autocomplete="username" oninput="maskCPF(this);vField(this)" placeholder="Somente números"></div>
    <div class="field"><label>Telefone / WhatsApp</label><input name="phone" required data-v="phone" inputmode="tel" autocomplete="tel" placeholder="+55 (00) 00000-0000" oninput="maskPhone(this);vField(this)" value="${esc(d.phone||"")}"></div>
    <div class="field"><label>Data de nascimento</label><input name="birth" type="date" required data-v="birth" onchange="vField(this)" value="${esc(d.birth||"")}"></div>
    <div class="field"><label>Renda mensal declarada (R$)</label><input name="income" type="number" min="0" step="0.01" required data-v="income" placeholder="Ex.: 2500" oninput="vField(this)"></div>
@@ -785,7 +785,7 @@ function renderReg(){const d=reg.data;setTimeout(()=>{document.querySelectorAll(
   <button class="btn" onclick="checkCode()">Confirmar</button></div></div>`)}
  if(reg.step===1)return regShell(`<form onsubmit="regNext(event,['name','cpf','birth','email','phone','mother'])">
   <div class="field"><label>Nome completo</label><input name="name" required data-v="name" autocomplete="name" placeholder="Ex.: Maria Silva Souza" oninput="vField(this)" value="${esc(d.name||"")}"></div>
-  <div class="field"><label>CPF</label><input name="cpf" required inputmode="numeric" data-v="cpf" placeholder="000.000.000-00" oninput="maskCPF(this);vField(this)" value="${esc(d.cpf||"")}"></div>
+  <div class="field"><label>CPF</label><input name="cpf" required inputmode="numeric" data-v="cpf" placeholder="000.000.000-00" autocomplete="username" oninput="maskCPF(this);vField(this)" value="${esc(d.cpf||"")}"></div>
   <div class="field"><label>Data de nascimento</label><input name="birth" type="date" required data-v="birth" onchange="vField(this)" value="${esc(d.birth||"")}"></div>
   <div class="field"><label>E-mail</label><input name="email" type="email" required data-v="email" autocomplete="email" placeholder="voce@email.com" oninput="vField(this)" value="${esc(d.email||"")}"></div>
   <div class="field"><label>Telefone / WhatsApp</label><input name="phone" required data-v="phone" inputmode="tel" autocomplete="tel" placeholder="+55 (00) 00000-0000" oninput="maskPhone(this);vField(this)" value="${esc(d.phone||"")}"></div>
@@ -1551,7 +1551,7 @@ if(isIOS&&!standalone){window.addEventListener('load',()=>setTimeout(showInstall
 function savedLogin(){try{return JSON.parse(localStorage.getItem('nexo_saved_login')||'null')}catch(e){return null}}
 function saveLoginCard(u){localStorage.setItem('nexo_saved_login',JSON.stringify({id:u.id,name:u.name,email:u.email,cpf:u.cpf||'',role:u.role}))}
 function initials(n){return n.split(' ').filter(Boolean).slice(0,2).map(x=>x[0]).join('').toUpperCase()}
-function maskCpfLogin(c){c=(c||'').replace(/\D/g,'');return c.length===11?'***.'+c.slice(3,6)+'.'+c.slice(6,9)+'-**':'Conta salva'}
+function maskCpfLoginInput(i){if(i.value.includes('@'))return;let v=i.value.replace(/\D/g,'').slice(0,11);i.value=v.replace(/(\d{3})(\d)/,'$1.$2').replace(/(\d{3})(\d)/,'$1.$2').replace(/(\d{3})(\d{1,2})$/,'$1-$2')} function maskCpfLogin(c){c=(c||'').replace(/\D/g,'');return c.length===11?'***.'+c.slice(3,6)+'.'+c.slice(6,9)+'-**':'Conta salva'}
 window.openLogin=function(){
  const sv=savedLogin();
  if(sv){modal(`<div class="row between"><h2>Entrar</h2><button class="btn ghost small" onclick="closeModal()">✕</button></div>
@@ -1561,7 +1561,7 @@ window.openLogin=function(){
  <button class="btn secondary" style="width:100%;margin-top:10px" onclick="pinLogin()">Entrar com senha de 6 dígitos</button>
  <p><a href="#" onclick="localStorage.removeItem('nexo_saved_login');openLogin();return false">Usar outra conta</a></p></div>`);return}
  modal(`<div class="row between"><h2>Entrar</h2><button class="btn ghost small" onclick="closeModal()">✕</button></div>
- <form onsubmit="sendLoginCode(event)"><div class="field"><label>CPF ou e-mail</label><input name="id" required placeholder="000.000.000-00 ou voce@email.com" style="text-transform:none"></div>
+ <form onsubmit="sendLoginCode(event)"><div class="field"><label>CPF</label><input name="id" required inputmode="numeric" placeholder="000.000.000-00" autocomplete="username" oninput="maskCpfLoginInput(this)" style="text-transform:none"></div>
  <button class="btn" style="width:100%">Enviar código por e-mail</button></form>
  <p class="muted">Ainda não tem conta? <a href="#" onclick="openAuth('register');return false">Cadastre-se</a></p>`)}
 window.openAuth=function(m){if(m==='login')return openLogin();reg={step:0,data:{},files:{}};renderReg()}
