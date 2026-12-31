@@ -504,7 +504,7 @@ function closeModal(){document.getElementById("modalRoot").innerHTML=""}
 function modal(html){document.getElementById("modalRoot").innerHTML=`<div class="modalback" onclick="if(event.target===this)closeModal()"><div class="modal">${html}</div></div>`}
 function scrollToId(id){document.getElementById(id)?.scrollIntoView({behavior:"smooth"})}
 function showLanding(){document.getElementById("landing").classList.remove("hidden");document.getElementById("app").classList.add("hidden");window.scrollTo({top:0,behavior:"smooth"})}
-function notify(clientId,title,body){db.notifications.unshift({id:uid("nt"),clientId,title,body,createdAt:today(),read:false})}
+function notify(clientId,title,body,dedupeKey){db.notifications.unshift({id:uid("nt"),clientId,title,body,createdAt:today(),read:false,dedupeKey:dedupeKey||""})}
 function audit(action){const u=me();db.audit.unshift({id:uid("aud"),actor:u?u.name:"Sistema",action,createdAt:today()})}
 function validCPF(cpf){cpf=String(cpf).replace(/\D/g,"");if(cpf.length!==11||/^(\d)\1+$/.test(cpf))return false;let s=0;for(let i=0;i<9;i++)s+=+cpf[i]*(10-i);let d=(s*10)%11;if(d===10)d=0;if(d!==+cpf[9])return false;s=0;for(let i=0;i<10;i++)s+=+cpf[i]*(11-i);d=(s*10)%11;if(d===10)d=0;return d===+cpf[10]}
 function age(birth){const b=new Date(birth),n=new Date();let a=n.getFullYear()-b.getFullYear();if(n<new Date(n.getFullYear(),b.getMonth(),b.getDate()))a--;return a}
@@ -607,10 +607,6 @@ function openWithdraw(){const u=me();modal(`<div class="row between"><h2>Sacar p
  <button class="btn" style="width:100%">Solicitar saque</button></form>`)}
 function submitWithdraw(e){e.preventDefault();const u=me(),amount=Number(new FormData(e.target).get("amount"));if(amount<=0||amount>u.balance)return toast("Valor acima do saldo disponível.");
  u.balance=Math.round((u.balance-amount)*100)/100;db.transactions.unshift({id:uid("tx"),clientId:u.id,type:"debit",amount,reason:"Saque Pix CPF solicitado",createdAt:today()});notify(u.id,"Saque solicitado","Seu saque de "+money(amount)+" foi registrado para a central.");audit("Saque Pix solicitado por "+u.name+": "+money(amount));saveDB(db);closeModal();toast("Saque solicitado. A central fará a conferência.");renderApp()}
-function statementView(){const u=me(),list=db.transactions.filter(t=>t.clientId===u.id);
- return `<h2>Extrato</h2><p class="muted">Saldo atual: <strong>${money(u.balance)}</strong></p><div class="card" style="padding:0;overflow:auto"><table><thead><tr><th>Data</th><th>Descrição</th><th>Valor</th></tr></thead><tbody>${list.map(t=>`<tr><td>${new Date(t.createdAt).toLocaleString("pt-BR")}</td><td>${esc(t.reason)}</td><td style="color:${t.type==="credit"?"var(--ok)":"var(--bad)"};font-weight:800">${t.type==="credit"?"+":"−"} ${money(t.amount)}</td></tr>`).join("")||`<tr><td colspan="3" class="muted">Sem movimentações.</td></tr>`}</tbody></table></div>`}
-function notificationsView(){const u=me(),list=db.notifications.filter(n=>n.clientId===u.id);
- return `<h2>Notificações</h2>${list.map(n=>`<article class="card" style="margin:12px 0"><div class="row between"><strong>${esc(n.title)}</strong><span class="muted">${new Date(n.createdAt).toLocaleString("pt-BR")}</span></div><p class="muted">${esc(n.body)}</p></article>`).join("")||`<div class="card muted">Nenhuma notificação.</div>`}`}
 function profileView(){const u=me();return `<h2>Perfil</h2><div class="card"><p><strong>Nome:</strong> ${esc(u.name)}</p><p><strong>Email:</strong> ${esc(u.email)}</p><p><strong>CPF:</strong> ${esc(u.cpf)}</p><p><strong>Telefone:</strong> ${esc(u.phone)}</p><p><strong>Endereço:</strong> ${esc(u.address)}</p><p><strong>Agência/conta:</strong> ${u.agency} / ${u.account}</p><p><strong>Chave Pix para receber:</strong> seu CPF cadastrado</p><div class="notice">Alterações de dados cadastrais precisam de aprovação da central.</div></div>`}
 function gugaView(){return `<h2>Atendimento do Guga</h2><p class="muted">Converse normalmente. Se eu não resolver, encaminho para a central.</p>
 <div class="card"><div class="chat" id="chatBox"></div>
@@ -912,7 +908,7 @@ async function finishRegister(e){e.preventDefault();const d=reg.data;if(!reg.pas
 function menuItems(){const u=me();return u.role==="manager"
  ?[["dashboard","🏠 Painel"],["proposals","📨 Propostas"],["clients","👥 Clientes"],["withdrawals","⚡ Saques"],
    ["payments","🧾 Pagamentos"],["support","💬 Atendimentos"],["addBalance","➕ Adicionar saldo"],
-   ["reports","📊 Relatórios"],["gugaManager","🤖 Guga da central"],["settings","⚙️ Configurações"],["audit","🔎 Auditoria"]]
+   ["reports","📊 Relatórios"],["emailClient","✉️ E-mail ao cliente"],["gugaManager","🤖 Guga da central"],["settings","⚙️ Configurações"],["audit","🔎 Auditoria"]]
  :[["home","🏠 Início"],["loan","💳 Empréstimo"],["statement","🧾 Extrato"],["notifications","🔔 Notificações"],
    ["guga","💬 Guga"],["profile","👤 Perfil"]]}
 function renderApp(){const u=me();if(!u)return showLanding();
@@ -923,7 +919,7 @@ function renderApp(){const u=me();if(!u)return showLanding();
  const views={home:clientHome,loan:loanView,statement:statementView,notifications:notificationsView,guga:gugaView,
   profile:profileView,dashboard:managerDashboard,proposals:proposalsView,clients:clientsView,addBalance:addBalanceView,
   audit:auditView,withdrawals:withdrawalsView,payments:paymentsView,support:supportView,reports:reportsView,
-  gugaManager:gugaManagerView,settings:settingsView};
+  gugaManager:gugaManagerView,settings:settingsView,emailClient:emailClientView};
  document.getElementById("view").innerHTML=(views[currentView]||clientHome)();
  if(currentView==="loan")updateSimulation();
  if(currentView==="addBalance")updateAddBalancePreview();
@@ -938,7 +934,7 @@ function clientHome(){const u=me();const active=db.proposals.find(p=>p.clientId=
   return ((m===12&&d>=20)||(m===1&&d<=6))&&!sessionStorage.getItem("nexoBanner")
   ?`<div class="notice" style="margin-bottom:16px">
     <button class="btn small ghost" onclick="sessionStorage.setItem('nexoBanner','1');renderApp()">Fechar</button></div>`:""})()
- return `${festiveBanner}${db.settings.maintenance?`<div class="notice" style="margin-bottom:16px">⚠️ ${esc(db.settings.maintenance)}</div>`:""}
+ return `${festiveBanner}${dueBannerHtml(u)}${db.settings.maintenance?`<div class="notice" style="margin-bottom:16px">⚠️ ${esc(db.settings.maintenance)}</div>`:""}
  <h2>${greeting()}, ${esc(u.name.split(" ")[0])}</h2><p class="muted">Sua conta Nexo • Agência ${u.agency} • Conta ${u.account}</p>
  <div class="card" style="margin-bottom:18px"><div class="row between"><strong>Sua conta Nexo</strong>
  <button class="eyeBtn" title="Mostrar/ocultar valores" onclick="hideValues=!hideValues;renderApp()">${hideValues?"🙈":"👁️"}</button></div>
@@ -1091,13 +1087,22 @@ function submitWithdraw(e){e.preventDefault();const u=me(),amount=Number(new For
  audit("Saque Pix solicitado por "+u.name+": "+money(amount));saveDB(db);closeModal();
  toast("Saque solicitado. A central libera em até 24h.");renderApp()}
 let statementQuery="",statementMonth="";
+/* Saldo após cada lançamento, calculado do mais antigo ao mais novo a partir
+   do saldo atual (transações ficam guardadas da mais nova para a mais antiga). */
+function txWithBalance(clientId){const u=db.users.find(x=>x.id===clientId);
+ const all=db.transactions.filter(t=>t.clientId===clientId);
+ const signed=t=>t.type==="credit"?t.amount:-t.amount;
+ let bal=round2((u?u.balance:0)-all.reduce((a,t)=>a+signed(t),0));
+ const map={};[...all].reverse().forEach(t=>{bal=round2(bal+signed(t));map[t.id]=bal});
+ return all.map(t=>({...t,balanceAfter:map[t.id]}))}
 function statementView(){const u=me();
- let list=db.transactions.filter(t=>t.clientId===u.id);
- if(statementMonth)list=list.filter(t=>t.createdAt.startsWith(statementMonth));
+ let list=txWithBalance(u.id);
+ if(statementMonth)list=list.filter(t=>String(t.createdAt).startsWith(statementMonth));
  if(statementQuery)list=list.filter(t=>t.reason.toLowerCase().includes(statementQuery.toLowerCase()));
  const credits=list.filter(t=>t.type==="credit").reduce((a,t)=>a+t.amount,0);
  const debits=list.filter(t=>t.type==="debit").reduce((a,t)=>a+t.amount,0);
  return `<h2>Extrato</h2><p class="muted">Saldo atual: <strong>${money(u.balance)}</strong> • Entradas ${money(credits)} • Saídas ${money(debits)}</p>
+ <p class="muted">Toque em um lançamento para abrir o comprovante.</p>
  <div class="row" style="margin-bottom:14px">
  <input placeholder="Buscar no extrato..." value="${esc(statementQuery)}" oninput="statementQuery=this.value;renderApp();this.focus()"
   style="padding:11px 14px;border:1px solid #cfdaea;border-radius:999px;flex:1;min-width:180px">
@@ -1106,26 +1111,50 @@ function statementView(){const u=me();
  <button class="btn secondary small" onclick="exportStatement()">Exportar planilha</button>
  <button class="btn ghost small" onclick="window.print()">PDF</button>
  <button class="btn ghost small" onclick="openCheckReceipt()">Conferir um comprovante</button></div>
- <div class="card" style="padding:0;overflow:auto"><table><thead><tr><th>Data</th><th>Descrição</th><th>Valor</th><th></th></tr></thead><tbody>
- ${list.map(t=>`<tr><td>${fmtDate(t.createdAt)}</td><td>${esc(t.reason)}</td>
- <td style="color:${t.type==="credit"?"var(--ok)":"var(--bad)"};font-weight:800">${t.type==="credit"?"+":"−"} ${money(t.amount)}</td>
- <td><button class="btn small ghost" onclick="openReceipt('${t.id}')">Comprovante</button></td></tr>`).join("")
- ||`<tr><td colspan="4" class="muted">Sem movimentações.</td></tr>`}</tbody></table></div>`}
-function exportStatement(){const u=me();const rows=[["Data","Descrição","Tipo","Valor"],
- ...db.transactions.filter(t=>t.clientId===u.id).map(t=>[fmtDate(t.createdAt),t.reason,t.type,t.amount])];
+ <div class="card" style="padding:0;overflow:auto"><table><thead><tr><th>Data</th><th>Descrição</th><th>Valor</th><th>Saldo após</th><th></th></tr></thead><tbody>
+ ${list.map(t=>`<tr onclick="openReceipt('${t.id}')" style="cursor:pointer" title="Abrir comprovante"><td>${fmtDate(t.createdAt)}</td><td>${esc(t.reason)}</td>
+ <td style="color:${t.type==="credit"?"var(--ok)":"var(--bad)"};font-weight:800;white-space:nowrap">${t.type==="credit"?"+":"−"} ${money(t.amount)}</td>
+ <td style="white-space:nowrap">${money(t.balanceAfter)}</td>
+ <td><button class="btn small ghost" onclick="event.stopPropagation();openReceipt('${t.id}')">Comprovante</button></td></tr>`).join("")
+ ||`<tr><td colspan="5" class="muted">Sem movimentações.</td></tr>`}</tbody></table></div>`}
+function exportStatement(){const u=me();const rows=[["Data","Descrição","Tipo","Valor","Saldo após","Código"],
+ ...txWithBalance(u.id).map(t=>[fmtDate(t.createdAt),t.reason,t.type==="credit"?"Entrada":"Saída",t.amount,t.balanceAfter,t.id.toUpperCase()])];
  const csv=rows.map(r=>r.map(x=>'"'+String(x).replace(/"/g,'""')+'"').join(";")).join("\n");
  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["\ufeff"+csv],{type:"text/csv"}));
  a.download="extrato-nexo.csv";a.click()}
 function qrHtml(seed){let h=0;for(const c of seed)h=(h*31+c.charCodeAt(0))>>>0;
  return `<div class="qr">${Array.from({length:121},(_,i)=>{h=(h*1103515245+12345)>>>0;
   return `<i class="${(h>>8)%2?"":"off"}"></i>`}).join("")}</div>`}
-function openReceipt(id){const t=db.transactions.find(x=>x.id===id);
+function receiptText(t){const c=db.users.find(u=>u.id===t.clientId);
+ return ["Comprovante Nexo Bank",t.reason,
+  (t.type==="credit"?"+ ":"− ")+money(t.amount),
+  "Data: "+fmtDate(t.createdAt),
+  c?("Cliente: "+c.name+" • Agência "+c.agency+" • Conta "+c.account):"",
+  "Saldo após: "+money(t.balanceAfter),
+  "Código de autenticação: "+t.id.toUpperCase()].filter(Boolean).join("\n")}
+function openReceipt(id){const t=txWithBalance(me().id).find(x=>x.id===id)
+  ||db.transactions.find(x=>x.id===id);if(!t)return toast("Comprovante não encontrado.");
+ const c=db.users.find(u=>u.id===t.clientId);
  modal(`<div class="row between"><h2>Comprovante</h2><button class="btn ghost small" onclick="closeModal()">✕</button></div>
  <div class="row"><span class="mark">N</span><strong>Nexo Bank</strong></div>
- <p>${esc(t.reason)}<br><strong>${t.type==="credit"?"+":"−"} ${money(t.amount)}</strong><br>
- <span class="muted">${fmtDate(t.createdAt)} • Código ${t.id.toUpperCase()}</span></p>${qrHtml(t.id)}
- <div class="row" style="margin-top:16px"><button class="btn" onclick="window.print()">Imprimir / PDF</button>
+ <p style="margin-top:14px"><strong>${esc(t.reason)}</strong><br>
+ <span style="font-size:1.4rem;font-weight:900;color:${t.type==="credit"?"var(--ok)":"var(--bad)"}">${t.type==="credit"?"+":"−"} ${money(t.amount)}</span></p>
+ <table><tbody>
+ <tr><td class="muted">Tipo</td><td>${t.type==="credit"?"Entrada":"Saída"}</td></tr>
+ <tr><td class="muted">Data e hora</td><td>${fmtDate(t.createdAt)}</td></tr>
+ ${c?`<tr><td class="muted">Cliente</td><td>${esc(c.name)}</td></tr>
+ <tr><td class="muted">Agência / conta</td><td>${esc(c.agency)} / ${esc(c.account)}</td></tr>`:""}
+ <tr><td class="muted">Saldo após</td><td>${money(t.balanceAfter??me().balance)}</td></tr>
+ <tr><td class="muted">Código de autenticação</td><td>${t.id.toUpperCase()}</td></tr>
+ </tbody></table>${qrHtml(t.id)}
+ <div class="row" style="margin-top:16px"><button class="btn" onclick="shareReceipt('${t.id}')">Compartilhar</button>
+ <button class="btn secondary" onclick="window.print()">Imprimir / PDF</button>
  <button class="btn ghost" onclick="closeModal()">Fechar</button></div>`)}
+async function shareReceipt(id){const t=txWithBalance(me().id).find(x=>x.id===id);if(!t)return;
+ const text=receiptText(t);
+ try{if(navigator.share){await navigator.share({title:"Comprovante Nexo Bank",text});return}}catch(e){if(e?.name==="AbortError")return}
+ try{await navigator.clipboard.writeText(text);toast("Comprovante copiado. É só colar onde quiser.")}
+ catch(e){toast("Não foi possível compartilhar agora. Use Imprimir / PDF.")}}
 function openCheckReceipt(){modal(`<div class="row between"><h2>Conferir um comprovante</h2>
  <button class="btn ghost small" onclick="closeModal()">✕</button></div>
  <form onsubmit="checkReceipt(event)"><div class="field"><label>Código do comprovante</label><input name="code" required></div>
@@ -1143,6 +1172,74 @@ function notificationsView(){const u=me();
  <strong>${esc(n.title)}</strong><br><span class="muted">${esc(n.body)}</span><br>
  <span class="muted">${fmtDate(n.createdAt)}</span></div></div></article>`).join("")
  ||`<div class="card muted">Nenhuma notificação nos últimos 30 dias.</div>`}`}
+/* ---------- Parcela vencendo / vencida ---------- */
+function dueInstallments(clientId){const out=[];const start=new Date();start.setHours(0,0,0,0);
+ db.proposals.filter(p=>(!clientId||p.clientId===clientId)&&p.status==="released"&&p.schedule?.length)
+ .forEach(p=>p.schedule.forEach(x=>{if(x.status!=="open")return;
+  const due=new Date(x.due);due.setHours(0,0,0,0);
+  const days=Math.round((due-start)/864e5);
+  if(days<=3)out.push({proposal:p,inst:x,days,overdue:days<0})}));
+ return out.sort((a,b)=>a.days-b.days)}
+function dueText(d){const when=new Date(d.inst.due).toLocaleDateString("pt-BR");
+ return d.overdue?`A parcela ${d.inst.n}/${d.proposal.installments} de ${money(d.inst.amount)} venceu em ${when}. Pague por Pix na área Empréstimo ou fale com a central.`
+  :d.days===0?`A parcela ${d.inst.n}/${d.proposal.installments} de ${money(d.inst.amount)} vence hoje (${when}).`
+  :`A parcela ${d.inst.n}/${d.proposal.installments} de ${money(d.inst.amount)} vence em ${when} (${d.days} dia${d.days>1?"s":""}).`}
+/* Ao entrar: cria notificação in-app 1x por dia por parcela (dedupeKey). */
+function checkDueInstallments(u){if(!u||u.role!=="client")return 0;let created=0;
+ const day=new Date().toISOString().slice(0,10);
+ dueInstallments(u.id).forEach(d=>{
+  const key=`due:${d.proposal.id}:${d.inst.n}:${day}`;
+  if(db.notifications.some(n=>n.clientId===u.id&&n.dedupeKey===key))return;
+  notify(u.id,d.overdue?"Parcela vencida":"Parcela vencendo",dueText(d),key);created++});
+ if(created)saveDB(db);return created}
+function dueBannerHtml(u){const list=dueInstallments(u.id);if(!list.length)return "";
+ return list.map(d=>`<div class="notice" style="margin-bottom:12px;border-left-color:${d.overdue?"var(--bad)":"#b7791f"}">
+  <strong>${d.overdue?"⚠️ Parcela vencida":"🔔 Parcela vencendo"}</strong><br>${esc(dueText(d))}
+  <div style="margin-top:8px"><button class="btn small" onclick="go('loan')">Ver parcelas</button></div></div>`).join("")}
+/* Central: inadimplentes e vencendo em até 3 dias, de todos os clientes. */
+function dueCentralHtml(){const list=dueInstallments(null);
+ if(!list.length)return `<h3 style="margin-top:24px">Parcelas vencendo / vencidas</h3><div class="card muted">Nenhuma parcela vencida ou vencendo nos próximos 3 dias.</div>`;
+ return `<h3 style="margin-top:24px">Parcelas vencendo / vencidas (${list.length})</h3>
+ <div class="card" style="padding:0;overflow:auto"><table><thead><tr><th>Cliente</th><th>Parcela</th><th>Vencimento</th><th>Valor</th><th>Situação</th><th></th></tr></thead><tbody>
+ ${list.map(d=>{const c=db.users.find(u=>u.id===d.proposal.clientId);return `<tr>
+  <td><strong>${esc(c?.name||"Cliente")}</strong><br><span class="muted">${esc(c?.email||"")}</span></td>
+  <td>${d.inst.n}/${d.proposal.installments}<br><span class="muted">Contrato ${esc(d.proposal.contractNumber||"")}</span></td>
+  <td>${new Date(d.inst.due).toLocaleDateString("pt-BR")}</td><td>${money(d.inst.amount)}</td>
+  <td>${d.overdue?`<span class="badge bad">Vencida há ${-d.days} dia${-d.days>1?"s":""}</span>`:`<span class="badge warn">${d.days===0?"Vence hoje":"Vence em "+d.days+" dia"+(d.days>1?"s":"")}</span>`}</td>
+  <td>${c?`<button class="btn small secondary" onclick="openEmailClient('${c.id}')">Enviar e-mail</button>`:""}</td></tr>`}).join("")}
+ </tbody></table></div>`}
+/* ---------- Central: e-mail para o cliente ----------
+   Limite real: o Supabase Auth só envia e-mails de autenticação (código,
+   confirmação, recuperação) — não existe envio genérico pelo cliente JS.
+   Então: registramos notificação in-app + auditoria (e no Supabase, via
+   sbNotify/sbAudit, quando a central tem sessão manager) e abrimos o
+   aplicativo de e-mail da central (mailto) já preenchido para o envio.
+   Envio automático de verdade exige Edge Function/serviço de e-mail. */
+let emailClientId="";
+function openEmailClient(id){emailClientId=id||"";go("emailClient")}
+function emailClientView(){const clients=db.users.filter(u=>u.role==="client");
+ return `<h2>E-mail ao cliente</h2>
+ <p class="muted">Escolha o cliente, escreva o assunto e a mensagem. O cliente recebe a notificação no app e o e-mail abre preenchido no aplicativo de e-mail da central para você enviar.</p>
+ <div class="card"><form onsubmit="submitCentralEmail(event)">
+ <div class="field"><label>Cliente</label><select name="clientId" required>
+  <option value="">Selecione o cliente</option>
+  ${clients.map(u=>`<option value="${u.id}" ${u.id===emailClientId?"selected":""}>${esc(u.name)} — ${esc(u.email)}</option>`).join("")}
+ </select></div>
+ <div class="field"><label>Assunto</label><input name="subject" required placeholder="Ex.: Sua parcela está vencendo"></div>
+ <div class="field"><label>Mensagem</label><textarea name="body" required rows="6" placeholder="Escreva a mensagem para o cliente..."></textarea></div>
+ <button class="btn" style="width:100%">Registrar e abrir e-mail</button></form></div>`}
+async function submitCentralEmail(e){e.preventDefault();const f=new FormData(e.target);
+ const c=db.users.find(u=>u.id===String(f.get("clientId")));
+ const subject=String(f.get("subject")||"").trim(),body=String(f.get("body")||"").trim();
+ if(!c||!subject||!body)return toast("Confira o cliente, o assunto e a mensagem.");
+ notify(c.id,subject,body);
+ audit("E-mail da central para "+c.name+" ("+c.email+"): "+subject);
+ saveDB(db);
+ if(typeof sbNotify==="function")await sbNotify(c,subject,body);
+ if(typeof sbAudit==="function")await sbAudit("E-mail da central para "+c.name+": "+subject);
+ const full="Olá, "+c.name.split(" ")[0]+"!\n\n"+body+"\n\nNexo Bank — central de atendimento";
+ window.location.href="mailto:"+encodeURIComponent(c.email)+"?subject="+encodeURIComponent(subject)+"&body="+encodeURIComponent(full);
+ toast("Notificação registrada no app do cliente. Confira e envie no seu e-mail.");renderApp()}
 function profileView(){const u=me();
  return `<h2>Perfil</h2><div class="card">
  <p><strong>Nome:</strong> ${esc(u.name)}</p><p><strong>Email:</strong> ${esc(u.email)}</p>
@@ -1261,7 +1358,7 @@ function managerDashboard(){const clients=db.users.filter(u=>u.role==="client");
  <div class="stat"><span class="muted">Saques de hoje</span><b>${money(todayWd.reduce((a,w)=>a+w.amount,0))}</b></div>
  <div class="stat"><span class="muted">Atendimentos abertos</span><b>${db.support.filter(s=>s.status==="open").length}</b></div>
  <div class="stat"><span class="muted">Saldo total clientes</span><b>${money(clients.reduce((s,u)=>s+u.balance,0))}</b></div></div>
- <h3>Fila de decisões</h3>${proposalTable(pending,true)}`}
+ <h3>Fila de decisões</h3>${proposalTable(pending,true)}${dueCentralHtml()}`}
 function statusBadge(s){const map={pending:["Em análise","warn"],approved:["Aprovada","ok"],rejected:["Recusada","bad"],
  released:["Liberada","ok"],signed:["Assinado — aguardando liberação","warn"],concluded:["Concluído","ok"],
  review:["Em conferência","warn"],open:["Aberto","warn"],closed:["Encerrado",""],paid:["Pago","ok"]};
@@ -1303,6 +1400,7 @@ function renderClientsTable(){const box=document.getElementById("clientsTable");
  <button class="btn small danger" onclick="decideClient('${u.id}',false)">Recusar</button>`:""}
  <button class="btn small secondary" onclick="openClientProfile('${u.id}')">Perfil completo</button>
  <button class="btn small ghost" onclick="goAddBalance('${u.id}')">Adicionar saldo</button>
+ <button class="btn small ghost" onclick="openEmailClient('${u.id}')">E-mail</button>
  <a class="btn small ghost" target="_blank" rel="noopener" href="https://wa.me/55${onlyDigits(u.phone)}">WhatsApp</a>
  </div></td></tr>`).join("")||`<tr><td colspan="6" class="muted">Nenhum cliente encontrado.</td></tr>`}
  </tbody></table></div>`}
@@ -1686,7 +1784,7 @@ async function sbSync(){const u=me();if(!sb()||!u||sbSyncing)return;sbSyncing=tr
   (wds?.data||[]).forEach(sbMergeWithdrawal);
   const nots=await sbTry("notifications",c=>c.from("notifications").select("*").order("created_at",{ascending:false}).limit(100));
   (nots?.data||[]).forEach(sbMergeNotification);
-  saveDB(db);if(!document.getElementById("app").classList.contains("hidden"))renderApp();
+  checkDueInstallments(me());saveDB(db);if(!document.getElementById("app").classList.contains("hidden"))renderApp();
  }finally{sbSyncing=false}}
 async function sbNotify(client,title,body){const cid=sbIdOf(client);if(!cid)return;
  await sbTry("notification",c=>c.from("notifications").insert({client_id:cid,title,body}))}
@@ -1704,7 +1802,7 @@ async function sbInsertWithdrawal(w){const u=me(),cid=sbIdOf(u);if(!cid)return;
   amount_cents:sbCents(w.amount),pix_cpf_key:onlyDigits(u.cpf),status:"pending"}).select().single());
  if(r?.data){w.supabaseId=r.data.id;saveDB(db)}}
 /* --- Ligações nos fluxos existentes (fallback local sempre preservado) --- */
-const _enterApp=enterApp;window.enterApp=function(){_enterApp();sbSync()};
+const _enterApp=enterApp;window.enterApp=function(){_enterApp();if(checkDueInstallments(me()))renderApp();sbSync()};
 const _decideClient=decideClient;
 window.decideClient=async function(id,approve){_decideClient(id,approve);const u=db.users.find(x=>x.id===id),pid=sbIdOf(u);
  if(pid){await sbTry("decidir cliente",c=>c.from("profiles").update({status:u.status}).eq("id",pid));
