@@ -638,20 +638,24 @@ function decideProposal(id,approve){const p=db.proposals.find(x=>x.id===id),c=db
  const s=proposalCalc(p);
  modal(`<h2>${approve?"Aprovar e liberar":"Recusar proposta"}</h2><p><strong>Cliente:</strong> ${esc(c.name)}<br><strong>Tipo:</strong> ${p.kind==="direct"?"Oferta do cliente":"Solicitação do cliente"}</p><div class="notice"><strong>Demonstrativo completo</strong>${breakdownHtml(s)}</div>
  <div class="notice">Simulação: ${approve?`o saldo de ${esc(c.name)} passará de ${money(c.balance)} para ${money(c.balance+s.netReleased)} (valor liberado líquido).`:"nenhum valor será liberado e o cliente será notificado."}</div>
- <form onsubmit="confirmDecision(event,'${id}',${approve})"><div class="field"><label>Observação para o cliente</label><input name="note" placeholder="Opcional"></div>
+ <form onsubmit="confirmDecision(event,'${id}',${approve})">${approve?`<div class="field"><label>Observação para o cliente</label><input name="note" placeholder="Opcional"></div>`:rejectFieldsHtml("proposta")}
  <div class="field"><label>Confirme com a senha da central</label><input name="password" type="password" required></div>
  <div class="row"><button class="btn">${approve?"Confirmar liberação":"Confirmar recusa"}</button><button type="button" class="btn ghost" onclick="closeModal()">Cancelar</button></div></form>`)}
-function confirmDecision(e,id,approve){e.preventDefault();const f=new FormData(e.target);if(String(f.get("password"))!==me().password)return toast("Senha da central incorreta.");
- const p=db.proposals.find(x=>x.id===id),c=db.users.find(u=>u.id===p.clientId);p.decisionNote=String(f.get("note")||"");
- if(approve){p.status="released";c.balance=Math.round((c.balance+p.amount)*100)/100;db.transactions.unshift({id:uid("tx"),clientId:c.id,type:"credit",amount:p.amount,reason:"Empréstimo liberado pela central",createdAt:today()});notify(c.id,"Empréstimo liberado","O valor de "+money(p.amount)+" foi liberado no seu saldo Nexo.");audit("Proposta aprovada e liberada para "+c.name+": "+money(p.amount))}
- else{p.status="rejected";notify(c.id,"Solicitação analisada","Neste momento, sua solicitação não foi aprovada pela central. "+p.decisionNote);audit("Proposta recusada para "+c.name+": "+money(p.amount))}
- saveDB(db);closeModal();toast(approve?"Valor liberado para o cliente.":"Proposta recusada.");renderApp()}
-function clientsView(){const clients=db.users.filter(u=>u.role==="client");
- return `<h2>Clientes</h2><div class="card" style="padding:0;overflow:auto"><table><thead><tr><th>Cliente</th><th>Conta</th><th>Saldo</th><th>Oferta</th><th>Status</th><th>Ações</th></tr></thead><tbody>
- ${clients.map(u=>`<tr><td><strong>${esc(u.name)}</strong><br><span class="muted">${esc(u.email)}<br>CPF ${esc(u.cpf)} • Renda ${money(u.income)}</span></td><td>${u.agency} / ${u.account}</td><td>${money(u.balance)}</td><td>${money(u.preapproved)}</td><td>${statusBadge(u.status)}</td>
- <td>${u.status==="pending"?`<div class="row"><button class="btn small" onclick="decideClient('${u.id}',true)">Aprovar</button><button class="btn small danger" onclick="decideClient('${u.id}',false)">Recusar</button></div>`:`<button class="btn small secondary" onclick="goAddBalance('${u.id}')">Adicionar saldo</button>`}</td></tr>`).join("")}
- </tbody></table></div>`}
-function decideClient(id,approve){const u=db.users.find(x=>x.id===id);u.status=approve?"approved":"rejected";notify(u.id,approve?"Conta aprovada":"Cadastro analisado",approve?"Sua conta Nexo foi aprovada pela central.":"Neste momento, seu cadastro não foi aprovado.");audit((approve?"Cadastro aprovado: ":"Cadastro recusado: ")+u.name);saveDB(db);toast(approve?"Cliente aprovado.":"Cadastro recusado.");renderApp()}
+function decideClient(id,approve){const u=db.users.find(x=>x.id===id);if(!u)return;
+ if(!approve){modal(`<div class="row between"><h2>Recusar cadastro</h2><button class="btn ghost small" onclick="closeModal()">✕</button></div>
+  <p><strong>Cliente:</strong> ${esc(u.name)}</p>
+  <form onsubmit="confirmRejectClient(event,'${id}')">${rejectFieldsHtml("cadastro")}
+  <div class="row"><button class="btn danger">Confirmar recusa</button>
+  <button type="button" class="btn ghost" onclick="closeModal()">Cancelar</button></div></form>`);return}
+ u.status="approved";notify(u.id,"Conta aprovada","Sua conta Nexo foi aprovada pela central.");
+ audit("Cadastro aprovado: "+u.name);saveDB(db);toast("Cliente aprovado.");renderApp()}
+function confirmRejectClient(e,id){e.preventDefault();const f=new FormData(e.target),u=db.users.find(x=>x.id===id);if(!u)return;
+ u.status="rejected";u.rejectReason=String(f.get("rejectReason")||"outro");
+ u.rejectMessage=String(f.get("note")||"").trim()||rejectMessage("cadastro",u.rejectReason,u.name.split(" ")[0]);
+ notify(u.id,"Cadastro analisado",u.rejectMessage);
+ audit("Cadastro recusado: "+u.name+" ("+(REJECT_REASONS[u.rejectReason]||u.rejectReason)+")");
+ saveDB(db);closeModal();toast("Cadastro recusado.");renderApp();
+ if(typeof sbAfterRejectClient==="function")sbAfterRejectClient(u)}
 let addBalanceClientId="";
 function goAddBalance(id){addBalanceClientId=id;go("addBalance")}
 function addBalanceView(){const clients=db.users.filter(u=>u.role==="client"&&u.status==="approved");
@@ -697,7 +701,7 @@ if(me())enterApp();
 .choiceCards{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:16px 0}.choiceCards button{border:1px solid var(--line);background:#fff;border-radius:18px;padding:18px;text-align:left;cursor:pointer}.choiceCards button:hover{border-color:var(--blue);background:#f4f8ff}
 .fileBox{border:1.5px dashed #b9cbe4;border-radius:16px;padding:16px;margin:12px 0;background:#fbfdff}.fileBox img{max-width:160px;border-radius:12px;display:block;margin-top:10px}
 .sigCanvas{width:100%;height:150px;border:1px solid var(--line);border-radius:14px;background:#fff;touch-action:none}
-.track{border-left:3px solid var(--blue);padding-left:16px;margin:14px 0}.track div{margin:10px 0;position:relative}.track div:before{content:"";position:absolute;left:-23px;top:4px;width:11px;height:11px;border-radius:50%;background:var(--green)}
+.track{border-left:3px solid var(--blue);padding-left:16px;margin:14px 0}.track div{margin:10px 0;position:relative}.track div:before{content:"";position:absolute;left:-23px;top:4px;width:11px;height:11px;border-radius:50%;background:var(--green)}.tl{list-style:none;margin:12px 0 4px;padding:0}.tl li{position:relative;padding:0 0 16px 30px;color:var(--muted,#64748b)}.tl li:before{content:"";position:absolute;left:6px;top:4px;width:11px;height:11px;border-radius:50%;background:#cbd5e1;border:2px solid #fff;box-shadow:0 0 0 2px #cbd5e1}.tl li:after{content:"";position:absolute;left:11px;top:20px;bottom:0;width:2px;background:#e2e8f0}.tl li:last-child:after{display:none}.tl li.done{color:inherit}.tl li.done:before{background:var(--green);box-shadow:0 0 0 2px var(--green)}.tl li.now{color:inherit;font-weight:700}.tl li.now:before{background:#f59e0b;box-shadow:0 0 0 2px #f59e0b}.tl li.bad{color:#b91c1c;font-weight:700}.tl li.bad:before{background:#dc2626;box-shadow:0 0 0 2px #dc2626}.tl small{display:block;font-weight:400;color:var(--muted,#64748b)}
 body.easy{font-size:19px}body.easy .btn{padding:16px 24px}
 .festive{position:fixed;inset:0;background:linear-gradient(#fff,#eef6ff);z-index:80;display:grid;place-items:center;text-align:center;padding:24px}
 .snow{position:absolute;inset:0;overflow:hidden;pointer-events:none}.snow i{position:absolute;top:-10px;color:#bcd7f7;animation:fall linear infinite}@keyframes fall{to{transform:translateY(105vh)}}
@@ -713,7 +717,7 @@ function normalizeDB(){
  db.users.forEach(u=>{if(u.role==='manager'){u.name='BRUNO SILVA DE ALMEIDA';u.email='brunosilvactee@gmail.com';if(u.id==='central-1'&&!db.settings.managerPwSyncV29){u.password='Nexo@2027';db.settings.managerPwSyncV29=true}}u.documents=u.documents||[];u.blocked=!!u.blocked;u.mother=u.mother||"";u.occupation=u.occupation||"";
   u.pixKey=u.cpf||"";u.bankAccount=u.bankAccount||"";u.emergencyLimit=u.emergencyLimit||0;u.emergencyUntil=u.emergencyUntil||"";
   u.consignado=!!u.consignado;u.scoreCheckAt=u.scoreCheckAt||"";u.easyReading=!!u.easyReading;u.termsAccepted=true;
-  u.history=u.history||[{at:u.createdAt,text:"Conta criada"}];u.addressHistory=u.addressHistory||[u.address].filter(Boolean)});
+  u.history=u.history||[{at:u.createdAt,text:"Conta criada"}];u.addressHistory=u.addressHistory||[u.address].filter(Boolean);u.accessLog=u.accessLog||[];u.docCheck=u.docCheck||null;u.rejectReason=u.rejectReason||""});
  db.proposals.forEach(p=>{p.contractNumber=p.contractNumber||String(1000000000+Math.floor(Math.random()*899999999));
   p.schedule=p.schedule||[];p.files=p.files||[];p.signature=p.signature||null;p.signedAt=p.signedAt||""});
 }
@@ -810,13 +814,14 @@ function renderReg(){const d=reg.data;setTimeout(()=>{document.querySelectorAll(
   ${regNav()}</form>`);watchFile("regIncome");const fi=document.getElementById("regIncome");if(fi)fi.addEventListener("change",()=>{const f=fi.files[0],st=document.getElementById("incomeDocStatus");if(!f||!st)return;const okType=/pdf|image/.test(f.type);if(!okType||f.size<3000){st.innerHTML="⚠️ Não conseguimos ler esse documento. Confira se é o holerite/comprovante legível e anexe de novo, ou continue sem anexar.";st.style.color="#c81e1e";reg.files.regIncome=null}else{st.textContent="Documento recebido ✓ A central vai conferir as informações.";st.style.color="#067647"}});return}
  if(reg.step===4){regShell(`<p class="muted">Envie um documento oficial com foto (RG, CNH ou CNI) e faça o reconhecimento facial com a câmera, ao vivo. A conferência é feita pela central, sem aprovação automática.</p>
   ${fileBoxHtml("regDoc","Documento oficial com foto")}
+  <p class="muted" id="docOcrStatus"></p>
   <div class="field"><label>Reconhecimento facial</label><div class="faceWrap"><video id="faceVideo" class="faceCam" autoplay playsinline muted></video><div class="faceOval" id="faceOval"></div><div class="faceHint" id="faceHint">Toque em Abrir câmera</div></div><p class="muted">Sem óculos escuros ou boné, em local iluminado. Olhe para a câmera.</p>
   <div class="row" style="margin-top:10px"><button type="button" class="btn secondary" onclick="startFace()">Abrir câmera</button>
   <button type="button" class="btn" onclick="captureFace()">Capturar selfie</button></div>
   <p class="muted" id="faceStatus">${reg.files.regSelfie?"Selfie capturada ✓":"Nenhuma selfie capturada ainda."}</p></div>
   <div class="row between"><button class="btn ghost" onclick="reg.step--;renderReg()">Voltar</button>
   <button class="btn" onclick="regIdentity()">Continuar</button></div>`);
-  watchFile("regDoc");return}
+  watchFile("regDoc");const di=document.getElementById("regDoc");if(di)di.addEventListener("change",()=>checkRegDocOcr(di.files[0]));return}
  if(reg.step===5)return regShell(`<form onsubmit="regPassword(event)">
   <div class="field"><label>Crie sua senha de 6 dígitos</label><input name="password" type="password" inputmode="numeric" maxlength="6" required data-v="pin" placeholder="••••••" style="text-align:center;font-size:28px;letter-spacing:10px" oninput="this.value=this.value.replace(/\D/g,'').slice(0,6);vField(this)"><p class="muted">Essa senha confirma seu login, Pix, empréstimo e assinatura. Não compartilhe com ninguém.</p></div>
   <div class="field"><label>Repita a senha de 6 dígitos</label><input name="password2" type="password" inputmode="numeric" maxlength="6" required data-v="pin2" placeholder="••••••" style="text-align:center;font-size:28px;letter-spacing:10px" oninput="this.value=this.value.replace(/\D/g,'').slice(0,6);vField(this)"></div>
@@ -836,7 +841,7 @@ function renderReg(){const d=reg.data;setTimeout(()=>{document.querySelectorAll(
   <div class="row between" style="margin-top:16px"><button class="btn ghost" onclick="reg.step--;renderReg()">Voltar</button>
   <button class="btn" onclick="finishRegister(event)">Enviar solicitação</button></div>`)}
 function regPassword(e){e.preventDefault();const inputs=[...e.target.querySelectorAll('[data-v]')];if(!inputs.map(i=>vField(i)).every(Boolean)){regErrorBanner('Confira a senha de 6 dígitos: as duas precisam ser iguais.');return toast('Confira a senha antes de continuar.')}const f=new FormData(e.target);reg.password=String(f.get('password'));reg.step=6;localStorage.setItem('nexo_onboarding_draft',JSON.stringify({step:6,data:reg.data}));renderReg()}
-function regIdentity(){const m=getFileMeta('regDoc');if(!m)return toast('Envie o documento oficial para continuar.');if(!reg.files.regSelfie)return toast('Capture a selfie ao vivo para continuar.');reg.files.regDoc=m;reg.step=5;localStorage.setItem('nexo_onboarding_draft',JSON.stringify({step:5,data:reg.data}));renderReg()}
+function regIdentity(){const m=getFileMeta('regDoc');if(!m)return toast('Envie o documento oficial para continuar.');if(!reg.files.regSelfie)return toast('Capture a selfie ao vivo para continuar.');m.ocr=reg.docCheck||null;reg.files.regDoc=m;reg.step=5;localStorage.setItem('nexo_onboarding_draft',JSON.stringify({step:5,data:reg.data}));renderReg()}
 async function startFace(){try{const stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user'}});window._faceStream=stream;const v=document.getElementById('faceVideo');v.srcObject=stream;document.getElementById('faceHint').textContent='Centralize seu rosto no oval';document.getElementById('faceStatus').textContent='Câmera aberta.';
  if('FaceDetector' in window){const det=new FaceDetector({fastMode:true});window._faceTimer=setInterval(async()=>{try{const faces=await det.detect(v);const oval=document.getElementById('faceOval'),hint=document.getElementById('faceHint');if(!oval)return clearInterval(window._faceTimer);if(faces.length===1){const b=faces[0].boundingBox,cx=(b.x+b.width/2)/v.videoWidth,w=b.width/v.videoWidth;if(w<.28){oval.classList.remove('ok');hint.textContent='Aproxime um pouco o rosto'}else if(w>.75){oval.classList.remove('ok');hint.textContent='Afaste um pouco o rosto'}else if(Math.abs(cx-.5)>.18){oval.classList.remove('ok');hint.textContent='Centralize seu rosto no oval'}else{oval.classList.add('ok');hint.textContent='Perfeito! Toque em Capturar selfie ✓'}}else{oval.classList.remove('ok');hint.textContent=faces.length?'Deixe só você na câmera':'Centralize seu rosto no oval'}}catch(e){}},700)}
 }catch(e){toast('Não foi possível abrir a câmera. Verifique a permissão do navegador.')}}
@@ -886,6 +891,112 @@ async function fillCep(){const cep=onlyDigits(document.getElementById("regCep").
 function regFiles(ids,required){for(const id of ids){const m=getFileMeta(id);
   if(required&&!m)return toast("Envie os arquivos para continuar.");reg.files[id]=m}
  reg.step++;renderReg()}
+
+/* ===== Linha do tempo, motivos de recusa, acessos e conferência de documento ===== */
+function timelineHtml(u){
+ const prop=db.proposals.filter(x=>x.clientId===u.id).slice().sort((a,b)=>String(b.createdAt).localeCompare(String(a.createdAt)))[0];
+ const li=(cls,t,sub)=>`<li class="${cls}">${t}${sub?`<small>${esc(sub)}</small>`:""}</li>`;
+ let items=li("done","Cadastro recebido",u.createdAt?new Date(u.createdAt).toLocaleDateString("pt-BR"):"");
+ if(u.status==="pending")items+=li("now","Em análise pela central","Você não precisa fazer nada agora.");
+ else if(u.status==="approved")items+=li("done","Conta aprovada","Sua conta Nexo está ativa.");
+ else if(u.status==="rejected")items+=li("bad","Cadastro não aprovado",u.rejectMessage||"Fale com a central para saber os próximos passos.");
+ if(prop){
+  items+=li("done","Proposta enviada",money(prop.amount)+" em "+prop.installments+"x");
+  if(["pending","signed","review"].includes(prop.status))items+=li("now","Proposta em análise pela central","A liberação é feita pela central após a conferência.");
+  else if(prop.status==="released")items+=li("done","Valor liberado","Confira as parcelas na área Empréstimo.");
+  else if(prop.status==="concluded")items+=li("done","Empréstimo concluído","Obrigado por usar o Nexo Bank.");
+  else if(prop.status==="rejected")items+=li("bad","Proposta não aprovada",prop.decisionNote||"Fale com a central para saber os próximos passos.");
+ }else if(u.status==="approved")items+=li("","Proposta de empréstimo","Quando você solicitar, o andamento aparece aqui.");
+ return `<article class="card" style="margin-bottom:18px"><h3 style="margin-top:0">Acompanhe seu andamento</h3><ul class="tl">${items}</ul></article>`;
+}
+const REJECT_REASONS={
+ documento_ilegivel:"Documento ilegível",
+ dados_divergentes:"Dados divergentes",
+ renda_insuficiente:"Renda insuficiente",
+ analise_credito:"Análise de crédito",
+ outro:"Outro motivo"};
+function rejectMessage(kind,reason,firstName){
+ const oi=firstName?`Olá, ${firstName}. `:"Olá. ";
+ const alvo=kind==="cadastro"?"seu cadastro":"sua solicitação";
+ const base={
+  documento_ilegivel:`não conseguimos ler o documento enviado. Se puder, envie uma foto nítida, com boa luz e sem cortes, que a central confere novamente.`,
+  dados_divergentes:`alguns dados informados não conferem com os documentos enviados. Confira nome, CPF e data de nascimento e tente novamente.`,
+  renda_insuficiente:`neste momento, a renda informada não foi suficiente para esta análise. Você pode tentar novamente quando sua renda mudar.`,
+  analise_credito:`após a análise de crédito, não foi possível aprovar neste momento. Isso pode mudar com o tempo; tente novamente mais adiante.`,
+  outro:`não foi possível aprovar neste momento.`}[reason]||"não foi possível aprovar neste momento.";
+ return oi+`Agradecemos seu interesse no Nexo Bank. Infelizmente, ${alvo} não foi aprovado porque `+base+` Se tiver dúvidas, fale com a central pelo app.`;
+}
+function rejectFieldsHtml(kind){
+ return `<div class="field"><label>Motivo da recusa</label>
+ <select name="rejectReason" onchange="document.getElementById('rejectMsg').value=rejectMessage('${kind}',this.value,'')">
+ ${Object.entries(REJECT_REASONS).map(([k,v])=>`<option value="${k}">${v}</option>`).join("")}</select></div>
+ <div class="field"><label>Mensagem ao cliente</label>
+ <textarea name="note" id="rejectMsg" rows="4" style="width:100%">${esc(rejectMessage(kind,"documento_ilegivel",""))}</textarea></div>`;
+}
+function deviceSummary(){
+ const ua=navigator.userAgent||"";
+ const os=/iPhone|iPad/i.test(ua)?"iPhone/iPad":/Android/i.test(ua)?"Android":/Windows/i.test(ua)?"Windows":/Mac OS/i.test(ua)?"Mac":/Linux/i.test(ua)?"Linux":"Aparelho";
+ const br=/Edg\//.test(ua)?"Edge":/Chrome\//.test(ua)?"Chrome":/Firefox\//.test(ua)?"Firefox":/Safari\//.test(ua)?"Safari":"Navegador";
+ return os+" • "+br;
+}
+function recordAccess(u,method){
+ if(!u||u.role!=="client")return;
+ u.accessLog=u.accessLog||[];
+ u.accessLog.unshift({at:new Date().toISOString(),device:deviceSummary(),method:method||"login",
+  timezone:(Intl.DateTimeFormat().resolvedOptions().timeZone||""),language:navigator.language||""});
+ u.accessLog=u.accessLog.slice(0,30);saveDB(db);
+}
+function accessLogHtml(u){
+ const list=(u.accessLog||[]).slice(0,10);
+ if(!list.length)return `<p class="muted">Nenhum acesso registrado ainda.</p>`;
+ return list.map(a=>`<p>${fmtDate(a.at)} — ${esc(a.device||"Aparelho")}${a.timezone?" • "+esc(a.timezone):""}${a.language?" • "+esc(a.language):""} <span class="muted">(${esc(a.method||"login")})</span></p>`).join("");
+}
+/* Conferência de documento por OCR no navegador: apoio à central, sem
+   verificação oficial e sem bloquear o cadastro se a leitura falhar. */
+const normText=t=>String(t||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toUpperCase().replace(/[^A-Z0-9 ]/g," ").replace(/\s+/g," ").trim();
+function docCheckFromText(text,name,cpf){
+ const norm=normText(text),digits=String(text||"").replace(/\D/g,"");
+ const stop=new Set(["DE","DA","DO","DAS","DOS","E"]);
+ const tokens=normText(name).split(" ").filter(w=>w.length>1&&!stop.has(w));
+ const found=tokens.filter(w=>norm.includes(w));
+ const nameMatch=tokens.length>0&&found.length>=Math.min(2,tokens.length);
+ const cpfDigits=onlyDigits(cpf);
+ const cpfMatch=cpfDigits.length===11&&digits.includes(cpfDigits);
+ const status=nameMatch&&cpfMatch?"confere":(nameMatch||cpfMatch)?"parcial":"nao_confirmado";
+ return {status,nameMatch,cpfMatch,at:new Date().toISOString(),
+  summary:status==="confere"?"Nome e CPF informados foram encontrados no documento (leitura automática; a central confere)."
+   :status==="parcial"?"Parte dos dados foi encontrada no documento (leitura automática; a central confere)."
+   :"Não foi possível confirmar nome e CPF no documento; a central confere manualmente."};
+}
+let _tesseractLoading=null;
+function loadTesseract(){
+ if(window.Tesseract)return Promise.resolve(window.Tesseract);
+ if(!_tesseractLoading)_tesseractLoading=new Promise((res,rej)=>{
+  const sc=document.createElement("script");
+  sc.src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js";
+  sc.onload=()=>res(window.Tesseract);sc.onerror=rej;document.head.appendChild(sc)});
+ return _tesseractLoading;
+}
+async function checkRegDocOcr(file){
+ const st=document.getElementById("docOcrStatus");if(!file)return;
+ const show=(msg,color)=>{if(st){st.textContent=msg;st.style.color=color||""}};
+ if(!file.type.startsWith("image/")){
+  reg.docCheck={status:"nao_confirmado",nameMatch:false,cpfMatch:false,at:new Date().toISOString(),
+   summary:"Documento em PDF: leitura automática não feita; a central confere manualmente."};
+  show("Documento recebido. A central vai conferir as informações.");return}
+ show("Lendo o documento para conferir nome e CPF...");
+ try{
+  const T=await loadTesseract();
+  const r=await T.recognize(file,"por");
+  reg.docCheck=docCheckFromText(r?.data?.text||"",reg.data.name||"",reg.data.cpf||"");
+  show((reg.docCheck.status==="confere"?"✓ ":"")+reg.docCheck.summary,
+   reg.docCheck.status==="confere"?"#067647":"");
+ }catch(e){
+  reg.docCheck={status:"nao_confirmado",nameMatch:false,cpfMatch:false,at:new Date().toISOString(),
+   summary:"Não foi possível ler o documento automaticamente; a central confere manualmente."};
+  show("Documento recebido. A central vai conferir as informações.");
+ }
+}
 async function finishRegister(e){e.preventDefault();const d=reg.data;if(!reg.password)return toast('Crie sua senha na etapa de segurança.');
  const email=d.email.toLowerCase(),cpf=onlyDigits(d.cpf);
  if(db.users.some(u=>u.email===email||u.cpf===cpf))return toast("Já existe cadastro com este email ou CPF.");
@@ -899,7 +1010,8 @@ async function finishRegister(e){e.preventDefault();const d=reg.data;if(!reg.pas
   status:"pending",createdAt:today(),documents:docs,blocked:false,pixKey:cpf,bankAccount:"",emergencyLimit:0,
   emergencyUntil:"",consignado:false,scoreCheckAt:"",easyReading:false,termsAccepted:true,
   history:[{at:today(),text:"Cadastro enviado para análise"}],addressHistory:[d.address+", "+(d.number||"s/n")+" — "+d.city+"/"+d.uf],
-  analysis:["Documento recebido","Selfie recebida","Dados conferidos","Comprovante de renda "+(reg.files.regIncome?"recebido":"não enviado")]};
+  docCheck:reg.docCheck||null,accessLog:[],
+  analysis:["Documento recebido","Selfie recebida",(reg.docCheck?reg.docCheck.summary:"Conferência do documento pendente para a central"),"Comprovante de renda "+(reg.files.regIncome?"recebido":"não enviado")]};
  db.users.push(u);notify(u.id,"Cadastro em análise","Recebemos seu cadastro. A central fará a análise.");
  audit("Novo cadastro recebido: "+u.name);saveDB(db);localStorage.removeItem('nexo_onboarding_draft');
  if(typeof sbRegister==="function")await sbRegister(u,reg.password);
@@ -948,6 +1060,7 @@ function clientHome(){const u=me();const active=db.proposals.find(p=>p.clientId=
   <div class="stat"><span class="muted">Empréstimo ativo</span><b>${active?val(active.amount):"Nenhum"}</b></div>
   <div class="stat"><span class="muted">Próxima parcela</span><b>${next?val(next.amount):"—"}</b>${next?`<span class="muted">vence ${new Date(next.due).toLocaleDateString("pt-BR")}</span>`:""}</div>
  </div></div>
+ ${timelineHtml(u)}
  <div class="grid">
   ${active?`<article class="card"><h3>Seu empréstimo</h3><p class="muted">Contrato ${active.contractNumber}. Acompanhe as parcelas e pague por Pix.</p>
    <button class="btn" onclick="go('loan')">Ver parcelas</button></article>`
@@ -1375,9 +1488,10 @@ function confirmDecision(e,id,approve){e.preventDefault();const f=new FormData(e
    reason:"Empréstimo liberado pela central (contrato "+p.contractNumber+")",createdAt:today()});
   notify(c.id,"Empréstimo liberado","O valor de "+money(p.amount)+" foi liberado no seu saldo Nexo.");
   audit("Proposta aprovada e liberada para "+c.name+": "+money(p.amount))}
- else{p.status="rejected";
-  notify(c.id,"Solicitação analisada","Neste momento, sua solicitação não foi aprovada pela central. "+p.decisionNote);
-  audit("Proposta recusada para "+c.name+": "+money(p.amount))}
+ else{p.status="rejected";p.rejectReason=String(f.get("rejectReason")||"outro");
+  if(!p.decisionNote)p.decisionNote=rejectMessage("proposta",p.rejectReason,c.name.split(" ")[0]);
+  notify(c.id,"Solicitação analisada",p.decisionNote);
+  audit("Proposta recusada para "+c.name+": "+money(p.amount)+" ("+(REJECT_REASONS[p.rejectReason]||p.rejectReason)+")")}
  saveDB(db);closeModal();toast(approve?"Valor liberado para o cliente.":"Proposta recusada.");renderApp()}
 let clientQuery="";
 function clientsView(){return `<h2>Clientes</h2>
@@ -1394,7 +1508,7 @@ function renderClientsTable(){const box=document.getElementById("clientsTable");
  box.innerHTML=`<div class="card" style="padding:0;overflow:auto"><table>
  <thead><tr><th>Cliente</th><th>Conta</th><th>Saldo</th><th>Oferta</th><th>Status</th><th>Ações</th></tr></thead><tbody>
  ${clients.map(u=>`<tr><td><strong>${esc(u.name)}</strong>${u.blocked?' <span class="badge bad">Bloqueado</span>':""}
- <br><span class="muted">${esc(u.email)}<br>CPF ${esc(u.cpf)} • Renda ${money(u.income)}</span></td>
+ <br><span class="muted">${esc(u.email)}<br>CPF ${esc(u.cpf)} • Renda ${money(u.income)}${u.accessLog&&u.accessLog[0]?`<br>Último acesso: ${fmtDate(u.accessLog[0].at)} • ${esc(u.accessLog[0].device||"")}`:""}</span></td>
  <td>${u.agency} / ${u.account}</td><td>${money(u.balance)}</td><td>${money(u.preapproved)}</td>
  <td>${statusBadge(u.status)}</td>
  <td><div class="row">
@@ -1459,7 +1573,9 @@ function showClientProfile(e,id){e.preventDefault();
  <strong>Conta:</strong> ${u.agency}/${u.account} • <strong>Saldo:</strong> ${money(u.balance)} • <strong>Oferta:</strong> ${money(u.preapproved)}<br>
  <strong>Renda declarada:</strong> ${money(u.income)} • <strong>Status:</strong> ${u.status}${u.blocked?" • BLOQUEADO":""}</p>
  ${u.analysis?`<div class="notice"><strong>Análise do cadastro</strong><br>${u.analysis.map(esc).join("<br>")}</div>`:""}
- <h3>Documentos</h3>${u.documents.length?u.documents.map(d=>`<p>📄 ${esc(d.kind)} — ${esc(d.name)}</p>`).join(""):'<p class="muted">Nenhum.</p>'}
+ <h3>Documentos</h3>${u.documents.length?u.documents.map(d=>`<p>📄 ${esc(d.kind)} — ${esc(d.name)}${d.ocr?`<br><span class="muted">Conferência automática: ${esc(d.ocr.summary||d.ocr.status||"")}</span>`:""}</p>`).join(""):'<p class="muted">Nenhum.</p>'}
+ ${u.docCheck?`<div class="notice"><strong>Conferência do documento (leitura automática, apoio à central)</strong><br>${esc(u.docCheck.summary||"")}<br><span class="muted">Nome encontrado: ${u.docCheck.nameMatch?"sim":"não"} • CPF encontrado: ${u.docCheck.cpfMatch?"sim":"não"}</span></div>`:""}
+ <h3>Histórico de acessos</h3>${accessLogHtml(u)}
  <h3>Contratos</h3>${props.length?props.map(p=>`<p>${p.contractNumber} — ${money(p.amount)} em ${p.installments}x — ${p.status}
  <button class="btn small ghost" onclick="openContract('${p.id}')">CCB</button></p>`).join(""):'<p class="muted">Nenhum.</p>'}
  <h3>Movimentações recentes</h3>${txs.slice(0,8).map(t=>`<p>${fmtDate(t.createdAt)} — ${esc(t.reason)} — ${money(t.amount)}</p>`).join("")||'<p class="muted">Nenhuma.</p>'}
@@ -1627,7 +1743,7 @@ function login(e){e.preventDefault();const f=new FormData(e.target);
  if(!known){localStorage.setItem("nexoDevice-"+u.id,"1");
   if(u.role==="client")notify(u.id,"Novo acesso à sua conta","Detectamos um acesso neste aparelho. Se não foi você, fale com a central.")}
  session={userId:u.id};localStorage.setItem(SESSION_KEY,JSON.stringify(session));
- saveDB(db);closeModal();enterApp();toast("Bem-vindo(a), "+u.name.split(" ")[0]+"!")}
+ recordAccess(u,"login");saveDB(db);closeModal();enterApp();toast("Bem-vindo(a), "+u.name.split(" ")[0]+"!")}
 if(me())enterApp();
 </script>
 
@@ -1696,16 +1812,16 @@ window.confirmLogin=async function(e){e.preventDefault();const f=new FormData(e.
   else if(String(pin)!==String(loginUser.password))return toast('Senha incorreta.');
   else if(typeof sbEnsureProfile==="function")await sbEnsureProfile(loginUser);
  }else if(String(pin)!==String(loginUser.password))return toast('Senha incorreta.');
- session={userId:loginUser.id};localStorage.setItem(SESSION_KEY,JSON.stringify(session));saveLoginCard(loginUser);closeModal();enterApp();toast('Bem-vindo(a), '+loginUser.name.split(' ')[0]+'!')}
+ session={userId:loginUser.id};localStorage.setItem(SESSION_KEY,JSON.stringify(session));saveLoginCard(loginUser);recordAccess(loginUser,'código por e-mail + senha');closeModal();enterApp();toast('Bem-vindo(a), '+loginUser.name.split(' ')[0]+'!')}
 window.pinLogin=function(){const sv=savedLogin();loginUser=db.users.find(x=>x.id===sv.id);if(!loginUser)return openLogin();
  modal(`<h2>Senha de 6 dígitos</h2><p class="muted">Olá, ${esc(sv.name.split(' ')[0])}. Digite sua senha para entrar.</p><form onsubmit="confirmPinLogin(event)"><div class="field"><input name="pin" type="password" inputmode="numeric" maxlength="6" required placeholder="••••••" style="text-align:center;font-size:30px;letter-spacing:12px"></div><button class="btn" style="width:100%">Entrar</button></form>`)}
 window.confirmPinLogin=function(e){e.preventDefault();const pin=new FormData(e.target).get('pin');if(String(pin)!==String(loginUser.password))return toast('Senha incorreta.');
- session={userId:loginUser.id};localStorage.setItem(SESSION_KEY,JSON.stringify(session));closeModal();enterApp()}
+ session={userId:loginUser.id};localStorage.setItem(SESSION_KEY,JSON.stringify(session));recordAccess(loginUser,'senha de 6 dígitos');closeModal();enterApp()}
 window.bioLogin=async function(){const sv=savedLogin();loginUser=db.users.find(x=>x.id===sv.id);
  try{if(!window.PublicKeyCredential)throw 0;const avail=await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable();if(!avail)throw 0;
   await navigator.credentials.get({publicKey:{challenge:new Uint8Array(32),timeout:60000,userVerification:'required'}});
  }catch(e){toast('Biometria não disponível neste aparelho. Use sua senha de 6 dígitos.');return pinLogin()}
- session={userId:loginUser.id};localStorage.setItem(SESSION_KEY,JSON.stringify(session));closeModal();enterApp()}
+ session={userId:loginUser.id};localStorage.setItem(SESSION_KEY,JSON.stringify(session));recordAccess(loginUser,'biometria');closeModal();enterApp()}
 window.confirmPin=function(cb){const u=me();modal(`<h2>Confirme com sua senha</h2><p class="muted">Digite sua senha de 6 dígitos para confirmar esta operação.</p><form id="pinForm"><div class="field"><input name="pin" type="password" inputmode="numeric" maxlength="6" required placeholder="••••••" style="text-align:center;font-size:30px;letter-spacing:12px"></div><button class="btn" style="width:100%">Confirmar</button></form>`);
  document.getElementById('pinForm').onsubmit=function(e){e.preventDefault();if(new FormData(e.target).get('pin')!==String(u.password))return toast('Senha incorreta.');closeModal();cb()}}
 </script><script>
@@ -1806,11 +1922,16 @@ async function sbInsertWithdrawal(w){const u=me(),cid=sbIdOf(u);if(!cid)return;
 /* --- Ligações nos fluxos existentes (fallback local sempre preservado) --- */
 const _enterApp=enterApp;window.enterApp=function(){_enterApp();if(checkDueInstallments(me()))renderApp();sbSync()};
 const _decideClient=decideClient;
-window.decideClient=async function(id,approve){_decideClient(id,approve);const u=db.users.find(x=>x.id===id),pid=sbIdOf(u);
+window.decideClient=async function(id,approve){const before=db.users.find(x=>x.id===id)?.status;
+ _decideClient(id,approve);const u=db.users.find(x=>x.id===id),pid=sbIdOf(u);
+ if(!u||u.status===before)return; /* recusa abre escolha de motivo antes de decidir */
  if(pid){await sbTry("decidir cliente",c=>c.from("profiles").update({status:u.status}).eq("id",pid));
-  await sbNotify(u,approve?"Conta aprovada":"Cadastro analisado",
-   approve?"Sua conta Nexo foi aprovada pela central.":"Neste momento, seu cadastro não foi aprovado.");
-  await sbAudit((approve?"Cadastro aprovado: ":"Cadastro recusado: ")+u.name)}};
+  await sbNotify(u,"Conta aprovada","Sua conta Nexo foi aprovada pela central.");
+  await sbAudit("Cadastro aprovado: "+u.name)}};
+window.sbAfterRejectClient=async function(u){const pid=sbIdOf(u);if(!pid)return;
+ await sbTry("decidir cliente",c=>c.from("profiles").update({status:u.status}).eq("id",pid));
+ await sbNotify(u,"Cadastro analisado",u.rejectMessage||"Neste momento, seu cadastro não foi aprovado.");
+ await sbAudit("Cadastro recusado: "+u.name+" ("+(REJECT_REASONS[u.rejectReason]||u.rejectReason||"")+ ")")};
 const _confirmDecision=confirmDecision;
 window.confirmDecision=async function(e,id,approve){const before=db.proposals.find(x=>x.id===id)?.status;
  _confirmDecision(e,id,approve);const p=db.proposals.find(x=>x.id===id);
@@ -1822,7 +1943,7 @@ window.confirmDecision=async function(e,id,approve){const before=db.proposals.fi
   await sbTry("saldo cliente",x=>x.from("profiles").update({balance_cents:sbCents(c.balance)}).eq("id",cid));
   await sbNotify(c,"Empréstimo liberado","O valor de "+money(p.amount)+" foi liberado no seu saldo Nexo.")}
  if(!approve&&cid)await sbNotify(c,"Solicitação analisada",
-  "Neste momento, sua solicitação não foi aprovada pela central. "+(p.decisionNote||""));
+  p.decisionNote||"Neste momento, sua solicitação não foi aprovada pela central.");
  await sbAudit((approve?"Proposta aprovada e liberada para ":"Proposta recusada para ")+c.name+": "+money(p.amount))};
 /* Assinatura do empréstimo confirma a senha de 6 dígitos antes de enviar. */
 const _submitLoanSigned=submitLoanSigned;
