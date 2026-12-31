@@ -14,12 +14,12 @@
 <title>Nexo Bank — Um banco que te oferece a sua melhor linha de crédito</title>
 <meta name="description" content="Nexo Bank: conta digital, crédito pessoal sob medida e atendimento próximo, com o Guga sempre por perto.">
 <style>
-/* Paleta oficial padrão Nexo Bank: azul #0757d8 / #0a84ff, verde #12b76a, fundo branco #ffffff, texto #10233f. */
-:root{--blue:#0757d8;--blue2:#0a84ff;--green:#12b76a;--white:#ffffff;--ink:#10233f;--muted:#66758c;--line:#e3eaf4;--bg:#f6f9fd;--ok:var(--green);--warn:#b7791f;--bad:#c0392b;--radius:18px}
+/* Paleta oficial padrão Nexo Bank: azul #0a7a43 / #12b76a, verde #12b76a, fundo branco #ffffff, texto #10233f. */
+:root{--blue:#0a7a43;--blue2:#12b76a;--green:#12b76a;--white:#ffffff;--ink:#10233f;--muted:#66758c;--line:#e3eaf4;--bg:#f6f9fd;--ok:var(--green);--warn:#b7791f;--bad:#c0392b;--radius:18px}
 *{box-sizing:border-box}body{margin:0;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;color:var(--ink);background:#fff}
 a{color:var(--blue);text-decoration:none}button,input,select,textarea{font:inherit}
 .btn{border:0;border-radius:999px;padding:12px 20px;background:var(--blue);color:#fff;font-weight:700;cursor:pointer}
-.btn:hover{background:#0649b5}.btn.secondary{background:#eef4ff;color:var(--blue)}.btn.ghost{background:#fff;color:var(--ink);border:1px solid var(--line)}
+.btn:hover{background:#065f34}.btn.secondary{background:#e6f7ee;color:var(--blue)}.btn.ghost{background:#fff;color:var(--ink);border:1px solid var(--line)}
 .btn.danger{background:#fff1f0;color:var(--bad)}.btn.small{padding:8px 14px;font-size:.9rem}.btn:disabled{opacity:.5;cursor:not-allowed}
 .wrap{max-width:1180px;margin:auto;padding:0 20px}
 .top{position:sticky;top:0;background:rgba(255,255,255,.94);backdrop-filter:blur(10px);border-bottom:1px solid var(--line);z-index:20}
@@ -30,7 +30,7 @@ a{color:var(--blue);text-decoration:none}button,input,select,textarea{font:inher
 .hero{padding:64px 0 46px;background:radial-gradient(700px 360px at 85% 10%,#dceaff,transparent),linear-gradient(#fff,#f6f9fd)}
 .herogrid{display:grid;grid-template-columns:1.1fr .9fr;gap:44px;align-items:center}
 h1{font-size:clamp(2.2rem,5vw,4rem);line-height:1.04;margin:.2em 0}h2{font-size:clamp(1.5rem,3vw,2.2rem)}h3{margin:.2em 0 .5em}
-.lead{font-size:1.15rem;color:var(--muted);line-height:1.6}.pill{display:inline-block;background:#eaf2ff;color:var(--blue);padding:6px 12px;border-radius:999px;font-weight:700;font-size:.85rem}
+.lead{font-size:1.15rem;color:var(--muted);line-height:1.6}.pill{display:inline-block;background:#e6f7ee;color:var(--blue);padding:6px 12px;border-radius:999px;font-weight:700;font-size:.85rem}
 .phone{background:#fff;border:1px solid var(--line);border-radius:30px;box-shadow:0 24px 60px rgba(16,35,63,.14);padding:24px;max-width:390px;margin:auto;width:100%}
 .balance{font-size:2rem;font-weight:900}.muted{color:var(--muted)}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
 .card{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:22px;box-shadow:0 8px 26px rgba(16,35,63,.05)}
@@ -38,9 +38,9 @@ h1{font-size:clamp(2.2rem,5vw,4rem);line-height:1.04;margin:.2em 0}h2{font-size:
 footer{border-top:1px solid var(--line);padding:28px 0;color:var(--muted);font-size:.9rem}
 .hidden{display:none!important}.layout{display:grid;grid-template-columns:250px 1fr;min-height:calc(100vh - 68px)}
 .side{border-right:1px solid var(--line);padding:22px;background:#fbfdff}.side button{display:block;width:100%;text-align:left;border:0;background:transparent;padding:12px 14px;border-radius:12px;cursor:pointer;font-weight:650;color:var(--ink)}
-.side button.active{background:#eaf2ff;color:var(--blue)}.main{padding:28px;background:var(--bg);min-width:0}
+.side button.active{background:#e6f7ee;color:var(--blue)}.main{padding:28px;background:var(--bg);min-width:0}
 .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin:18px 0}.stat{background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px}
-.stat b{font-size:1.45rem;display:block;margin-top:6px}.badge{display:inline-block;padding:4px 10px;border-radius:999px;font-size:.8rem;font-weight:800;background:#eef4ff;color:var(--blue)}
+.stat b{font-size:1.45rem;display:block;margin-top:6px}.badge{display:inline-block;padding:4px 10px;border-radius:999px;font-size:.8rem;font-weight:800;background:#e6f7ee;color:var(--blue)}
 .badge.ok{background:#e7f7f0;color:var(--ok)}.badge.warn{background:#fff4d6;color:var(--warn)}.badge.bad{background:#ffe9e7;color:var(--bad)}
 table{width:100%;border-collapse:collapse;background:#fff}th,td{padding:12px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}th{color:var(--muted);font-size:.85rem}
 .field{margin:12px 0}.field label{display:block;font-weight:700;margin-bottom:6px}.field input,.field select,.field textarea{width:100%;padding:12px 14px;border:1px solid #cfdaea;border-radius:12px;background:#fff}
@@ -49,8 +49,8 @@ table{width:100%;border-collapse:collapse;background:#fff}th,td{padding:12px;bor
 .modal{background:#fff;border-radius:22px;max-width:560px;width:100%;max-height:92vh;overflow:auto;padding:26px}
 .toast{position:fixed;right:18px;bottom:18px;background:var(--ink);color:#fff;padding:14px 18px;border-radius:14px;z-index:60;max-width:min(420px,90vw)}
 .chat{height:380px;overflow:auto;border:1px solid var(--line);border-radius:16px;padding:16px;background:#fff}
-.msg{max-width:82%;padding:11px 14px;border-radius:16px;margin:8px 0;line-height:1.45}.msg.me{margin-left:auto;background:var(--blue);color:#fff}.msg.guga{background:#eef4ff}
-.menuBtn{display:none}.notice{border-left:4px solid var(--blue);background:#eef4ff;padding:14px 16px;border-radius:10px}
+.msg{max-width:82%;padding:11px 14px;border-radius:16px;margin:8px 0;line-height:1.45}.msg.me{margin-left:auto;background:var(--blue);color:#fff}.msg.guga{background:#e6f7ee}
+.menuBtn{display:none}.notice{border-left:4px solid var(--blue);background:#e6f7ee;padding:14px 16px;border-radius:10px}
 .breakdown{display:grid;gap:7px;margin-top:10px;font-size:.94rem}.breakdown div{display:flex;justify-content:space-between;gap:16px;border-bottom:1px dashed var(--line);padding-bottom:6px}.breakdown div:last-child{border-bottom:0}.breakdown span{color:var(--muted)}.priceTable{display:grid;grid-template-columns:1fr 1fr;gap:8px 18px;margin-top:18px;font-size:.94rem}.priceTable div{display:flex;justify-content:space-between;gap:12px;border-bottom:1px solid var(--line);padding-bottom:7px}.priceTable span{color:var(--muted)}@media(max-width:640px){.priceTable{grid-template-columns:1fr}}
 @media(max-width:860px){.herogrid,.grid,.steps{grid-template-columns:1fr}.stats{grid-template-columns:1fr 1fr}.layout{grid-template-columns:1fr}.side{display:none}.side.open{display:block;border-right:0;border-bottom:1px solid var(--line)}.menuBtn{display:inline-block}.main{padding:18px}.nav .hideMobile{display:none}table{font-size:.92rem}}
 
@@ -76,7 +76,7 @@ body{font-feature-settings:"ss01" on}
 .phone{position:relative;z-index:1;border-radius:36px;padding:26px;box-shadow:0 34px 80px rgba(16,35,63,.18)}
 .phoneTop{display:flex;justify-content:space-between;align-items:center;margin-bottom:22px}
 .avatar{width:42px;height:42px;border-radius:50%;background:linear-gradient(135deg,var(--blue),var(--green));color:#fff;display:grid;place-items:center;font-weight:900}
-.balanceCard{background:linear-gradient(135deg,#0757d8,#0a84ff 60%,#12a5c4);color:#fff;border-radius:24px;padding:22px;margin-bottom:16px}
+.balanceCard{background:linear-gradient(135deg,#0a7a43,#12b76a 60%,#0a7a43);color:#fff;border-radius:24px;padding:22px;margin-bottom:16px}
 .balanceCard .muted{color:rgba(255,255,255,.78)}
 .balanceCard .balance{color:#fff}
 .offerCard{border:1px solid var(--line);border-radius:22px;padding:18px;background:#fbfdff}
@@ -89,7 +89,7 @@ body{font-feature-settings:"ss01" on}
 .kicker{color:var(--blue);font-weight:900;letter-spacing:.12em;text-transform:uppercase;font-size:.78rem}
 .benefit{padding:28px;border-radius:24px;transition:transform .2s ease,box-shadow .2s ease}
 .benefit:hover{transform:translateY(-4px);box-shadow:0 20px 44px rgba(16,35,63,.10)}
-.benefit .icon{width:52px;height:52px;border-radius:16px;background:#eaf2ff;display:grid;place-items:center;font-size:1.45rem;margin-bottom:16px}
+.benefit .icon{width:52px;height:52px;border-radius:16px;background:#e6f7ee;display:grid;place-items:center;font-size:1.45rem;margin-bottom:16px}
 .benefit p{color:var(--muted);line-height:1.65;margin:0}
 .simSection{background:linear-gradient(180deg,#f6f9fd,#fff)}
 .simGrid{display:grid;grid-template-columns:1.05fr .95fr;gap:26px;align-items:stretch}
@@ -99,7 +99,7 @@ body{font-feature-settings:"ss01" on}
 .seg{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin:14px 0}
 .seg button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:11px 6px;font-weight:800;cursor:pointer;color:var(--ink)}
 .seg button.active{background:var(--blue);border-color:var(--blue);color:#fff}
-.simResult{background:linear-gradient(135deg,#10233f,#0757d8);color:#fff;border-radius:28px;padding:32px;display:flex;flex-direction:column;justify-content:space-between;gap:24px}
+.simResult{background:linear-gradient(135deg,#10233f,#0a7a43);color:#fff;border-radius:28px;padding:32px;display:flex;flex-direction:column;justify-content:space-between;gap:24px}
 .simResult .muted{color:rgba(255,255,255,.75)}
 .simResult .big{font-size:clamp(2.1rem,4vw,3.2rem);font-weight:950;letter-spacing:-.03em;line-height:1.05}
 .simLines{border-top:1px solid rgba(255,255,255,.22);padding-top:18px;display:grid;gap:10px}
@@ -109,7 +109,7 @@ body{font-feature-settings:"ss01" on}
 .security{display:grid;grid-template-columns:1fr 1fr;gap:26px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:28px;padding:34px;box-shadow:0 18px 48px rgba(16,35,63,.07)}
 .security ul{margin:0;padding:0;list-style:none;display:grid;gap:14px;color:var(--muted);line-height:1.55}
 .security li{display:flex;gap:11px}
-.ctaBand{background:linear-gradient(120deg,#0757d8,#0a84ff 58%,#12a5c4);color:#fff;border-radius:32px;padding:44px;display:flex;justify-content:space-between;align-items:center;gap:28px;box-shadow:0 28px 64px rgba(7,87,216,.28)}
+.ctaBand{background:linear-gradient(120deg,#0a7a43,#12b76a 58%,#0a7a43);color:#fff;border-radius:32px;padding:44px;display:flex;justify-content:space-between;align-items:center;gap:28px;box-shadow:0 28px 64px rgba(7,87,216,.28)}
 .ctaBand h2{margin:.15em 0}.ctaBand p{color:rgba(255,255,255,.84);line-height:1.6;max-width:36rem}
 .ctaBand .btn{background:#fff;color:var(--blue);padding:15px 26px;white-space:nowrap}
 footer{padding:52px 0 34px;background:#fbfdff}
@@ -160,7 +160,7 @@ footer{padding:52px 0 34px;background:#fbfdff}
 .gugaWalker{position:absolute;bottom:0;width:64px;height:64px;animation:gugaWalk 7s ease-in-out infinite}
 .gugaFace{width:64px;height:64px;border-radius:22px;background:linear-gradient(135deg,var(--blue),var(--blue2));color:#fff;display:grid;place-items:center;font-size:2rem;font-weight:900;box-shadow:0 14px 28px rgba(7,87,216,.35);position:relative}
 .gugaFace:after{content:"";position:absolute;right:-5px;top:-5px;width:18px;height:18px;border-radius:50%;background:var(--green);border:3px solid #fff}
-.gugaBubble{background:#eef4ff;border:2px solid #cfe2ff;border-radius:18px;padding:16px 18px;font-size:1.08rem;line-height:1.55;animation:bubbleIn .45s ease both;margin-bottom:16px}
+.gugaBubble{background:#e6f7ee;border:2px solid #cfe2ff;border-radius:18px;padding:16px 18px;font-size:1.08rem;line-height:1.55;animation:bubbleIn .45s ease both;margin-bottom:16px}
 .gugaBubble b{color:var(--blue)}
 .mindMap{position:relative;text-align:center;padding:10px 0 4px}
 .mindCenter{display:inline-grid;place-items:center;width:118px;height:118px;border-radius:50%;background:linear-gradient(135deg,var(--blue),var(--blue2));color:#fff;font-weight:900;font-size:1.15rem;box-shadow:0 18px 36px rgba(7,87,216,.35);animation:popIn .5s ease both}
@@ -763,7 +763,7 @@ function openLogin(){modal(`<div class="row between"><h2>Entrar</h2><button clas
 function regShell(inner){const steps=7;const labels=["Boas-vindas","Dados pessoais","Endereço","Profissional e financeiro","Identidade","Segurança","Revisão"];
  modal(`<div class="row between"><h2>Abrir conta</h2><button class="btn ghost small" onclick="closeModal()">✕</button></div>
  <div class="wizardSteps">${Array.from({length:steps},(_,i)=>`<i class="${i<=reg.step?"on":""}"></i>`).join("")}</div>
- <div class="regProgress"><i style="width:${Math.round(reg.step/(steps-1)*100)}%"></i></div><div class="regStepLabel"><span>${labels[reg.step]}</span><span>${reg.step===0?"":("Etapa "+reg.step+" de 6")}</span></div><div class="gugaStage"><div class="gugaWalker"><div class="gugaFace"><svg class="gugaSvg" viewBox="0 0 80 90" aria-label="Guga"><line x1="40" y1="6" x2="40" y2="18" stroke="#0757d8" stroke-width="5" stroke-linecap="round"/><circle cx="40" cy="6" r="6" fill="#12b76a"/><rect x="12" y="18" width="56" height="48" rx="20" fill="#0757d8"/><rect x="19" y="27" width="42" height="30" rx="14" fill="#fff"/><circle class="gugaEye" cx="32" cy="40" r="4.5" fill="#10233f"/><circle class="gugaEye" cx="48" cy="40" r="4.5" fill="#10233f"/><path d="M32 49 Q40 56 48 49" stroke="#10233f" stroke-width="3.5" fill="none" stroke-linecap="round"/><circle cx="25" cy="48" r="4" fill="#ffb3ab" opacity=".8"/><circle cx="55" cy="48" r="4" fill="#ffb3ab" opacity=".8"/><g class="gugaArm"><path d="M66 44 Q78 36 76 24" stroke="#0757d8" stroke-width="7" fill="none" stroke-linecap="round"/></g><path d="M14 46 Q4 54 8 64" stroke="#0757d8" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M30 66 L28 80 M50 66 L52 80" stroke="#10233f" stroke-width="7" stroke-linecap="round"/><ellipse cx="26" cy="83" rx="9" ry="4.5" fill="#12b76a"/><ellipse cx="54" cy="83" rx="9" ry="4.5" fill="#12b76a"/></svg></div></div></div><div class="regAnim">${inner}</div>`)}
+ <div class="regProgress"><i style="width:${Math.round(reg.step/(steps-1)*100)}%"></i></div><div class="regStepLabel"><span>${labels[reg.step]}</span><span>${reg.step===0?"":("Etapa "+reg.step+" de 6")}</span></div><div class="gugaStage"><div class="gugaWalker"><div class="gugaFace"><svg class="gugaSvg" viewBox="0 0 80 90" aria-label="Guga"><line x1="40" y1="6" x2="40" y2="18" stroke="#0a7a43" stroke-width="5" stroke-linecap="round"/><circle cx="40" cy="6" r="6" fill="#12b76a"/><rect x="12" y="18" width="56" height="48" rx="20" fill="#0a7a43"/><rect x="19" y="27" width="42" height="30" rx="14" fill="#fff"/><circle class="gugaEye" cx="32" cy="40" r="4.5" fill="#10233f"/><circle class="gugaEye" cx="48" cy="40" r="4.5" fill="#10233f"/><path d="M32 49 Q40 56 48 49" stroke="#10233f" stroke-width="3.5" fill="none" stroke-linecap="round"/><circle cx="25" cy="48" r="4" fill="#ffb3ab" opacity=".8"/><circle cx="55" cy="48" r="4" fill="#ffb3ab" opacity=".8"/><g class="gugaArm"><path d="M66 44 Q78 36 76 24" stroke="#0a7a43" stroke-width="7" fill="none" stroke-linecap="round"/></g><path d="M14 46 Q4 54 8 64" stroke="#0a7a43" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M30 66 L28 80 M50 66 L52 80" stroke="#10233f" stroke-width="7" stroke-linecap="round"/><ellipse cx="26" cy="83" rx="9" ry="4.5" fill="#12b76a"/><ellipse cx="54" cy="83" rx="9" ry="4.5" fill="#12b76a"/></svg></div></div></div><div class="regAnim">${inner}</div>`)}
 function renderReg(){const d=reg.data;setTimeout(()=>{document.querySelectorAll('.regAnim [data-v]').forEach(i=>{if(i.value){if(i.dataset.v==='cpf')maskCPF(i);if(i.dataset.v==='cep')maskCEP(i);vField(i)}});regGate()},60);document.querySelectorAll('.regAnim [data-v]').forEach(i=>{i.addEventListener('change',()=>vField(i));i.addEventListener('blur',()=>{vField(i)})});clearInterval(window._regWatch);window._regWatch=setInterval(()=>{const ins=document.querySelectorAll('.regAnim [data-v]');if(!ins.length)return clearInterval(window._regWatch);ins.forEach(i=>{if(i.value&&!i.closest('.field').classList.contains('ok')){vField(i)}});regGate()},300);
  if(reg.step===0)return regShell(`<div class="gugaBubble"><b>Olá! Eu sou o Guga</b> 👋<br>Vou te ajudar a abrir sua conta no Nexo Bank, passo a passo. Eu confiro cada dado com você: ficou <b style="color:var(--bad)">vermelho</b>, a gente corrige; ficou <b style="color:var(--green)">verde</b>, pode seguir. Se precisar parar, seu cadastro fica salvo aqui para continuar depois.</div>
   <div class="mindMap"><div class="mindCenter" style="background:linear-gradient(135deg,#0a5c33,#12a150)">Nexo<br>Bank</div>
@@ -1539,7 +1539,7 @@ window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredIns
 function showInstall(){
   if(document.getElementById('installApp'))return;
   const b=document.createElement('button');b.id='installApp';b.textContent='Instalar aplicativo';
-  b.style.cssText='position:fixed;left:16px;right:16px;bottom:16px;z-index:9999;border:0;border-radius:999px;padding:15px 20px;background:#0757d8;color:#fff;font-weight:800;font-size:1rem;box-shadow:0 12px 30px rgba(7,87,216,.35);cursor:pointer';
+  b.style.cssText='position:fixed;left:16px;right:16px;bottom:16px;z-index:9999;border:0;border-radius:999px;padding:15px 20px;background:#0a7a43;color:#fff;font-weight:800;font-size:1rem;box-shadow:0 12px 30px rgba(7,87,216,.35);cursor:pointer';
   b.onclick=async()=>{if(deferredInstall){deferredInstall.prompt();await deferredInstall.userChoice;deferredInstall=null;b.remove()}else{alert('Para instalar: toque em Compartilhar e depois em Adicionar à Tela de Início.')}};
   document.body.appendChild(b);
 }
