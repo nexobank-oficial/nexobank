@@ -794,7 +794,7 @@ function renderReg(){const d=reg.data;setTimeout(()=>{document.querySelectorAll(
   <div class="row"><div class="field grow"><label>Número da casa</label><input name="number" id="regNumber" required data-v="number" inputmode="numeric" placeholder="Ex.: 264" oninput="vField(this)" value="${esc(d.number||"")}"></div>
   <div class="field grow"><label>Complemento (opcional)</label><input name="complement" placeholder="Apto, bloco..." value="${esc(d.complement||"")}"></div></div>
   <div class="field"><label>Bairro</label><input name="district" id="regDistrict" required data-v="text" placeholder="Bairro" oninput="vField(this)" value="${esc(d.district||"")}"></div>
-  <div class="row"><div class="field grow"><label>Cidade</label><input name="city" id="regCity" required data-v="name" oninput="vField(this)" value="${esc(d.city||"")}"></div>
+  <div class="row"><div class="field grow"><label>Cidade</label><input name="city" id="regCity" required data-v="city" oninput="vField(this)" value="${esc(d.city||"")}"></div>
   <div class="field" style="width:90px"><label>UF</label><input name="uf" id="regUf" maxlength="2" required data-v="uf" placeholder="SP" style="text-transform:uppercase" oninput="this.value=this.value.toUpperCase().replace(/[^A-Z]/g,'');vField(this)" value="${esc(d.uf||"")}"></div></div>
   ${regNav()}</form>`);
  if(reg.step===3){regShell(`<form onsubmit="regNext(event,['profession','occupation','income','source','jobTime'])">
@@ -847,6 +847,7 @@ let cepTimer=null;
 function autoCep(i){clearTimeout(cepTimer);if(onlyDigits(i.value).length===8){setHint(i,null,'Buscando seu endereço...');cepTimer=setTimeout(fillCep,350)}}
 function vField(inp){const t=inp.dataset.v,v=inp.value.trim();if(!v){if(t==='cnpj'){setHint(inp,true,'');return true}return setHint(inp,null,''),false}
  if(t==='name'){const ok=v==='Não consta'||/^[A-Za-zÀ-ÿ']+( [A-Za-zÀ-ÿ']+)+$/.test(v);setHint(inp,ok,ok?'Nome conferido ✓':'Digite nome e sobrenome, só letras');return ok}
+ if(t==='city'){const ok=/^[A-Za-zÀ-ÿ]+(?:[ '-][A-Za-zÀ-ÿ]+)*$/.test(v)&&v.length>=2;setHint(inp,ok,ok?'Cidade conferida ✓':'Digite a cidade, só letras');return ok}
  if(t==='text'){const ok=v.length>=3;setHint(inp,ok,ok?'Conferido ✓':'Complete este campo');return ok}
  if(t==='email'){const ok=/^[^\s@]+@[^\s@]+\.[A-Za-z]{2,}$/.test(v);setHint(inp,ok,ok?'Email válido ✓':'Email inválido, confira o @ e o domínio');return ok}
  if(t==='phone'){let d=onlyDigits(v);if(d.startsWith('55')&&d.length===13)d=d.slice(2);const ok=d.length===11&&d[2]==='9';setHint(inp,ok,ok?'WhatsApp conferido ✓':'Digite +55, DDD e o número com 9');return ok}
