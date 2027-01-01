@@ -290,7 +290,71 @@ body{background:#f4faf6}
 .nhLinks{display:flex!important;justify-content:space-between!important;padding:14px 6px 0!important;background:transparent!important}
 .nhLinks a{color:#fff!important;font-size:13px;font-weight:650;text-decoration:none;white-space:nowrap}
 @media(max-width:380px){.nxLogo{font-size:18px}.nxBtn{padding:8px 12px;font-size:13px}.nxCta{font-size:14px;padding:12px 14px}.nhCard strong{font-size:13px}.nxSafe p{max-width:130px}}
-</style><style>html,body{overflow-x:hidden;max-width:100%;-webkit-text-size-adjust:100%}*{box-sizing:border-box}img,video,canvas,table{max-width:100%}input,select,textarea{font-size:16px!important}@media(max-width:640px){.wrap{padding:0 16px}.modal{max-width:calc(100vw - 24px);padding:20px}.row{flex-wrap:wrap}.grid,.herogrid{grid-template-columns:1fr!important}}</style></head>
+</style><style>html,body{overflow-x:hidden;max-width:100%;-webkit-text-size-adjust:100%}*{box-sizing:border-box}img,video,canvas,table{max-width:100%}input,select,textarea{font-size:16px!important}@media(max-width:640px){.wrap{padding:0 16px}.modal{max-width:calc(100vw - 24px);padding:20px}.row{flex-wrap:wrap}.grid,.herogrid{grid-template-columns:1fr!important}}</style>
+<style>
+/* Home do cliente — padrão banco digital (verde), sem cartão */
+body[data-role="client"] header.top,body[data-role="client"] footer,body[data-role="manager"] header.top,body[data-role="manager"] footer{display:none!important}
+body[data-role="client"] .layout{display:block;min-height:100dvh}
+body[data-role="client"] .side{display:none!important}
+body[data-role="client"] .main{padding:0 0 96px;background:#fff}
+body[data-role="client"] #view{max-width:760px;margin:auto}
+body[data-role="client"]:not([data-view="home"]) #view{padding:22px 18px 8px}
+body[data-role="client"][data-view="home"] #view{max-width:520px;padding:0}
+body[data-role="client"] .appTopbar{display:none!important}
+.nxHome{background:#fff;color:#10233f;min-height:100dvh;box-shadow:0 0 0 1px #e6f1ea}
+.nxHomeTop{position:relative;overflow:hidden;background:radial-gradient(420px 300px at 112% 88%,rgba(74,222,128,.38),transparent 62%),radial-gradient(300px 220px at -18% -10%,rgba(255,255,255,.14),transparent 60%),linear-gradient(145deg,#06402a 0%,#075c33 52%,#0a8a44 100%);color:#fff;padding:26px 22px 46px}
+.nxHomeTop:after{content:"";position:absolute;width:280px;height:280px;border:42px solid rgba(255,255,255,.07);border-radius:50%;right:-120px;bottom:-150px;pointer-events:none}
+.nxHomeHead{position:relative;z-index:1;display:flex;align-items:center;gap:14px}
+.nxAvatar{width:58px;height:58px;flex:none;border-radius:50%;border:3px solid rgba(255,255,255,.92);background:linear-gradient(145deg,#12b76a,#075c33);display:grid;place-items:center;font-size:1.15rem;font-weight:900;letter-spacing:.02em}
+.nxHello small{display:block;color:rgba(255,255,255,.78);font-size:.95rem}
+.nxHello strong{display:block;font-size:1.55rem;line-height:1.12;letter-spacing:-.025em}
+.nxHeadIcons{margin-left:auto;display:flex;gap:8px;align-items:center}
+.nxIconBtn{position:relative;width:42px;height:42px;border:0;border-radius:50%;background:transparent;color:#fff;display:grid;place-items:center;cursor:pointer}
+.nxIconBtn:active{background:rgba(255,255,255,.16)}
+.nxIconBtn svg{width:27px;height:27px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.nxDot{position:absolute;top:7px;right:7px;width:10px;height:10px;border-radius:50%;background:#4ade80;border:2px solid #075c33}
+.nxBalance{position:relative;z-index:1;margin-top:34px}
+.nxBalanceLabel{display:flex;align-items:center;gap:8px;color:rgba(255,255,255,.88);font-size:1rem}
+.nxBalanceLabel button{border:0;background:transparent;color:#fff;cursor:pointer;display:grid;place-items:center;padding:2px}
+.nxBalanceLabel svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.nxBalanceValue{font-size:clamp(2.35rem,10vw,3.15rem);font-weight:900;letter-spacing:-.04em;line-height:1.12;margin:4px 0 8px}
+.nxAccountLine{display:flex;align-items:center;gap:10px;color:rgba(255,255,255,.92);font-size:.98rem}
+.nxCopyBtn{margin-left:auto;width:42px;height:42px;flex:none;border:1px solid rgba(255,255,255,.28);border-radius:50%;background:rgba(255,255,255,.10);color:#fff;display:grid;place-items:center;cursor:pointer}
+.nxCopyBtn svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.nxSheet{position:relative;z-index:2;background:#fff;border-radius:28px 28px 0 0;margin-top:-24px;padding:22px 20px 28px}
+.nxShortcuts{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-bottom:22px}
+.nxShortcut{border:0;background:transparent;color:#10233f;cursor:pointer;padding:0 1px;font-size:.82rem;font-weight:650}
+.nxShortcut i{width:58px;height:58px;max-width:100%;aspect-ratio:1;margin:0 auto 8px;border-radius:50%;background:#e2f5e9;color:#0a7a43;display:grid;place-items:center;font-style:normal}
+.nxShortcut svg{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.nxShortcut:active i{background:#c9ecd6}
+.nxOffer{position:relative;overflow:hidden;display:flex;gap:14px;align-items:center;background:linear-gradient(100deg,#eef9f1,#dff3e6 62%,#cdeeda);border-radius:20px;padding:20px;margin-bottom:24px}
+.nxOffer:after{content:"";position:absolute;width:190px;height:190px;border-radius:50%;background:rgba(18,183,106,.16);right:-72px;bottom:-105px}
+.nxOfferIcon{position:relative;z-index:1;width:52px;height:52px;flex:none;border-radius:50%;background:#fff;color:#0a7a43;display:grid;place-items:center;box-shadow:0 8px 20px rgba(7,92,51,.12)}
+.nxOfferIcon svg{width:29px;height:29px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.nxOfferBody{position:relative;z-index:1}
+.nxOffer h3{margin:0 0 5px;font-size:1.16rem;letter-spacing:-.015em}
+.nxOffer p{margin:0 0 14px;color:#41546b;line-height:1.4;max-width:250px}
+.nxOfferBtn{border:0;border-radius:999px;background:#075c33;color:#fff;font-weight:800;padding:11px 18px;cursor:pointer}
+.nxSectionHead{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:4px 0 8px}
+.nxSectionHead h3{margin:0;font-size:1.22rem;letter-spacing:-.02em}
+.nxSectionHead button{border:0;background:transparent;color:#0a9b4d;font-weight:800;cursor:pointer;padding:6px 0}
+.nxTx{width:100%;border:0;border-bottom:1px solid #edf3ef;background:#fff;display:flex;align-items:center;gap:14px;text-align:left;padding:15px 0;cursor:pointer;color:#10233f}
+.nxTx:last-child{border-bottom:0}
+.nxTxIcon{width:50px;height:50px;flex:none;border-radius:50%;background:#e2f5e9;color:#0a7a43;display:grid;place-items:center}
+.nxTxIcon svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.nxTxBody{min-width:0;flex:1}.nxTxBody strong{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nxTxBody span{display:block;color:#66758c;font-size:.88rem;margin-top:3px}
+.nxTxValue{font-weight:850;white-space:nowrap}.nxTxValue.credit{color:#0a9b4d}.nxTxValue.debit{color:#10233f}
+.nxEmpty{background:#f4faf6;border-radius:16px;padding:18px;color:#66758c;margin-bottom:8px}
+.nxHome .card{box-shadow:none}
+.nxBottomNav{position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:min(520px,100%);z-index:60;background:rgba(255,255,255,.97);border-top:1px solid #e3eee7;display:grid;grid-template-columns:repeat(4,1fr);padding:8px 8px calc(8px + env(safe-area-inset-bottom))}
+.nxBottomNav button{position:relative;border:0;background:transparent;color:#66758c;font-size:.8rem;font-weight:700;display:grid;justify-items:center;gap:3px;padding:5px 2px;cursor:pointer}
+.nxBottomNav svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.nxBottomNav button.active{color:#0a7a43}
+.nxBottomNav button.active:before{content:"";position:absolute;top:-9px;width:48px;height:4px;border-radius:0 0 99px 99px;background:#0a9b4d}
+@media(max-width:380px){.nxHomeTop{padding-inline:18px}.nxSheet{padding-inline:16px}.nxShortcut{font-size:.74rem}.nxShortcut i{width:52px;height:52px}.nxHello strong{font-size:1.35rem}.nxHeadIcons{gap:2px}.nxIconBtn{width:38px;height:38px}}
+</style>
+</head>
 <body><div class="splash" id="splash" style="padding:0;background:#063"><img src="assets/abertura.webp" alt="Nexo Bank" style="width:100%;height:100%;object-fit:cover"></div><header class="top"><div class="nxTop">
 <a class="nxLogo" href="#" onclick="showLanding();return false"><svg class="nxMark" viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="nxg" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#8be04e"/><stop offset=".55" stop-color="#0a9b4d"/><stop offset="1" stop-color="#075c33"/></linearGradient></defs><path fill="url(#nxg)" d="M8 40V8h7.2L32 29.6V8h8v32h-7.2L16 18.4V40z"/></svg>Nexo Bank</a>
 <button class="nxBtn out" onclick="openAuth('login')">Entrar</button>
@@ -424,7 +488,7 @@ body{background:#f4faf6}
 <div class="layout">
 <aside class="side" id="sideMenu"></aside>
 <div class="main">
-<div class="row between"><button class="btn ghost small menuBtn" onclick="document.getElementById('sideMenu').classList.toggle('open')">☰ Menu</button><span></span><button class="btn ghost small" onclick="logout()">Sair</button></div>
+<div class="row between appTopbar"><button class="btn ghost small menuBtn" onclick="document.getElementById('sideMenu').classList.toggle('open')">☰ Menu</button><span></span><button class="btn ghost small" onclick="logout()">Sair</button></div>
 <div id="view"></div>
 </div></div>
 </section>
@@ -499,11 +563,33 @@ let db=loadDB();
 let session=null;try{session=JSON.parse(localStorage.getItem(SESSION_KEY)||"null")}catch(e){}
 let currentView="home";
 const me=()=>db.users.find(u=>session&&u.id===session.userId)||null;
+const NEXO_AGENCY="1050";
+function accountCheckDigit(base){let sum=0;String(base).split("").forEach((d,i)=>{sum+=Number(d)*(2+(i%7))});const dv=11-(sum%11);return dv>=10?0:dv}
+function generateUniqueAccount(excludeId,reserved){
+ const used=new Set(reserved||[]);
+ db.users.forEach(u=>{if(u.role==="client"&&u.id!==excludeId&&u.account)used.add(String(u.account).replace(/\D/g,""))});
+ for(let attempt=0;attempt<10000;attempt++){
+  let n;
+  if(window.crypto?.getRandomValues){const a=new Uint32Array(1);crypto.getRandomValues(a);n=a[0]%90000000}
+  else n=Math.floor(Math.random()*90000000);
+  const base=String(10000000+n),account=base+"-"+accountCheckDigit(base);
+  if(!used.has(account.replace(/\D/g,"")))return account;
+ }
+ throw new Error("Não foi possível gerar um número de conta único.");
+}
+function ensureClientAccount(u){
+ if(!u||u.role!=="client")return u;
+ u.agency=NEXO_AGENCY;
+ const duplicate=u.account&&db.users.some(x=>x!==u&&x.role==="client"&&String(x.account).replace(/\D/g,"")===String(u.account).replace(/\D/g,""));
+ if(!/^\d{6,8}-\d$/.test(String(u.account||""))||duplicate){u.account=generateUniqueAccount(u.id);saveDB(db)}
+ return u;
+}
+
 function toast(msg){const t=document.createElement("div");const err=/inválid|confer|preciso|erro|não|falha|marcad|envie|existe|recus|bloquead|insuficiente/i.test(msg);t.className="toast"+(err?" err":"");t.textContent=(err?"⚠️ ":"")+msg;document.getElementById("toastRoot").appendChild(t);if(navigator.vibrate&&err)navigator.vibrate(120);setTimeout(()=>t.remove(),err?6000:4200)}
 function closeModal(){document.getElementById("modalRoot").innerHTML=""}
 function modal(html){document.getElementById("modalRoot").innerHTML=`<div class="modalback" onclick="if(event.target===this)closeModal()"><div class="modal">${html}</div></div>`}
 function scrollToId(id){document.getElementById(id)?.scrollIntoView({behavior:"smooth"})}
-function showLanding(){document.getElementById("landing").classList.remove("hidden");document.getElementById("app").classList.add("hidden");window.scrollTo({top:0,behavior:"smooth"})}
+function showLanding(){delete document.body.dataset.role;delete document.body.dataset.view;document.getElementById("landing").classList.remove("hidden");document.getElementById("app").classList.add("hidden");window.scrollTo({top:0,behavior:"smooth"})}
 function notify(clientId,title,body,dedupeKey){db.notifications.unshift({id:uid("nt"),clientId,title,body,createdAt:today(),read:false,dedupeKey:dedupeKey||""})}
 function audit(action){const u=me();db.audit.unshift({id:uid("aud"),actor:u?u.name:"Sistema",action,createdAt:today()})}
 function validCPF(cpf){cpf=String(cpf).replace(/\D/g,"");if(cpf.length!==11||/^(\d)\1+$/.test(cpf))return false;let s=0;for(let i=0;i<9;i++)s+=+cpf[i]*(10-i);let d=(s*10)%11;if(d===10)d=0;if(d!==+cpf[9])return false;s=0;for(let i=0;i<10;i++)s+=+cpf[i]*(11-i);d=(s*10)%11;if(d===10)d=0;return d===+cpf[10]}
@@ -546,40 +632,14 @@ function register(e){e.preventDefault();const f=new FormData(e.target);const ema
  if(db.users.some(u=>u.email===email||u.cpf===cpf))return toast("Já existe cadastro com este email ou CPF.");
  const income=Number(f.get("income")||0);
  const pre=Math.min(1500,Math.max(100,Math.round((income*0.4*0.25)/50)*50));
- const u={id:uid("cli"),role:"client",name:String(f.get("name")).trim(),email,password:reg.password,cpf,phone:String(f.get("phone")),birth:String(f.get("birth")),income,address:String(f.get("address")),account:String(100000+db.users.length)+"-"+Math.floor(Math.random()*9+1),agency:"1050",balance:0,preapproved:pre,status:"pending",createdAt:today()};
+ const u={id:uid("cli"),role:"client",name:String(f.get("name")).trim(),email,password:reg.password,cpf,phone:String(f.get("phone")),birth:String(f.get("birth")),income,address:String(f.get("address")),account:generateUniqueAccount(),agency:NEXO_AGENCY,balance:0,preapproved:pre,status:"pending",createdAt:today()};
  db.users.push(u);notify(u.id,"Cadastro em análise","Recebemos seu cadastro. A central fará a análise.");audit("Novo cadastro recebido: "+u.name);saveDB(db);localStorage.removeItem('nexo_onboarding_draft');closeModal();
  modal(`<h2>Solicitação enviada com sucesso ✅</h2><p class="lead">Seu cadastro entrou em análise pela central.</p><p class="lead">Obrigado, ${esc(u.name.split(" ")[0])}. A central vai analisar seus dados e você poderá entrar depois da aprovação.</p><button class="btn" onclick="closeModal()">Entendi</button>`)}
 function logout(){session=null;localStorage.removeItem(SESSION_KEY);if(window.NEXO_SUPABASE)NEXO_SUPABASE.auth.signOut().catch(()=>{});showLanding();toast("Você saiu da conta.")}
 function enterApp(){const u=me();if(!u)return showLanding();document.getElementById("landing").classList.add("hidden");document.getElementById("app").classList.remove("hidden");currentView=u.role==="manager"?"dashboard":"home";renderApp()}
-function menuItems(){const u=me();return u.role==="manager"
- ?[["dashboard","🏠 Painel"],["proposals","📨 Propostas"],["clients","👥 Clientes"],["addBalance","➕ Adicionar saldo"],["audit","🧾 Auditoria"]]
- :[["home","🏠 Início"],["loan","💳 Empréstimo"],["statement","🧾 Extrato"],["notifications","🔔 Notificações"],["guga","💬 Guga"],["profile","👤 Perfil"]]}
-function renderApp(){const u=me();if(!u)return showLanding();
- document.getElementById("sideMenu").innerHTML=`<div class="logo" style="margin-bottom:18px"><span class="mark">N</span><span>Nexo Bank</span></div>
- <p class="muted" style="margin:0 8px 14px">Olá, <strong>${esc(u.name)}</strong><br>${u.role==="manager"?"Central Nexo Bank":"Agência "+u.agency+" • Conta "+u.account}</p>`+
- menuItems().map(([k,label])=>`<button class="${currentView===k?"active":""}" onclick="go('${k}')">${label}</button>`).join("");
- const views={home:clientHome,loan:loanView,statement:statementView,notifications:notificationsView,guga:gugaView,profile:profileView,dashboard:managerDashboard,proposals:proposalsView,clients:clientsView,addBalance:addBalanceView,audit:auditView};
- document.getElementById("view").innerHTML=(views[currentView]||clientHome)();
- if(currentView==="loan")updateSimulation();
- if(currentView==="addBalance")updateAddBalancePreview();
- if(currentView==="guga")renderChat();
-}
 function go(v){currentView=v;document.getElementById("sideMenu").classList.remove("open");renderApp()}
 function greeting(){const h=new Date().getHours();return h<12?"Bom dia":h<18?"Boa tarde":"Boa noite"}
 function statusBadge(s){const map={pending:["Em análise","warn"],approved:["Aprovada","ok"],rejected:["Recusada","bad"],released:["Liberada","ok"]};const m=map[s]||[s,""];return `<span class="badge ${m[1]}">${m[0]}</span>`}
-function clientHome(){const u=me();const active=db.proposals.find(p=>p.clientId===u.id&&p.status==="released");
- return `<h2>${greeting()}, ${esc(u.name.split(" ")[0])}</h2><p class="muted">Sua conta Nexo • Agência ${u.agency} • Conta ${u.account}</p>
- <div class="stats">
-  <div class="stat"><span class="muted">Saldo</span><b>${money(u.balance)}</b></div>
-  <div class="stat"><span class="muted">Oferta para você</span><b>${money(u.preapproved)}</b></div>
-  <div class="stat"><span class="muted">Empréstimo ativo</span><b>${active?money(active.amount):"Nenhum"}</b></div>
-  <div class="stat"><span class="muted">Próxima parcela</span><b>${active?money(active.installment):"—"}</b></div>
- </div>
- <div class="grid">
-  <article class="card"><h3>Solicitar empréstimo</h3><p class="muted">Digite o valor e escolha de 1x a 3x, com parcela e total às claras.</p><button class="btn" onclick="go('loan')">Simular agora</button></article>
-  <article class="card"><h3>Sacar por Pix</h3><p class="muted">Somente para a sua chave Pix CPF cadastrada.</p><button class="btn secondary" onclick="openWithdraw()">Solicitar saque</button></article>
-  <article class="card"><h3>Falar com o Guga</h3><p class="muted">Tire dúvidas ou peça ajuda com uma etapa.</p><button class="btn secondary" onclick="go('guga')">Iniciar atendimento</button></article>
- </div>`}
 function loanView(){const u=me();return `<h2>Empréstimo pessoal</h2><p class="muted">Você tem uma oferta de <strong>${money(u.preapproved)}</strong> disponível. Você pode parcelar em até 3x. Simule o valor que faz sentido para você e confira o demonstrativo completo — IOF, juros, CET, parcela e total — antes de enviar.</p>
  <div class="card"><form onsubmit="submitLoan(event)">
   <div class="field"><label>Quanto você precisa? (R$)</label><input id="loanAmount" name="amount" type="number" min="1" step="1" required oninput="updateSimulation()" placeholder="Ex.: 500"></div>
@@ -607,7 +667,7 @@ function openWithdraw(){const u=me();modal(`<div class="row between"><h2>Sacar p
  <button class="btn" style="width:100%">Solicitar saque</button></form>`)}
 function submitWithdraw(e){e.preventDefault();const u=me(),amount=Number(new FormData(e.target).get("amount"));if(amount<=0||amount>u.balance)return toast("Valor acima do saldo disponível.");
  u.balance=Math.round((u.balance-amount)*100)/100;db.transactions.unshift({id:uid("tx"),clientId:u.id,type:"debit",amount,reason:"Saque Pix CPF solicitado",createdAt:today()});notify(u.id,"Saque solicitado","Seu saque de "+money(amount)+" foi registrado para a central.");audit("Saque Pix solicitado por "+u.name+": "+money(amount));saveDB(db);closeModal();toast("Saque solicitado. A central fará a conferência.");renderApp()}
-function profileView(){const u=me();return `<h2>Perfil</h2><div class="card"><p><strong>Nome:</strong> ${esc(u.name)}</p><p><strong>Email:</strong> ${esc(u.email)}</p><p><strong>CPF:</strong> ${esc(u.cpf)}</p><p><strong>Telefone:</strong> ${esc(u.phone)}</p><p><strong>Endereço:</strong> ${esc(u.address)}</p><p><strong>Agência/conta:</strong> ${u.agency} / ${u.account}</p><p><strong>Chave Pix para receber:</strong> seu CPF cadastrado</p><div class="notice">Alterações de dados cadastrais precisam de aprovação da central.</div></div>`}
+function profileView(){const u=me();return `<h2>Perfil</h2><div class="card"><p><strong>Nome:</strong> ${esc(u.name)}</p><p><strong>Email:</strong> ${esc(u.email)}</p><p><strong>CPF:</strong> ${esc(u.cpf)}</p><p><strong>Telefone:</strong> ${esc(u.phone)}</p><p><strong>Endereço:</strong> ${esc(u.address)}</p><p><strong>Agência/conta:</strong> ${NEXO_AGENCY} / ${esc(ensureClientAccount(u).account)}</p><p><strong>Chave Pix para receber:</strong> seu CPF cadastrado</p><div class="notice">Alterações de dados cadastrais precisam de aprovação da central.</div></div>`}
 function gugaView(){return `<h2>Atendimento do Guga</h2><p class="muted">Converse normalmente. Se eu não resolver, encaminho para a central.</p>
 <div class="card"><div class="chat" id="chatBox"></div>
 <form onsubmit="sendChat(event)" class="row" style="margin-top:14px"><input id="chatInput" class="grow" style="padding:12px 14px;border:1px solid #cfdaea;border-radius:999px" placeholder="Escreva sua mensagem..." autocomplete="off">
@@ -714,7 +774,8 @@ body.easy{font-size:19px}body.easy .btn{padding:16px 24px}
 function normalizeDB(){
  db.withdrawals=db.withdrawals||[];db.payments=db.payments||[];db.support=db.support||[];
  db.dataChanges=db.dataChanges||[];db.gugaReports=db.gugaReports||[];db.settings=db.settings||{maintenance:""};
- db.users.forEach(u=>{if(u.role==='manager'){u.name='BRUNO SILVA DE ALMEIDA';u.email='brunosilvactee@gmail.com';if(u.id==='central-1'&&!db.settings.managerPwSyncV29){u.password='Nexo@2027';db.settings.managerPwSyncV29=true}}u.documents=u.documents||[];u.blocked=!!u.blocked;u.mother=u.mother||"";u.occupation=u.occupation||"";
+ const _usedAccounts=new Set();
+ db.users.forEach(u=>{if(u.role==='client'){u.agency=NEXO_AGENCY;const _digits=String(u.account||'').replace(/\D/g,'');if(!/^\d{6,8}-\d$/.test(String(u.account||''))||_usedAccounts.has(_digits))u.account=generateUniqueAccount(u.id,_usedAccounts);_usedAccounts.add(String(u.account).replace(/\D/g,''))}else u.agency=NEXO_AGENCY;if(u.role==='manager'){u.name='BRUNO SILVA DE ALMEIDA';u.email='brunosilvactee@gmail.com';if(u.id==='central-1'&&!db.settings.managerPwSyncV29){u.password='Nexo@2027';db.settings.managerPwSyncV29=true}}u.documents=u.documents||[];u.blocked=!!u.blocked;u.mother=u.mother||"";u.occupation=u.occupation||"";
   u.pixKey=u.cpf||"";u.bankAccount=u.bankAccount||"";u.emergencyLimit=u.emergencyLimit||0;u.emergencyUntil=u.emergencyUntil||"";
   u.consignado=!!u.consignado;u.scoreCheckAt=u.scoreCheckAt||"";u.easyReading=!!u.easyReading;u.termsAccepted=true;
   u.history=u.history||[{at:u.createdAt,text:"Conta criada"}];u.addressHistory=u.addressHistory||[u.address].filter(Boolean);u.accessLog=u.accessLog||[];u.docCheck=u.docCheck||null;u.rejectReason=u.rejectReason||""});
@@ -1006,7 +1067,7 @@ async function finishRegister(e){e.preventDefault();const d=reg.data;if(!reg.pas
   .filter(x=>x[1]).map(x=>({kind:x[0],...x[1]}));
  const u={id:uid("cli"),role:"client",name:d.name,email,password:reg.password,cpf,phone:d.phone,birth:d.birth,
   mother:d.mother,occupation:(d.profession?d.profession+" — ":"")+d.occupation,income,source:d.source,address:d.address+", "+(d.number||"s/n")+" — "+d.city+"/"+d.uf,cep:d.cep,
-  account:String(100000+db.users.length)+"-"+Math.floor(Math.random()*9+1),agency:"1050",balance:0,preapproved:pre,
+  account:generateUniqueAccount(),agency:NEXO_AGENCY,balance:0,preapproved:pre,
   status:"pending",createdAt:today(),documents:docs,blocked:false,pixKey:cpf,bankAccount:"",emergencyLimit:0,
   emergencyUntil:"",consignado:false,scoreCheckAt:"",easyReading:false,termsAccepted:true,
   history:[{at:today(),text:"Cadastro enviado para análise"}],addressHistory:[d.address+", "+(d.number||"s/n")+" — "+d.city+"/"+d.uf],
@@ -1016,7 +1077,7 @@ async function finishRegister(e){e.preventDefault();const d=reg.data;if(!reg.pas
  audit("Novo cadastro recebido: "+u.name);saveDB(db);localStorage.removeItem('nexo_onboarding_draft');
  if(typeof sbRegister==="function")await sbRegister(u,reg.password);
  modal(`<div style="text-align:center"><div class="mark" style="margin:auto;width:64px;height:64px;font-size:1.8rem">N</div>
- <h2>Solicitação enviada com sucesso ✅</h2><p class="lead">Seu cadastro entrou em análise pela central.</p><p class="lead">Obrigado, ${esc(u.name.split(" ")[0])}.</p>
+ <h2>Solicitação enviada com sucesso ✅</h2><p class="lead">Seu cadastro entrou em análise pela central.</p><p class="lead">Obrigado, ${esc(u.name.split(" ")[0])}.</p><p class="lead">Agência ${NEXO_AGENCY} • Conta ${esc(u.account)}</p>
  <div class="track" style="text-align:left"><div>Cadastro recebido</div><div>Análise da central</div><div>Conta aprovada e oferta liberada</div></div>
  <button class="btn" onclick="closeModal()">Entendi</button></div>`)}
 
@@ -1025,18 +1086,20 @@ function menuItems(){const u=me();return u.role==="manager"
  ?[["dashboard","🏠 Painel"],["proposals","📨 Propostas"],["clients","👥 Clientes"],["withdrawals","⚡ Saques"],
    ["payments","🧾 Pagamentos"],["support","💬 Atendimentos"],["addBalance","➕ Adicionar saldo"],
    ["reports","📊 Relatórios"],["emailClient","✉️ E-mail ao cliente"],["gugaManager","🤖 Guga da central"],["settings","⚙️ Configurações"],["audit","🔎 Auditoria"]]
- :[["home","🏠 Início"],["loan","💳 Empréstimo"],["statement","🧾 Extrato"],["notifications","🔔 Notificações"],
+ :[["home","🏠 Início"],["loan","🤝 Empréstimo"],["statement","🧾 Extrato"],["notifications","🔔 Notificações"],
    ["guga","💬 Guga"],["profile","👤 Perfil"]]}
 function renderApp(){const u=me();if(!u)return showLanding();
+ ensureClientAccount(u);
+ document.body.dataset.role=u.role;document.body.dataset.view=currentView;
  document.body.classList.toggle("easy",!!u.easyReading);
  document.getElementById("sideMenu").innerHTML=`<div class="logo" style="margin-bottom:18px"><span class="mark">N</span><span>Nexo Bank</span></div>
- <p class="muted" style="margin:0 8px 14px">Olá, <strong>${esc(u.name)}</strong><br>${u.role==="manager"?"Central Nexo Bank":"Agência "+u.agency+" • Conta "+u.account}</p>`+
+ <p class="muted" style="margin:0 8px 14px">Olá, <strong>${esc(u.name)}</strong><br>${u.role==="manager"?"Central Nexo Bank":"Agência "+NEXO_AGENCY+" • Conta "+u.account}</p>`+
  menuItems().map(([k,label])=>`<button class="${currentView===k?"active":""}" onclick="go('${k}')">${label}</button>`).join("");
  const views={home:clientHome,loan:loanView,statement:statementView,notifications:notificationsView,guga:gugaView,
   profile:profileView,dashboard:managerDashboard,proposals:proposalsView,clients:clientsView,addBalance:addBalanceView,
   audit:auditView,withdrawals:withdrawalsView,payments:paymentsView,support:supportView,reports:reportsView,
   gugaManager:gugaManagerView,settings:settingsView,emailClient:emailClientView};
- document.getElementById("view").innerHTML=(views[currentView]||clientHome)();
+ document.getElementById("view").innerHTML=(views[currentView]||clientHome)()+(u.role==="client"?bottomNavHtml():"");
  if(currentView==="loan")updateSimulation();
  if(currentView==="addBalance")updateAddBalancePreview();
  if(currentView==="guga"||currentView==="gugaManager")renderChat();
@@ -1044,35 +1107,110 @@ function renderApp(){const u=me();if(!u)return showLanding();
 }
 let hideValues=false;
 function val(v){return hideValues?"R$ ••••••":money(v)}
-function clientHome(){const u=me();const active=db.proposals.find(p=>p.clientId===u.id&&p.status==="released");
- const next=active?.schedule?.find(s=>s.status!=="paid");
- const festiveBanner=(()=>{const n=new Date(),m=n.getMonth()+1,d=n.getDate();
-  return ((m===12&&d>=20)||(m===1&&d<=6))&&!sessionStorage.getItem("nexoBanner")
-  ?`<div class="notice" style="margin-bottom:16px">
-    <button class="btn small ghost" onclick="sessionStorage.setItem('nexoBanner','1');renderApp()">Fechar</button></div>`:""})()
- return `${festiveBanner}${dueBannerHtml(u)}${db.settings.maintenance?`<div class="notice" style="margin-bottom:16px">⚠️ ${esc(db.settings.maintenance)}</div>`:""}
- <h2>${greeting()}, ${esc(u.name.split(" ")[0])}</h2><p class="muted">Sua conta Nexo • Agência ${u.agency} • Conta ${u.account}</p>
- <div class="card" style="margin-bottom:18px"><div class="row between"><strong>Sua conta Nexo</strong>
- <button class="eyeBtn" title="Mostrar/ocultar valores" onclick="hideValues=!hideValues;renderApp()">${hideValues?"🙈":"👁️"}</button></div>
- <div class="stats" style="margin-bottom:0">
-  <div class="stat"><span class="muted">Saldo</span><b>${val(u.balance)}</b></div>
-  <div class="stat"><span class="muted">Oferta para você</span><b>${val(u.preapproved+(u.emergencyUntil&&new Date(u.emergencyUntil)>new Date()?u.emergencyLimit:0))}</b></div>
-  <div class="stat"><span class="muted">Empréstimo ativo</span><b>${active?val(active.amount):"Nenhum"}</b></div>
-  <div class="stat"><span class="muted">Próxima parcela</span><b>${next?val(next.amount):"—"}</b>${next?`<span class="muted">vence ${new Date(next.due).toLocaleDateString("pt-BR")}</span>`:""}</div>
- </div></div>
- ${timelineHtml(u)}
- <div class="grid">
-  ${active?`<article class="card"><h3>Seu empréstimo</h3><p class="muted">Contrato ${active.contractNumber}. Acompanhe as parcelas e pague por Pix.</p>
-   <button class="btn" onclick="go('loan')">Ver parcelas</button></article>`
-  :`<article class="card"><h3>Solicitar empréstimo</h3><p class="muted">Digite o valor e escolha de 1x a 3x, com parcela e total às claras.</p>
-   <button class="btn" onclick="go('loan')">Simular agora</button></article>`}
-  <article class="card"><h3>Sacar por Pix</h3><p class="muted">Somente para a sua chave Pix CPF cadastrada, com liberação da central em até 24h.</p>
-   <button class="btn secondary" onclick="openWithdraw()">Solicitar saque</button></article>
-  <article class="card"><h3>Falar com o Guga</h3><p class="muted">Tire dúvidas ou peça ajuda com uma etapa.</p>
-   <button class="btn secondary" onclick="go('guga')">Iniciar atendimento</button></article>
- </div>
- <div class="card" style="margin-top:18px"><div class="row between"><div><h3>Consignado CLT</h3>
- <p class="muted">Não disponível para você neste momento.</p></div><span class="badge">Indisponível</span></div></div>`}
+function nxIcon(name){
+ const paths={
+  eye:'<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="3"/>',
+  eyeOff:'<path d="M4 4l16 16"/><path d="M9.9 6.2A9.8 9.8 0 0 1 12 6c6 0 9.5 6 9.5 6a17.6 17.6 0 0 1-3.2 3.7M6.6 8A16.9 16.9 0 0 0 2.5 12S6 18 12 18c1.2 0 2.3-.3 3.3-.7"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/>',
+  bell:'<path d="M18 9a6 6 0 1 0-12 0c0 6-2.5 7-2.5 7h17S18 15 18 9"/><path d="M10 20a2.2 2.2 0 0 0 4 0"/>',
+  help:'<circle cx="12" cy="12" r="9"/><path d="M9.8 9.2A2.4 2.4 0 1 1 12 12.4V14"/><circle cx="12" cy="17.2" r=".4" fill="currentColor"/>',
+  pix:'<path d="M12 3.5 20.5 12 12 20.5 3.5 12Z"/><path d="m8.2 8.2 7.6 7.6M15.8 8.2l-7.6 7.6"/>',
+  barcode:'<path d="M4 5v14M7.5 5v14M11 5v14M14 5v14M17 5v14M20 5v14"/>',
+  transfer:'<path d="M4 7h13M14 3.5 17.5 7 14 10.5M20 17H7M10 13.5 6.5 17l3.5 3.5"/>',
+  loan:'<path d="M3.5 12.5 8 8l3.2 3.2L8 14.4a3 3 0 0 1-4.5-1.9Z"/><path d="M20.5 12.5 16 8l-3.2 3.2 3.2 3.2a3 3 0 0 0 4.5-1.9Z"/><path d="M8 8l2.2-2.2a2.4 2.4 0 0 1 3.4 0L16 8M9 16l1.6 1.6a2.4 2.4 0 0 0 3.4 0L15.6 16"/>',
+  statement:'<path d="M6 3.5h12v17l-2-1.4-2 1.4-2-1.4-2 1.4-2-1.4-2 1.4Z"/><path d="M9 8h6M9 12h6M9 16h4"/>',
+  home:'<path d="m4 11 8-7 8 7"/><path d="M6.5 9.5V20h11V9.5"/><path d="M10 20v-5h4v5"/>',
+  profile:'<circle cx="12" cy="8" r="4"/><path d="M4.5 20.5a7.5 7.5 0 0 1 15 0"/>',
+  share:'<path d="M7 17 17 7M9 7h8v8"/>',
+  arrowUp:'<circle cx="12" cy="12" r="9"/><path d="M12 16V8M8.5 11.5 12 8l3.5 3.5"/>',
+  arrowDown:'<circle cx="12" cy="12" r="9"/><path d="M12 8v8M8.5 12.5 12 16l3.5-3.5"/>'
+ };
+ return `<svg viewBox="0 0 24 24" aria-hidden="true">${paths[name]||paths.pix}</svg>`;
+}
+async function copyAccountData(){
+ const u=ensureClientAccount(me());if(!u)return;
+ const text=`Nexo Bank\nAgência ${NEXO_AGENCY}\nConta ${u.account}`;
+ try{await navigator.clipboard.writeText(text);toast("Dados da conta copiados.")}
+ catch(e){toast(`Agência ${NEXO_AGENCY} • Conta ${u.account}`)}
+}
+function openPixTransfer(){
+ toast("Por segurança, o Pix vai somente para a sua chave CPF cadastrada.");
+ openWithdraw();
+}
+function bottomNavHtml(){
+ const item=(view,icon,label,action)=>`<button class="${currentView===view?"active":""}" onclick="${action}">${nxIcon(icon)}<span>${label}</span></button>`;
+ return `<nav class="nxBottomNav" aria-label="Navegação principal">
+  ${item("home","home","Início","go('home')")}
+  ${item("pix","pix","Pix","openWithdraw()")}
+  ${item("loan","loan","Empréstimo","go('loan')")}
+  ${item("profile","profile","Perfil","go('profile')")}
+ </nav>`;
+}
+function clientHome(){
+ const u=ensureClientAccount(me());
+ const active=db.proposals.find(p=>p.clientId===u.id&&p.status==="released");
+ const next=active?.schedule?.find(x=>x.status!=="paid");
+ const unread=db.notifications.filter(n=>n.clientId===u.id&&!n.read).length;
+ const initials=u.name.trim().split(/\s+/).slice(0,2).map(x=>x[0]).join("").toUpperCase();
+ const txs=db.transactions.filter(t=>t.clientId===u.id).slice()
+  .sort((a,b)=>String(b.createdAt).localeCompare(String(a.createdAt))).slice(0,4);
+ const txDate=t=>{const d=new Date(t.createdAt);return isNaN(d)?"":d.toLocaleDateString("pt-BR")+" • "+d.toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"})};
+ const shortcuts=[
+  ["pix","Pix","openWithdraw()"],["barcode","Pagar","go('loan')"],
+  ["transfer","Transferir","openPixTransfer()"],["loan","Empréstimo","go('loan')"],
+  ["statement","Extrato","go('statement')"]];
+ return `<section class="nxHome">
+  <div class="nxHomeTop">
+   <div class="nxHomeHead">
+    <div class="nxAvatar" aria-hidden="true">${esc(initials)}</div>
+    <div class="nxHello"><small>${greeting()},</small><strong>Olá, ${esc(u.name.split(" ")[0])}</strong></div>
+    <div class="nxHeadIcons">
+     <button class="nxIconBtn" title="Mostrar/ocultar valores" aria-label="Mostrar ou ocultar valores" onclick="hideValues=!hideValues;renderApp()">${nxIcon(hideValues?"eyeOff":"eye")}</button>
+     <button class="nxIconBtn" title="Notificações" aria-label="Notificações" onclick="go('notifications')">${nxIcon("bell")}${unread?'<span class="nxDot"></span>':""}</button>
+     <button class="nxIconBtn" title="Ajuda" aria-label="Ajuda" onclick="go('guga')">${nxIcon("help")}</button>
+    </div>
+   </div>
+   <div class="nxBalance">
+    <div class="nxBalanceLabel"><span>Saldo em conta</span>
+     <button title="Mostrar/ocultar valores" aria-label="Mostrar ou ocultar saldo" onclick="hideValues=!hideValues;renderApp()">${nxIcon(hideValues?"eyeOff":"eye")}</button></div>
+    <div class="nxBalanceValue">${val(u.balance)}</div>
+    <div class="nxAccountLine"><span>Agência ${NEXO_AGENCY} • Conta ${esc(u.account)}</span>
+     <button class="nxCopyBtn" title="Copiar dados da conta" aria-label="Copiar dados da conta" onclick="copyAccountData()">${nxIcon("share")}</button></div>
+   </div>
+  </div>
+  <div class="nxSheet">
+   <div class="nxShortcuts">
+    ${shortcuts.map(([icon,label,action])=>`<button class="nxShortcut" onclick="${action}"><i>${nxIcon(icon)}</i><span>${label}</span></button>`).join("")}
+   </div>
+   ${dueBannerHtml(u)}
+   ${db.settings.maintenance?`<div class="notice" style="margin-bottom:16px">⚠️ ${esc(db.settings.maintenance)}</div>`:""}
+   <div class="nxOffer">
+    <div class="nxOfferIcon">${nxIcon("loan")}</div>
+    <div class="nxOfferBody">
+     ${active?`<h3>Seu empréstimo</h3>
+      <p>${next?`Próxima parcela de ${val(next.amount)}, com vencimento em ${new Date(next.due).toLocaleDateString("pt-BR")}.`:"Acompanhe seu contrato e suas parcelas."}</p>
+      <button class="nxOfferBtn" onclick="go('loan')">Ver parcelas →</button>`
+     :`<h3>Empréstimo pré-aprovado</h3>
+      <p>Você tem uma oferta disponível para você.</p>
+      <button class="nxOfferBtn" onclick="go('loan')">Simular agora →</button>`}
+    </div>
+   </div>
+   <div class="nxSectionHead"><h3>Últimas movimentações</h3>
+    <button onclick="go('statement')">Ver todas</button></div>
+   ${txs.length?txs.map(t=>`<button class="nxTx" onclick="openReceipt('${t.id}')">
+     <span class="nxTxIcon">${nxIcon(t.type==="credit"?"arrowDown":"arrowUp")}</span>
+     <span class="nxTxBody"><strong>${esc(t.reason)}</strong><span>${txDate(t)}</span></span>
+     <span class="nxTxValue ${t.type==="credit"?"credit":"debit"}">${t.type==="credit"?"+":"−"} ${val(t.amount)}</span>
+    </button>`).join("")
+   :`<div class="nxEmpty">Nenhuma movimentação ainda. Quando algo entrar ou sair da sua conta, aparece aqui.</div>`}
+   <div style="margin-top:22px">${timelineHtml(u)}</div>
+   <div class="card" style="margin-top:16px"><div class="row between"><div><h3>Consignado CLT</h3>
+    <p class="muted">Não disponível para você neste momento.</p></div><span class="badge">Indisponível</span></div></div>
+   <div class="card" style="margin-top:16px"><h3>Falar com o Guga</h3>
+    <p class="muted">Tire dúvidas ou peça ajuda com uma etapa.</p>
+    <button class="btn secondary" onclick="go('guga')">Iniciar atendimento</button></div>
+  </div>
+ </section>`;
+}
 
 /* ---------- Empréstimo em duas telas ---------- */
 let loanDraft={step:1,amount:"",installments:3,description:"",files:{},signatureData:""};
@@ -1364,7 +1502,8 @@ function profileView(){const u=me();
  <div class="row"><button class="btn secondary small" onclick="openDataChange()">Alterar dados</button>
  <button class="btn secondary small" onclick="openPasswordChange()">Trocar senha</button>
  <button class="btn secondary small" onclick="toggleEasy()">Leitura fácil ${u.easyReading?"(ligada)":""}</button>
- <button class="btn secondary small" onclick="requestScoreCheck()">Consultar nova oferta</button></div>
+ <button class="btn secondary small" onclick="requestScoreCheck()">Consultar nova oferta</button>
+ <button class="btn ghost small" onclick="logout()">Sair da conta</button></div>
  <div id="scoreResult" style="margin-top:12px"></div></div>
  <div class="card" style="margin-top:16px"><h3>Comprovante de renda</h3>
  <p class="muted">Mantenha seu comprovante atualizado para a sua oferta.</p>
@@ -1550,7 +1689,7 @@ function createClient(e){e.preventDefault();const f=new FormData(e.target),cpf=o
  const income=Number(f.get("income")||0);
  const u={id:uid("cli"),role:"client",name:String(f.get("name")),email:String(f.get("email")).toLowerCase(),
   password:reg.password,cpf,phone:String(f.get("phone")),birth:"",mother:"",occupation:"",income,
-  address:"",account:String(100000+db.users.length)+"-"+Math.floor(Math.random()*9+1),agency:"1050",balance:0,
+  address:"",account:generateUniqueAccount(),agency:NEXO_AGENCY,balance:0,
   preapproved:Math.min(1500,Math.max(100,Math.round((income*0.4*0.25)/50)*50)),status:"approved",createdAt:today(),
   documents:[],blocked:false,pixKey:cpf,bankAccount:"",emergencyLimit:0,emergencyUntil:"",consignado:false,
   scoreCheckAt:"",easyReading:false,termsAccepted:true,history:[{at:today(),text:"Conta aberta pela central"}],
@@ -1836,17 +1975,28 @@ const sbReais=c=>Math.round(Number(c||0))/100;
 const sbUuid=v=>/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(String(v||""));
 const sbIdOf=x=>sbUuid(x?.supabaseId)?x.supabaseId:(sbUuid(x?.id)?x.id:null);
 async function sbTry(label,fn){try{if(!sb())return null;const r=await fn(sb());if(r?.error){console.warn("[Nexo Supabase]",label,r.error.message);return null}return r}catch(e){console.warn("[Nexo Supabase]",label,e?.message||e);return null}}
-function sbProfileRow(u){return{id:sbIdOf(u),role:"client",name:u.name,email:u.email,cpf:onlyDigits(u.cpf)||null,
+function sbProfileRow(u){ensureClientAccount(u);return{id:sbIdOf(u),role:"client",name:u.name,email:u.email,cpf:onlyDigits(u.cpf)||null,
  phone:u.phone||null,birth_date:u.birth||null,income_cents:sbCents(u.income),address:u.address||null,
- agency:u.agency||"1050",account:u.account||null,balance_cents:sbCents(u.balance),
+ agency:NEXO_AGENCY,account:u.account,balance_cents:sbCents(u.balance),
  preapproved_cents:Math.min(150000,sbCents(u.preapproved)),status:u.status||"pending"}}
 async function sbEnsureProfile(u){if(!sb()||!u||u.role!=="client")return null;
  const s=await sbTry("sessão",c=>c.auth.getSession());const authId=s?.data?.session?.user?.id;
  if(!authId)return null;u.supabaseId=authId;
  const found=await sbTry("buscar profile",c=>c.from("profiles").select("*").eq("id",authId).maybeSingle());
- if(found?.data)return found.data;
- const ins=await sbTry("criar profile",c=>c.from("profiles").insert(sbProfileRow(u)).select().single());
- return ins?.data||null}
+ if(found?.data){u.agency=NEXO_AGENCY;if(found.data.account)u.account=found.data.account;else ensureClientAccount(u);saveDB(db);return found.data}
+ /* profiles.account é unique no banco: se outro cliente já tiver o número
+    gerado neste aparelho, gera outro e tenta de novo, sem repetir conta. */
+ for(let attempt=0;attempt<8;attempt++){
+  ensureClientAccount(u);
+  try{
+   const ins=await sb().from("profiles").insert(sbProfileRow(u)).select().single();
+   if(!ins.error){saveDB(db);return ins.data}
+   const msg=String(ins.error.message||"");
+   if(ins.error.code==="23505"&&/account/i.test(msg)){u.account=generateUniqueAccount(u.id);saveDB(db);continue}
+   console.warn("[Nexo Supabase] criar profile",msg);return null;
+  }catch(e){console.warn("[Nexo Supabase] criar profile",e?.message||e);return null}
+ }
+ return null}
 /* Cadastro: cria/usa o usuário Auth (e-mail + senha de 6 dígitos) e grava profile pending. */
 async function sbRegister(u,pin){if(!sb())return;
  let s=await sbTry("sessão cadastro",c=>c.auth.getSession());
@@ -1863,8 +2013,9 @@ function sbMergeProfile(p){if(!p)return null;let u=db.users.find(x=>sbIdOf(x)===
   db.users.push(u)}
  Object.assign(u,{supabaseId:p.id,role:p.role,name:p.name,email:p.email,cpf:p.cpf||u.cpf||"",phone:p.phone||u.phone||"",
   birth:p.birth_date||u.birth||"",income:sbReais(p.income_cents),address:p.address||u.address||"",
-  agency:p.agency||"1050",account:p.account||u.account||"",balance:sbReais(p.balance_cents),
+  agency:NEXO_AGENCY,account:p.account||u.account||"",balance:sbReais(p.balance_cents),
   preapproved:sbReais(p.preapproved_cents),status:p.status,createdAt:p.created_at||u.createdAt||today()});
+ if(u.role==="client")ensureClientAccount(u);
  return u}
 function sbMergeProposal(r){let p=db.proposals.find(x=>sbIdOf(x)===r.id);
  if(!p){const c=db.users.find(u=>sbIdOf(u)===r.client_id);
