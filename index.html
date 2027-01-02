@@ -470,16 +470,6 @@ function logout(){session=null;localStorage.removeItem(SESSION_KEY);if(window.NE
 function enterApp(){const u=me();if(!u)return showLanding();document.getElementById("landing").classList.add("hidden");document.getElementById("app").classList.remove("hidden");currentView=u.role==="manager"?"dashboard":"home";renderApp()}
 function go(v){currentView=v;document.getElementById("sideMenu").classList.remove("open");renderApp()}
 function greeting(){const h=new Date().getHours();return h<12?"Bom dia":h<18?"Boa tarde":"Boa noite"}
-function statusBadge(s){const map={pending:["Em análise","warn"],approved:["Aprovada","ok"],rejected:["Recusada","bad"],released:["Liberada","ok"]};const m=map[s]||[s,""];return `<span class="badge ${m[1]}">${m[0]}</span>`}
-function loanView(){const u=me();return `<h2>Empréstimo pessoal</h2><p class="muted">Você tem uma oferta de <strong>${money(u.preapproved)}</strong> disponível. Você pode parcelar em até 3x. Simule o valor que faz sentido para você e confira o demonstrativo completo — IOF, juros, CET, parcela e total — antes de enviar.</p>
- <div class="card"><form onsubmit="submitLoan(event)">
-  <div class="field"><label>Quanto você precisa? (R$)</label><input id="loanAmount" name="amount" type="number" min="1" step="1" required oninput="updateSimulation()" placeholder="Ex.: 500"></div>
-  <div class="field"><label>Parcelas</label><select id="loanInstallments" name="installments" onchange="updateSimulation()">${Array.from({length:PRICING.maxInstallments},(_,i)=>`<option value="${i+1}">${i+1}x</option>`).join("")}</select></div>
-  <div id="simulation" class="notice"></div>
-  <div class="field"><label>Quer contar um pouco mais? (opcional)</label><textarea name="description" rows="3" placeholder="Para que você pretende usar o valor?"></textarea></div>
-  <button class="btn">Enviar solicitação</button>
- </form></div>
- <h3 style="margin-top:26px">Suas solicitações</h3>${proposalTable(db.proposals.filter(p=>p.clientId===u.id),false)}`}
 function updateSimulation(){const a=Number(document.getElementById("loanAmount")?.value||0),n=Number(document.getElementById("loanInstallments")?.value||1),u=me(),box=document.getElementById("simulation");if(!box)return;
  if(!a){box.innerHTML="Digite um valor para ver a simulação completa.";return}
  const s=price(a,n);box.innerHTML=`<strong>Demonstrativo da simulação: ${n}x de ${money(s.installment)}</strong>${breakdownHtml(s)}<span class="muted">Confira os valores com calma. Ao enviar, nossa equipe confere sua solicitação e você acompanha o andamento por aqui.</span>`}
@@ -490,7 +480,7 @@ function submitLoan(e){e.preventDefault();const u=me(),f=new FormData(e.target),
  const s=price(amount,n);const p={id:uid("prop"),clientId:u.id,amount,installments:n,rate:s.rate,iof:s.iof,interest:s.interest,fees:s.fees,netReleased:s.netReleased,cetMonthly:s.cetMonthly,cetAnnual:s.cetAnnual,installment:s.installment,total:s.total,kind:amount<=u.preapproved?"direct":"proposal",description:desc||"Solicitação enviada pelo cliente.",status:"pending",createdAt:today(),decisionNote:""};
  db.proposals.unshift(p);notify(u.id,"Solicitação recebida","Recebemos sua solicitação de "+money(amount)+". Você acompanha o andamento por aqui.");audit("Solicitação de empréstimo recebida de "+u.name+": "+money(amount));saveDB(db);toast("Solicitação enviada. Você acompanha o andamento por aqui.");renderApp()}
 function proposalTable(list,manager){if(!list.length)return `<div class="card muted">Nenhuma solicitação por aqui.</div>`;
- return `<div class="card" style="padding:0;overflow:auto"><table><thead><tr>${manager?"<th>Cliente</th>":""}<th>Valor e demonstrativo</th><th>Parcelas</th>${manager?"<th>Tipo</th>":""}<th>Status</th>${manager?"<th>Ações</th>":""}</tr></thead><tbody>${list.map(p=>{const c=db.users.find(u=>u.id===p.clientId);const s=proposalCalc(p);return `<tr>${manager?`<td><strong>${esc(c?.name||"Cliente")}</strong><br><span class="muted">${esc(c?.email||"")}</span><br><span class="muted">${esc(p.description)}</span></td>`:""}<td style="min-width:280px">${breakdownHtml(s)}</td><td>${s.installments}x de ${money(s.installment)}<br><span class="muted">Total ${money(s.total)}</span></td>${manager?`<td>${p.kind==="direct"?"Oferta":"Solicitação"}</td>`:""}<td>${statusBadge(p.status)}${p.decisionNote?`<br><span class="muted">${esc(p.decisionNote)}</span>`:""}</td>${manager?`<td>${p.status==="pending"?`<div class="row"><button class="btn small" onclick="decideProposal('${p.id}',true)">Aprovar e liberar</button><button class="btn small danger" onclick="decideProposal('${p.id}',false)">Recusar</button></div>`:"—"}</td>`:""}</tr>`}).join("")}</tbody></table></div>`}
+ return `<div class="card" style="padding:0;overflow:auto"><table><thead><tr>${manager?"<th>Cliente</th>":""}<th>Valor e demonstrativo</th><th>Parcelas</th>${manager?"<th>Tipo</th>":""}<th>Status</th>${manager?"<th>Ações</th>":""}</tr></thead><tbody>${list.map(p=>{const c=db.users.find(u=>u.id===p.clientId);const s=proposalCalc(p);return `<tr>${manager?`<td><strong>${esc(c?.name||"Cliente")}</strong><br><span class="muted">${esc(c?.email||"")}</span><br><span class="muted">${esc(p.description)}</span></td>`:""}<td style="min-width:280px">${breakdownHtml(s)}</td><td>${s.installments}x de ${money(s.installment)}<br><span class="muted">Total ${money(s.total)}</span></td>${manager?`<td>${p.kind==="direct"?"Oferta":"Solicitação"}</td>`:""}<td>${statusBadge(p.status)}${p.decisionNote?`<br><span class="muted">${esc(p.decisionNote)}</span>`:""}</td>${manager?`<td>${p.status==="pending"?`<div class="row"><button class="btn small" onclick="decideProposal('${p.id}',true)">Aceitar proposta</button><button class="btn small danger" onclick="decideProposal('${p.id}',false)">Recusar</button></div>`:p.status==="approved"?`<button class="btn small" onclick="permitDisbursement('${p.id}')">Permitir desembolso Pix CPF</button>`:p.disbursement?`<span class="muted">Pix CPF ${esc(p.disbursement.pixKey)}<br>Desembolso registrado${p.disbursement.gateway==="pendente"?" — envio externo aguardando integração Pix":""}</span>`:"—"}</td>`:""}</tr>`}).join("")}</tbody></table></div>`}
 function openWithdraw(){const u=me();modal(`<div class="row between"><h2>Sacar por Pix</h2><button class="btn ghost small" onclick="closeModal()">✕</button></div>
  <p class="muted">Por segurança, o saque vai somente para a sua chave Pix CPF cadastrada.</p>
  <form onsubmit="submitWithdraw(event)"><div class="field"><label>Chave Pix CPF</label><input value="${esc(u.cpf)}" readonly></div>
@@ -510,28 +500,46 @@ function gugaReply(text){const t=text.toLowerCase(),u=me();
  if(t.includes("juros")||t.includes("taxa")||t.includes("iof")||t.includes("cet")||t.includes("encargo")||t.includes("atraso")||t.includes("multa"))return "Nossa tabela é transparente: juros de 30% ao mês, em até 3 parcelas, IOF conforme a lei incluído no demonstrativo, tarifas de conta, Pix, cadastro e emissão zeradas. Em caso de atraso, multa de 2% mais juros de mora de 1% ao mês pro rata. Na área Empréstimo você vê IOF, juros, CET, parcela e total antes de enviar.";
  if(t.includes("saldo"))return `Seu saldo atual é ${money(u.balance)}. Você também pode ver tudo no Extrato.`;
  if(t.includes("pix")||t.includes("saque")||t.includes("sacar"))return "O saque é somente para a sua chave Pix CPF cadastrada, por segurança. Na tela inicial, toque em Solicitar saque.";
- if(t.includes("proposta")||t.includes("análise")||t.includes("analise")){const p=db.proposals.find(x=>x.clientId===u.id);return p?`Sua solicitação mais recente, de ${money(p.amount)}, está com status: ${p.status==="pending"?"em análise":p.status==="released"?"liberada":"recusada"}.`:"Você ainda não tem solicitação. Posso te mostrar o caminho: área Empréstimo, digite o valor e envie para análise."}
+ if(t.includes("proposta")||t.includes("análise")||t.includes("analise")){const p=db.proposals.find(x=>x.clientId===u.id);return p?`Sua solicitação mais recente, de ${money(p.amount)}, está com status: ${p.status==="pending"?"em análise pela central":p.status==="approved"?"aceita, aguardando desembolso para sua chave Pix CPF":p.status==="released"?"com desembolso registrado":"recusada"}.`:"Você ainda não tem solicitação. Posso te mostrar o caminho: área Empréstimo, digite o valor e envie para análise."}
  if(t.includes("humano")||t.includes("central")||t.includes("atendente"))return "Certo, vou encaminhar seu atendimento para a central com o protocolo "+uid("NX").toUpperCase()+". A central responde por aqui e pelo seu contato cadastrado.";
  if(t.includes("senha"))return "Nunca compartilhe sua senha com ninguém, nem comigo. Se precisar trocar, peça aqui que eu te oriento com segurança.";
  if(t.includes("oi")||t.includes("olá")||t.includes("ola"))return `Olá, ${u.name.split(" ")[0]}! Quer ajuda com empréstimo, saldo, Pix ou sua solicitação?`;
  return "Entendi. Posso ajudar com empréstimo, saldo, Pix CPF, extrato e andamento da sua solicitação. Se preferir, escreva “falar com a central”."}
 function sendChat(e){e.preventDefault();const input=document.getElementById("chatInput"),text=input.value.trim();if(!text)return;const list=chatList();list.push({from:"me",text,createdAt:today()});list.push({from:"guga",text:gugaReply(text),createdAt:today()});saveDB(db);input.value="";renderChat()}
 function endChat(){const list=chatList();list.push({from:"guga",text:"Atendimento encerrado. Quando precisar, é só chamar. 💙",createdAt:today()});saveDB(db);renderChat()}
-function managerDashboard(){const clients=db.users.filter(u=>u.role==="client");const pending=db.proposals.filter(p=>p.status==="pending");const pendingClients=clients.filter(u=>u.status==="pending");
- return `<h2>${greeting()}, Central Nexo Bank</h2><p class="muted">Acompanhe cadastros, solicitações e liberações em um só lugar.</p>
- <div class="stats"><div class="stat"><span class="muted">Clientes</span><b>${clients.length}</b></div>
- <div class="stat"><span class="muted">Cadastros em análise</span><b>${pendingClients.length}</b></div>
- <div class="stat"><span class="muted">Propostas pendentes</span><b>${pending.length}</b></div>
- <div class="stat"><span class="muted">Saldo total clientes</span><b>${money(clients.reduce((s,u)=>s+u.balance,0))}</b></div></div>
- <h3>Propostas aguardando decisão</h3>${proposalTable(pending,true)}`}
-function proposalsView(){return `<h2>Propostas</h2><p class="muted">Aprovar libera o valor no saldo do cliente e registra no extrato, notificação e auditoria.</p>${proposalTable(db.proposals,true)}`}
+function proposalsView(){return `<h2>Propostas e desembolsos</h2><p class="muted">Fluxo: simulação → contrato assinado com vídeo → aceite da central → permissão de desembolso → registro automático do pagamento para a chave Pix CPF do cliente. Sem gateway conectado, o desembolso fica registrado no saldo/extrato e o envio Pix externo fica aguardando a integração.</p>${proposalTable(db.proposals,true)}`}
 function decideProposal(id,approve){const p=db.proposals.find(x=>x.id===id),c=db.users.find(u=>u.id===p?.clientId);if(!p||!c)return;
  const s=proposalCalc(p);
- modal(`<h2>${approve?"Aprovar e liberar":"Recusar proposta"}</h2><p><strong>Cliente:</strong> ${esc(c.name)}<br><strong>Tipo:</strong> ${p.kind==="direct"?"Oferta do cliente":"Solicitação do cliente"}</p><div class="notice"><strong>Demonstrativo completo</strong>${breakdownHtml(s)}</div>
- <div class="notice">Simulação: ${approve?`o saldo de ${esc(c.name)} passará de ${money(c.balance)} para ${money(c.balance+s.netReleased)} (valor liberado líquido).`:"nenhum valor será liberado e o cliente será notificado."}</div>
+ modal(`<h2>${approve?"Aceitar proposta":"Recusar proposta"}</h2><p><strong>Cliente:</strong> ${esc(c.name)}<br><strong>Contrato:</strong> ${esc(p.contractNumber||"—")} • Assinado: ${p.signedAt?fmtDate(p.signedAt):"—"} • Vídeo de confirmação: ${p.files?.some(f=>/vídeo|video/i.test(f.kind))?"enviado ✓":"não localizado"}</p><div class="notice"><strong>Demonstrativo completo</strong>${breakdownHtml(s)}</div>
+ <div class="notice">${approve?`Ao aceitar, a proposta entra na etapa de <strong>desembolso</strong>. Nenhum valor é liberado agora: o pagamento só é registrado depois que a central permitir o desembolso, para a chave Pix CPF do cliente (<strong>${esc(onlyDigits(c.cpf))}</strong>, travada).`:"Nenhum valor será liberado e o cliente será notificado."}</div>
  <form onsubmit="confirmDecision(event,'${id}',${approve})">${approve?`<div class="field"><label>Observação para o cliente</label><input name="note" placeholder="Opcional"></div>`:rejectFieldsHtml("proposta")}
  <div class="field"><label>Confirme com a senha da central</label><input name="password" type="password" required></div>
- <div class="row"><button class="btn">${approve?"Confirmar liberação":"Confirmar recusa"}</button><button type="button" class="btn ghost" onclick="closeModal()">Cancelar</button></div></form>`)}
+ <div class="row"><button class="btn">${approve?"Aceitar e enviar ao desembolso":"Confirmar recusa"}</button><button type="button" class="btn ghost" onclick="closeModal()">Cancelar</button></div></form>`)}
+function permitDisbursement(id){const p=db.proposals.find(x=>x.id===id),c=db.users.find(u=>u.id===p?.clientId);if(!p||!c||p.status!=="approved")return;
+ modal(`<h2>Permitir desembolso</h2><p><strong>Cliente:</strong> ${esc(c.name)}<br><strong>Contrato:</strong> ${esc(p.contractNumber||"—")}</p>
+ <div class="notice"><strong>Simulação do desembolso</strong><br>Valor: <strong>${money(p.amount)}</strong><br>Destino travado — chave Pix CPF do cliente: <strong>${esc(onlyDigits(c.cpf))}</strong><br>Saldo Nexo do cliente: ${money(c.balance)} → ${money(round2(c.balance+p.amount))}<br>Parcelas: ${p.installments}x de ${money(p.installment)}</div>
+ <div class="notice">Ao permitir, o sistema registra automaticamente o desembolso no saldo, no extrato e na fila Pix CPF. Como ainda não há gateway Pix conectado, nenhum Pix externo sai agora; o registro fica aguardando a integração para o envio de verdade.</div>
+ <form onsubmit="confirmDisbursement(event,'${id}')">
+ <div class="field"><label>Chave Pix CPF (travada)</label><input value="${esc(onlyDigits(c.cpf))}" readonly></div>
+ <div class="field"><label>Confirme com a senha da central</label><input name="password" type="password" required></div>
+ <div class="row"><button class="btn">Permitir e registrar desembolso</button><button type="button" class="btn ghost" onclick="closeModal()">Cancelar</button></div></form>`)}
+function confirmDisbursement(e,id){e.preventDefault();const f=new FormData(e.target);
+ if(String(f.get("password"))!==me().password)return toast("Senha da central incorreta.");
+ const p=db.proposals.find(x=>x.id===id),c=db.users.find(u=>u.id===p?.clientId);
+ if(!p||!c)return; if(p.status==="released"&&p.disbursement)return toast("Desembolso já registrado para este contrato.");
+ if(p.status!=="approved")return toast("Esta proposta ainda não foi aceita pela central.");
+ const pixKey=onlyDigits(c.cpf); if(pixKey.length!==11||!validCPF(pixKey))return toast("CPF do cliente inválido para a chave Pix. Confira o cadastro.");
+ p.status="released";p.schedule=makeSchedule(p);p.disbursedAt=today();
+ p.disbursement={pixKey,amount:p.amount,at:today(),status:"registrado",gateway:"pendente",channel:"Pix CPF"};
+ c.balance=round2(c.balance+p.amount);
+ db.transactions.unshift({id:uid("tx"),clientId:c.id,type:"credit",amount:p.amount,
+  reason:"Desembolso registrado — Pix CPF do cliente (contrato "+p.contractNumber+")",createdAt:today()});
+ db.withdrawals=db.withdrawals||[];
+ db.withdrawals.unshift({id:uid("wd"),clientId:c.id,amount:p.amount,pixKey,status:"registered",
+  kind:"loan_disbursement",proposalId:p.id,contractNumber:p.contractNumber,createdAt:today(),proof:null});
+ notify(c.id,"Desembolso registrado","O valor de "+money(p.amount)+" do contrato "+p.contractNumber+" foi registrado na sua conta Nexo para a sua chave Pix CPF. Confira o saldo, o extrato e as parcelas na área Empréstimo.");
+ audit("Desembolso permitido e registrado para "+c.name+": "+money(p.amount)+" — Pix CPF "+pixKey+" (contrato "+p.contractNumber+"); envio externo aguardando integração Pix");
+ saveDB(db);closeModal();toast("Desembolso registrado para a chave Pix CPF do cliente.");renderApp()}
 function decideClient(id,approve){const u=db.users.find(x=>x.id===id);if(!u)return;
  if(!approve){modal(`<div class="row between"><h2>Recusar cadastro</h2><button class="btn ghost small" onclick="closeModal()">✕</button></div>
   <p><strong>Cliente:</strong> ${esc(u.name)}</p>
@@ -794,8 +802,9 @@ function timelineHtml(u){
  else if(u.status==="rejected")items+=li("bad","Cadastro não aprovado",u.rejectMessage||"Fale com a central para saber os próximos passos.");
  if(prop){
   items+=li("done","Proposta enviada",money(prop.amount)+" em "+prop.installments+"x");
-  if(["pending","signed","review"].includes(prop.status))items+=li("now","Proposta em análise pela central","A liberação é feita pela central após a conferência.");
-  else if(prop.status==="released")items+=li("done","Valor liberado","Confira as parcelas na área Empréstimo.");
+  if(["pending","signed","review"].includes(prop.status))items+=li("now","Contrato assinado — em análise pela central","Depois do aceite, a central permite o desembolso para a sua chave Pix CPF.");
+  else if(prop.status==="approved")items+=li("now","Proposta aceita — aguardando desembolso","A central vai permitir o desembolso para a sua chave Pix CPF.");
+  else if(prop.status==="released")items+=li("done","Desembolso registrado","Valor registrado para a sua chave Pix CPF. Confira saldo, extrato e parcelas.");
   else if(prop.status==="concluded")items+=li("done","Empréstimo concluído","Obrigado por usar o Nexo Bank.");
   else if(prop.status==="rejected")items+=li("bad","Proposta não aprovada",prop.decisionNote||"Fale com a central para saber os próximos passos.");
  }else if(u.status==="approved")items+=li("","Proposta de empréstimo","Quando você solicitar, o andamento aparece aqui.");
@@ -1045,11 +1054,11 @@ function clientHome(){
 
 /* ---------- Empréstimo em duas telas ---------- */
 let loanDraft={step:1,amount:"",installments:3,description:"",files:{},signatureData:""};
-function loanView(){const u=me();const active=db.proposals.find(p=>p.clientId===u.id&&["released","signed"].includes(p.status));
+function loanView(){const u=me();const active=db.proposals.find(p=>p.clientId===u.id&&["released","signed","approved"].includes(p.status));
  if(active)return activeLoanView(active);
  if(loanDraft.step===2)return loanScreen2();
  return `<h2>Empréstimo pessoal</h2>
- <p class="muted">1 · Escolha &nbsp; 2 · Simule &nbsp; 3 · Envie e assine</p>
+ <p class="muted">1 · Simule &nbsp; 2 · Contrato: assine e grave o vídeo &nbsp; 3 · Central analisa &nbsp; 4 · Desembolso para sua chave Pix CPF</p>
  <p class="muted">Você tem uma oferta de <strong>${money(u.preapproved)}</strong> disponível. Você pode parcelar em até 3x.</p>
  <div class="card"><form onsubmit="loanToScreen2(event)">
   <div class="field"><label>Quanto você precisa? (R$)</label>
@@ -1067,21 +1076,23 @@ function loanToScreen2(e){e.preventDefault();const u=me(),f=new FormData(e.targe
  if(loanDraft.amount<50)return toast("Confira o valor e tente novamente.");
  if(loanDraft.amount>u.preapproved&&loanDraft.description.length<10)
   return toast("Para esse valor, conte um pouquinho mais no campo abaixo para nossa equipe te atender melhor.");
- if(db.proposals.some(p=>p.clientId===u.id&&p.status==="pending"))return toast("Você já tem uma solicitação em análise.");
+ if(db.proposals.some(p=>p.clientId===u.id&&["pending","approved"].includes(p.status)))return toast("Você já tem uma solicitação em andamento.");
+ loanDraft.contractNumber=loanDraft.contractNumber||String(1000000000+Math.floor(Math.random()*899999999));
  loanDraft.step=2;renderApp();["loanSelfie","loanDoc","loanIncome","loanVideo"].forEach(watchFile);initSig()}
-function loanScreen2(){const s=price(loanDraft.amount,loanDraft.installments);
- return `<h2>Envie e assine</h2><p class="muted">Confira o demonstrativo, envie os arquivos e assine o contrato. Depois, nossa equipe confere e libera.</p>
- <div class="card"><div class="notice"><strong>Demonstrativo: ${s.installments}x de ${money(s.installment)}</strong>${breakdownHtml(s)}</div>
+function loanScreen2(){const s=price(loanDraft.amount,loanDraft.installments),u=me();
+ return `<h2>Contrato, assinatura e vídeo</h2><p class="muted">O sistema gerou seu contrato. Confira, envie os arquivos, grave o vídeo confirmando e assine. Depois a proposta vai para a central; se ela aceitar, entra no desembolso para a sua chave Pix CPF.</p>
+ <div class="card"><div class="notice"><strong>Contrato nº ${esc(loanDraft.contractNumber||"—")} — demonstrativo: ${s.installments}x de ${money(s.installment)}</strong>${breakdownHtml(s)}</div>
+ <div class="field"><label>Recebimento — chave Pix CPF (travada)</label><input value="${esc(onlyDigits(u.cpf))}" readonly><p class="muted">Por segurança, o desembolso vai somente para a sua chave Pix CPF cadastrada.</p></div>
  ${fileBoxHtml("loanSelfie","Selfie")}${fileBoxHtml("loanDoc","Documento com foto (RG/CNH)")}
- ${fileBoxHtml("loanIncome","Comprovante de renda")}${fileBoxHtml("loanVideo","Vídeo do contrato (opcional)","video/*")}
- <p class="muted">No vídeo, diga: “Meu nome é ${esc(me().name)} e estou contratando o empréstimo de ${money(loanDraft.amount)}”.</p>
- <div class="field"><label>Assinatura digitada (nome completo)</label><input id="sigTyped" placeholder="${esc(me().name)}"></div>
+ ${fileBoxHtml("loanIncome","Comprovante de renda")}${fileBoxHtml("loanVideo","Vídeo confirmando o empréstimo (obrigatório)","video/*")}
+ <p class="muted">No vídeo, diga: “Meu nome é ${esc(u.name)} e estou contratando o empréstimo de ${money(loanDraft.amount)} em ${s.installments}x de ${money(s.installment)} no Nexo Bank”.</p>
+ <div class="field"><label>Assinatura digitada (nome completo)</label><input id="sigTyped" placeholder="${esc(u.name)}"></div>
  <div class="field"><label>Assinatura desenhada</label><canvas id="sigCanvas" class="sigCanvas" width="700" height="150"></canvas>
  <button type="button" class="btn small ghost" onclick="clearSig()">Limpar assinatura</button></div>
  <label class="row" style="align-items:flex-start"><input id="incomeAnyway" type="checkbox" style="margin-top:4px">
  <span>Se não conseguirmos identificar meu comprovante de renda, desejo enviar ele mesmo assim para conferência da central.</span></label>
  <div class="row between" style="margin-top:18px"><button class="btn ghost" onclick="loanDraft.step=1;renderApp()">Voltar</button>
- <button class="btn" onclick="submitLoanSigned()">Gerar contrato e enviar para análise</button></div></div>`}
+ <button class="btn" onclick="submitLoanSigned()">Assinar e enviar para a central</button></div></div>`}
 function initSig(){const c=document.getElementById("sigCanvas");if(!c)return;const ctx=c.getContext("2d");
  ctx.lineWidth=2.5;ctx.lineCap="round";ctx.strokeStyle="#10233f";let down=false;
  const pos=e=>{const r=c.getBoundingClientRect();const t=e.touches?e.touches[0]:e;
@@ -1093,6 +1104,7 @@ function clearSig(){const c=document.getElementById("sigCanvas");c.getContext("2
 function submitLoanSigned(){const u=me();
  const selfie=getFileMeta("loanSelfie"),doc=getFileMeta("loanDoc"),income=getFileMeta("loanIncome"),video=getFileMeta("loanVideo");
  if(!selfie||!doc)return toast("Envie a selfie e o documento para continuar.");
+ if(!video)return toast("Grave ou envie o vídeo confirmando o empréstimo para continuar.");
  const typed=document.getElementById("sigTyped").value.trim();
  if(typed.toLowerCase()!==u.name.toLowerCase())return toast("Digite seu nome completo igual ao cadastro para assinar.");
  if(income&&!/holerite|comprovante|renda|extrato|salario|salário/i.test(income.name)&&!document.getElementById("incomeAnyway").checked)
@@ -1102,20 +1114,21 @@ function submitLoanSigned(){const u=me();
   interest:s.interest,fees:s.fees,netReleased:s.netReleased,cetMonthly:s.cetMonthly,cetAnnual:s.cetAnnual,
   installment:s.installment,total:s.total,kind:loanDraft.amount<=u.preapproved?"direct":"proposal",
   description:loanDraft.description||"Solicitação enviada pelo cliente.",status:"pending",createdAt:today(),decisionNote:"",
-  contractNumber:String(1000000000+Math.floor(Math.random()*899999999)),signedAt:today(),
+  contractNumber:loanDraft.contractNumber||String(1000000000+Math.floor(Math.random()*899999999)),signedAt:today(),pixCpfKey:onlyDigits(u.cpf),disbursement:null,
   signature:{typed,drawn:loanDraft.signatureData||"",device:navigator.userAgent.slice(0,120),at:today()},
   files:[["Selfie",selfie],["Documento",doc],["Comprovante de renda",income],["Vídeo do contrato",video]]
    .filter(x=>x[1]).map(x=>({kind:x[0],...x[1]})),
   incomeAnyway:!!document.getElementById("incomeAnyway").checked,schedule:[]};
  db.proposals.unshift(p);u.documents.push(...p.files);
- notify(u.id,"Contrato assinado e em análise","Seu contrato "+p.contractNumber+" foi assinado e aguarda a conferência e liberação da central.");
+ notify(u.id,"Contrato assinado e em análise","Seu contrato "+p.contractNumber+" foi assinado, com vídeo de confirmação, e aguarda a análise da central. Se for aceito, ele entra no desembolso para a sua chave Pix CPF.");
  audit("Contrato assinado e enviado para análise: "+u.name+" ("+p.contractNumber+")");saveDB(db);
  loanDraft={step:1,amount:"",installments:3,description:"",files:{},signatureData:""};
- toast("Contrato gerado e enviado para análise.");renderApp()}
+ toast("Contrato assinado e enviado para a central.");renderApp()}
 function makeSchedule(p){const out=[];for(let i=1;i<=p.installments;i++){const due=new Date();due.setMonth(due.getMonth()+i);
  out.push({n:i,amount:p.installment,due:due.toISOString(),status:"open"})}return out}
 function activeLoanView(p){const s=proposalCalc(p);
- return `<h2>Seu empréstimo</h2><p class="muted">Contrato ${p.contractNumber} • ${p.status==="signed"?"aguardando liberação da central":"liberado"}</p>
+ return `<h2>Seu empréstimo</h2><p class="muted">Contrato ${p.contractNumber} • ${p.status==="approved"?"aceito pela central — aguardando permissão de desembolso para sua chave Pix CPF":p.status==="released"?"desembolso registrado para sua chave Pix CPF":"aguardando análise da central"}</p>
+ ${p.disbursement?`<div class="notice">Desembolso de <strong>${money(p.disbursement.amount)}</strong> registrado para a sua chave Pix CPF <strong>${esc(p.disbursement.pixKey)}</strong> em ${fmtDate(p.disbursement.at)}. Confira no saldo e no extrato.</div>`:""}
  <div class="card"><div class="notice"><strong>Demonstrativo</strong>${breakdownHtml(s)}</div>
  <div class="row" style="margin-top:14px"><button class="btn secondary" onclick="openContract('${p.id}')">Ver contrato (CCB)</button>
  <button class="btn ghost" onclick="window.print()">Imprimir / salvar PDF</button></div>
@@ -1124,7 +1137,7 @@ function activeLoanView(p){const s=proposalCalc(p);
  ${p.schedule.map(x=>`<tr><td>${x.n}/${p.installments}</td><td>${new Date(x.due).toLocaleDateString("pt-BR")}</td>
  <td>${money(x.amount)}</td><td>${x.status==="paid"?'<span class="badge ok">Paga</span>':x.status==="review"?'<span class="badge warn">Em conferência</span>':'<span class="badge">Aberta</span>'}</td>
  <td>${x.status==="open"?`<button class="btn small" onclick="openPayInstallment('${p.id}',${x.n})">Pagar por Pix</button>`:""}</td></tr>`).join("")}
- </tbody></table>`:`<p class="muted">As parcelas aparecem após a liberação da central.</p>`}
+ </tbody></table>`:`<p class="muted">As parcelas aparecem após o desembolso ser permitido pela central.</p>`}
  ${renegotiationHtml(p)}</div>
  <h3 style="margin-top:26px">Suas solicitações</h3>${proposalTable(db.proposals.filter(x=>x.clientId===me().id),false)}`}
 function renegotiationHtml(p){const overdue=p.schedule?.find(x=>x.status==="open"&&Date.now()-new Date(x.due)>45*864e5);
@@ -1443,26 +1456,24 @@ function managerDashboard(){const clients=db.users.filter(u=>u.role==="client");
  <div class="stat"><span class="muted">Saques de hoje</span><b>${money(todayWd.reduce((a,w)=>a+w.amount,0))}</b></div>
  <div class="stat"><span class="muted">Atendimentos abertos</span><b>${db.support.filter(s=>s.status==="open").length}</b></div>
  <div class="stat"><span class="muted">Saldo total clientes</span><b>${money(clients.reduce((s,u)=>s+u.balance,0))}</b></div></div>
- <h3>Fila de decisões</h3>${proposalTable(pending,true)}${dueCentralHtml()}`}
-function statusBadge(s){const map={pending:["Em análise","warn"],approved:["Aprovada","ok"],rejected:["Recusada","bad"],
- released:["Liberada","ok"],signed:["Assinado — aguardando liberação","warn"],concluded:["Concluído","ok"],
+ <h3>Fila de decisões</h3>${proposalTable(pending,true)}
+ <h3>Desembolsos aguardando permissão</h3>${proposalTable(db.proposals.filter(p=>p.status==="approved"),true)}${dueCentralHtml()}`}
+function statusBadge(s){const map={pending:["Em análise","warn"],approved:["Aceita — aguardando desembolso","warn"],rejected:["Recusada","bad"],
+ released:["Desembolso registrado","ok"],signed:["Assinado — aguardando análise","warn"],concluded:["Concluído","ok"],registered:["Desembolso registrado — Pix CPF","ok"],
  review:["Em conferência","warn"],open:["Aberto","warn"],closed:["Encerrado",""],paid:["Pago","ok"]};
  const m=map[s]||[s,""];return `<span class="badge ${m[1]}">${m[0]}</span>`}
 function confirmDecision(e,id,approve){e.preventDefault();const f=new FormData(e.target);
  if(String(f.get("password"))!==me().password)return toast("Senha da central incorreta.");
  const p=db.proposals.find(x=>x.id===id),c=db.users.find(u=>u.id===p.clientId);
  p.decisionNote=String(f.get("note")||"");
- if(approve){p.status="released";p.schedule=makeSchedule(p);
-  c.balance=round2(c.balance+p.amount);
-  db.transactions.unshift({id:uid("tx"),clientId:c.id,type:"credit",amount:p.amount,
-   reason:"Empréstimo liberado pela central (contrato "+p.contractNumber+")",createdAt:today()});
-  notify(c.id,"Empréstimo liberado","O valor de "+money(p.amount)+" foi liberado no seu saldo Nexo.");
-  audit("Proposta aprovada e liberada para "+c.name+": "+money(p.amount))}
+ if(approve){p.status="approved";p.approvedAt=today();
+  notify(c.id,"Proposta aceita","Sua proposta do contrato "+p.contractNumber+" foi aceita pela central e entrou na etapa de desembolso para a sua chave Pix CPF.");
+  audit("Proposta aceita pela central, aguardando permissão de desembolso: "+c.name+": "+money(p.amount)+" (contrato "+p.contractNumber+")")}
  else{p.status="rejected";p.rejectReason=String(f.get("rejectReason")||"outro");
   if(!p.decisionNote)p.decisionNote=rejectMessage("proposta",p.rejectReason,c.name.split(" ")[0]);
   notify(c.id,"Solicitação analisada",p.decisionNote);
   audit("Proposta recusada para "+c.name+": "+money(p.amount)+" ("+(REJECT_REASONS[p.rejectReason]||p.rejectReason)+")")}
- saveDB(db);closeModal();toast(approve?"Valor liberado para o cliente.":"Proposta recusada.");renderApp()}
+ saveDB(db);closeModal();toast(approve?"Proposta aceita. Agora ela aguarda a permissão de desembolso.":"Proposta recusada.");renderApp()}
 let clientQuery="";
 function clientsView(){return `<h2>Clientes</h2>
  <div class="row" style="margin-bottom:14px">
@@ -1570,11 +1581,11 @@ function managerClientAction(e,id){e.preventDefault();const f=new FormData(e.tar
  audit("Central atualizou cliente "+u.name+" (oferta "+money(u.preapproved)+")");saveDB(db);closeModal();
  toast("Cliente atualizado.");renderApp()}
 function withdrawalsView(){return `<h2>Saques Pix</h2>
- <p class="muted">Confira, faça o Pix para a chave CPF do cliente, anexe o comprovante e confirme.</p>
+ <p class="muted">Saques solicitados pelo cliente e desembolsos de empréstimo registrados para a chave Pix CPF. Sem gateway conectado, o envio Pix externo fica aguardando a integração.</p>
  ${db.withdrawals.length?db.withdrawals.map(w=>{const c=db.users.find(u=>u.id===w.clientId);
   return `<div class="card" style="margin:12px 0"><div class="row between">
   <strong>${esc(c?.name||"Cliente")} — ${money(w.amount)}</strong>${statusBadge(w.status)}</div>
-  <p class="muted">Chave Pix CPF ${esc(w.pixKey)} • ${fmtDate(w.createdAt)}${w.proof?" • comprovante: "+esc(w.proof.name):""}</p>
+  <p class="muted">${w.kind==="loan_disbursement"?"Desembolso de empréstimo — contrato "+esc(w.contractNumber||"")+" • ":""}Chave Pix CPF ${esc(w.pixKey)} • ${fmtDate(w.createdAt)}${w.proof?" • comprovante: "+esc(w.proof.name):""}${w.status==="registered"?" • envio externo aguardando integração Pix":""}</p>
   ${w.status==="pending"?`${fileBoxHtml("wdProof"+w.id,"Comprovante do Pix (PDF/imagem)")}
   <button class="btn small" onclick="releaseWithdrawal('${w.id}')">Confirmar liberação</button>`:""}</div>`}).join("")
  :`<div class="card muted">Nenhum saque solicitado.</div>`}`}
@@ -1852,9 +1863,11 @@ function sbMergeProposal(r){let p=db.proposals.find(x=>sbIdOf(x)===r.id);
  if(!p){const c=db.users.find(u=>sbIdOf(u)===r.client_id);
   p={id:r.id,clientId:c?.id||r.client_id,contractNumber:String(1000000000+Math.floor(Math.random()*899999999)),
    schedule:[],files:[],signature:null,signedAt:""};db.proposals.unshift(p)}
+ const rank={pending:1,approved:2,released:3,concluded:4,rejected:5};
+ const keepStatus=(rank[p.status]||0)>(rank[r.status]||0)?p.status:r.status;
  Object.assign(p,{supabaseId:r.id,amount:sbReais(r.amount_cents),installments:r.installments,rate:Number(r.monthly_rate),
   installment:sbReais(r.installment_cents),total:sbReais(r.total_cents),kind:r.kind,description:r.description||"",
-  status:r.status,decisionNote:r.decision_note||"",createdAt:r.created_at});
+  status:keepStatus,decisionNote:r.decision_note||p.decisionNote||"",createdAt:r.created_at});
  if(p.status==="released"&&!p.schedule?.length&&typeof makeSchedule==="function")p.schedule=makeSchedule(p);
  return p}
 function sbMergeTx(r){if(db.transactions.some(x=>sbIdOf(x)===r.id))return;
@@ -1864,7 +1877,8 @@ function sbMergeTx(r){if(db.transactions.some(x=>sbIdOf(x)===r.id))return;
 function sbMergeWithdrawal(r){let w=db.withdrawals.find(x=>sbIdOf(x)===r.id);
  if(!w){const c=db.users.find(u=>sbIdOf(u)===r.client_id);
   w={id:r.id,clientId:c?.id||r.client_id,proof:null};db.withdrawals.unshift(w)}
- Object.assign(w,{supabaseId:r.id,amount:sbReais(r.amount_cents),pixKey:r.pix_cpf_key,status:r.status,createdAt:r.created_at})}
+ Object.assign(w,{supabaseId:r.id,amount:sbReais(r.amount_cents),pixKey:r.pix_cpf_key,
+  status:w.status==="registered"?"registered":r.status,createdAt:r.created_at})}
 function sbMergeNotification(r){if(db.notifications.some(x=>sbIdOf(x)===r.id))return;
  const c=db.users.find(u=>sbIdOf(u)===r.client_id);
  db.notifications.unshift({id:r.id,supabaseId:r.id,clientId:c?.id||r.client_id,title:r.title,body:r.body,
@@ -1918,15 +1932,30 @@ const _confirmDecision=confirmDecision;
 window.confirmDecision=async function(e,id,approve){const before=db.proposals.find(x=>x.id===id)?.status;
  _confirmDecision(e,id,approve);const p=db.proposals.find(x=>x.id===id);
  if(!p||p.status===before)return;const c=db.users.find(u=>u.id===p.clientId),pid=sbIdOf(p),cid=sbIdOf(c);
- if(pid)await sbTry("decidir proposta",x=>x.from("loan_proposals").update({status:p.status,
-  decision_note:p.decisionNote||null,decided_by:sbIdOf(me()),decided_at:new Date().toISOString()}).eq("id",pid));
- if(approve&&cid){await sbTry("crédito empréstimo",x=>x.from("transactions").insert({client_id:cid,type:"credit",
-   amount_cents:sbCents(p.amount),reason:"Empréstimo liberado pela central (contrato "+p.contractNumber+")"}));
-  await sbTry("saldo cliente",x=>x.from("profiles").update({balance_cents:sbCents(c.balance)}).eq("id",cid));
-  await sbNotify(c,"Empréstimo liberado","O valor de "+money(p.amount)+" foi liberado no seu saldo Nexo.")}
+ if(pid){const upd=await sbTry("decidir proposta",x=>x.from("loan_proposals").update({status:p.status,
+   decision_note:p.decisionNote||null,decided_by:sbIdOf(me()),decided_at:new Date().toISOString()}).eq("id",pid));
+  if(!upd&&p.status==="approved")await sbTry("decidir proposta (schema antigo)",x=>x.from("loan_proposals").update({
+   decision_note:"Aceita pela central — aguardando permissão de desembolso Pix CPF",decided_by:sbIdOf(me()),
+   decided_at:new Date().toISOString()}).eq("id",pid));}
+ if(approve&&cid)await sbNotify(c,"Proposta aceita","Sua proposta foi aceita pela central e entrou na etapa de desembolso para a sua chave Pix CPF.");
  if(!approve&&cid)await sbNotify(c,"Solicitação analisada",
   p.decisionNote||"Neste momento, sua solicitação não foi aprovada pela central.");
- await sbAudit((approve?"Proposta aprovada e liberada para ":"Proposta recusada para ")+c.name+": "+money(p.amount))};
+ await sbAudit((approve?"Proposta aceita, aguardando desembolso: ":"Proposta recusada para ")+c.name+": "+money(p.amount))};
+const _confirmDisbursement=confirmDisbursement;
+window.confirmDisbursement=async function(e,id){const before=db.proposals.find(x=>x.id===id)?.status;
+ _confirmDisbursement(e,id);const p=db.proposals.find(x=>x.id===id);
+ if(!p||p.status===before||p.status!=="released")return;
+ const c=db.users.find(u=>u.id===p.clientId),pid=sbIdOf(p),cid=sbIdOf(c);
+ if(pid)await sbTry("desembolso proposta",x=>x.from("loan_proposals").update({status:"released",
+  decision_note:"Desembolso registrado para Pix CPF do cliente",decided_by:sbIdOf(me()),
+  decided_at:new Date().toISOString()}).eq("id",pid));
+ if(cid){await sbTry("crédito desembolso",x=>x.from("transactions").insert({client_id:cid,type:"credit",
+   amount_cents:sbCents(p.amount),reason:"Desembolso registrado — Pix CPF do cliente (contrato "+p.contractNumber+")"}));
+  await sbTry("saldo cliente",x=>x.from("profiles").update({balance_cents:sbCents(c.balance)}).eq("id",cid));
+  await sbTry("fila Pix CPF desembolso",x=>x.from("withdrawal_requests").insert({client_id:cid,
+   amount_cents:sbCents(p.amount),pix_cpf_key:onlyDigits(c.cpf),status:"pending"}));
+  await sbNotify(c,"Desembolso registrado","O valor de "+money(p.amount)+" foi registrado na sua conta Nexo para a sua chave Pix CPF.")}
+ await sbAudit("Desembolso permitido e registrado para "+c.name+": "+money(p.amount)+" — Pix CPF "+onlyDigits(c.cpf))};
 /* Assinatura do empréstimo confirma a senha de 6 dígitos antes de enviar. */
 const _submitLoanSigned=submitLoanSigned;
 window.submitLoanSigned=function(){const before=db.proposals.length;
